@@ -1,0 +1,55 @@
+{
+    "name": "ok",
+    "description": "Recorded 2026-12-28, lists cut to one item and phone numbers replaced.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?query=BA117&limit=5"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "OK",
+                    "data": {
+                        "results": [
+                            {
+                                "id": "BAW",
+                                "label": "British Airways (BAW / BA)",
+                                "detail": {
+                                    "operator_id": 5,
+                                    "iata": "BA",
+                                    "logo": "https://cdn.flightradar24.com/assets/airlines/logotypes/5.png"
+                                },
+                                "type": "operator",
+                                "match": "iata",
+                                "name": "British Airways"
+                            }
+                        ],
+                        "info": {
+                            "grpcEnabled": true
+                        },
+                        "stats": {
+                            "total": {
+                                "all": 19,
+                                "airport": 0,
+                                "operator": 1,
+                                "live": 0,
+                                "schedule": 2,
+                                "aircraft": 16
+                            },
+                            "count": {
+                                "airport": 0,
+                                "operator": 1,
+                                "live": 0,
+                                "schedule": 2,
+                                "aircraft": 2
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

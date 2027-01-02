@@ -1,0 +1,60 @@
+{
+    "name": "ok",
+    "description": "Recorded 2026-12-28, lists cut to one item and phone numbers replaced.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=apple&type=stocks"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "OK",
+                    "data": {
+                        "query": "apple",
+                        "offset": 0,
+                        "count": 50,
+                        "remaining": 265,
+                        "results": [
+                            {
+                                "cik_code": "0000320193",
+                                "country": "US",
+                                "currency-logoid": "country/US",
+                                "currency_code": "USD",
+                                "cusip": "037833100",
+                                "description": "Apple Inc.",
+                                "exchange": "NASDAQ",
+                                "found_by_cusip": false,
+                                "found_by_isin": false,
+                                "is_primary_listing": true,
+                                "isin": "US0378331005",
+                                "logo": {
+                                    "logoid": "apple",
+                                    "style": "single"
+                                },
+                                "logoid": "apple",
+                                "options_source_id": "OPRA",
+                                "provider_id": "ice",
+                                "source2": {
+                                    "description": "Nasdaq Stock Market",
+                                    "id": "NASDAQ",
+                                    "name": "Nasdaq Stock Market"
+                                },
+                                "source_id": "NASDAQ",
+                                "source_logoid": "source/NASDAQ",
+                                "symbol": "AAPL",
+                                "ticker": "NASDAQ:AAPL",
+                                "type": "stock",
+                                "typespecs": [
+                                    "common"
+                                ]
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

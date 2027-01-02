@@ -1,0 +1,68 @@
+{
+    "name": "ok",
+    "description": "Recorded 2026-12-28, lists cut to one item and phone numbers replaced.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=arsenal"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "OK",
+                    "data": {
+                        "query": "arsenal",
+                        "count": 20,
+                        "source_url": "https://api.sofascore.com/api/v1/search/all?q=arsenal",
+                        "fetched_at": "2026-12-28T02:25:03Z",
+                        "results": [
+                            {
+                                "type": "team",
+                                "id": 42,
+                                "name": "Arsenal",
+                                "slug": "arsenal",
+                                "sport": "Football",
+                                "country": "England",
+                                "extras": {
+                                    "entity": {
+                                        "country": {
+                                            "alpha2": "EN",
+                                            "slug": "england"
+                                        },
+                                        "fieldTranslations": {
+                                            "nameTranslation": {
+                                                "ar": "أرسنال",
+                                                "bn": "আর্সেনাল",
+                                                "hi": "आर्सेनल",
+                                                "ru": "Арсенал"
+                                            },
+                                            "shortNameTranslation": {}
+                                        },
+                                        "gender": "M",
+                                        "nameCode": "ARS",
+                                        "national": false,
+                                        "shortName": "Arsenal",
+                                        "sport": {
+                                            "id": 1,
+                                            "slug": "football"
+                                        },
+                                        "teamColors": {
+                                            "primary": "#cc0000",
+                                            "secondary": "#ffffff",
+                                            "text": "#ffffff"
+                                        },
+                                        "type": 0,
+                                        "userCount": 3733336
+                                    },
+                                    "score": 268844.56
+                                }
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,38 @@
+{
+    "name": "ok",
+    "description": "Recorded 2026-12-28, lists cut to one item and phone numbers replaced.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?query=inception&limit=1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "OK",
+                    "data": {
+                        "query": "inception",
+                        "limit": 1,
+                        "source_url": "https://www.rottentomatoes.com/search?search=inception",
+                        "fetched_at": "2026-12-28T02:22:18Z",
+                        "results": [
+                            {
+                                "title": "Inception",
+                                "path": "/m/inception",
+                                "url": "https://www.rottentomatoes.com/m/inception",
+                                "image_url": "https://resizing.flixster.com/0TQV6F2mwi62h39go9Oz44Ki4bg=/fit-in/80x126/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p7825626_p_v10_ae.jpg",
+                                "cast": "Leonardo DiCaprio,Joseph Gordon-Levitt,Elliot Page",
+                                "release_year": "2010",
+                                "tomatometer_score": 86,
+                                "tomatometer_sentiment": "POSITIVE",
+                                "certified_fresh": true
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,234 @@
+{
+    "name": "ok",
+    "description": "Recorded 2026-12-28, lists cut to one item and phone numbers replaced.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?sport=football"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "OK",
+                    "data": {
+                        "sport": "football",
+                        "count": 3,
+                        "source_url": "https://api.sofascore.com/api/v1/sport/football/events/live",
+                        "fetched_at": "2026-12-28T02:14:37Z",
+                        "events": [
+                            {
+                                "id": 17541935,
+                                "slug": "el-portal-el-ingenio",
+                                "start_timestamp": 1798412400,
+                                "start_time": "2026-12-27T23:00:00Z",
+                                "status": {
+                                    "code": 31,
+                                    "description": "Halftime",
+                                    "type": "inprogress"
+                                },
+                                "tournament": {
+                                    "id": 209123,
+                                    "name": "Liga Ovallina",
+                                    "slug": "liga-ovallina",
+                                    "category": "Chile Amateur",
+                                    "unique_tournament_id": 40092,
+                                    "unique_tournament_name": "Liga Ovallina"
+                                },
+                                "home_team": {
+                                    "id": 1312155,
+                                    "name": "El Portal",
+                                    "short_name": "El Portal",
+                                    "slug": "el-portal",
+                                    "country": "Chile"
+                                },
+                                "away_team": {
+                                    "id": 1312154,
+                                    "name": "El Ingenio",
+                                    "short_name": "El Ingenio",
+                                    "slug": "el-ingenio",
+                                    "country": "Chile"
+                                },
+                                "home_score": {
+                                    "current": 1,
+                                    "period1": 1
+                                },
+                                "away_score": {
+                                    "current": 1,
+                                    "period1": 1
+                                },
+                                "extras": {
+                                    "awayScore": {
+                                        "display": 1
+                                    },
+                                    "awayTeam": {
+                                        "country": {
+                                            "alpha2": "CL",
+                                            "alpha3": "CHL",
+                                            "slug": "chile"
+                                        },
+                                        "gender": "M",
+                                        "nameCode": "EIN",
+                                        "sport": {
+                                            "id": 1,
+                                            "name": "Football",
+                                            "slug": "football"
+                                        },
+                                        "subTeams": [],
+                                        "teamColors": {
+                                            "primary": "#374df5",
+                                            "secondary": "#374df5",
+                                            "text": "#ffffff"
+                                        },
+                                        "type": 0,
+                                        "userCount": 3
+                                    },
+                                    "changes": {
+                                        "changeTimestamp": 1798416075,
+                                        "changes": [
+                                            "status.code"
+                                        ]
+                                    },
+                                    "crowdsourcingDataDisplayEnabled": false,
+                                    "crowdsourcingEnabled": true,
+                                    "customId": "eTzksfTzk",
+                                    "eventFilters": {
+                                        "category": [
+                                            "club"
+                                        ],
+                                        "gender": [
+                                            "M"
+                                        ],
+                                        "level": [
+                                            "contributor"
+                                        ]
+                                    },
+                                    "eventState": {},
+                                    "feedLocked": false,
+                                    "finalResultOnly": false,
+                                    "hasGlobalHighlights": false,
+                                    "homeScore": {
+                                        "display": 1
+                                    },
+                                    "homeTeam": {
+                                        "country": {
+                                            "alpha2": "CL",
+                                            "alpha3": "CHL",
+                                            "slug": "chile"
+                                        },
+                                        "gender": "M",
+                                        "nameCode": "EPO",
+                                        "sport": {
+                                            "id": 1,
+                                            "name": "Football",
+                                            "slug": "football"
+                                        },
+                                        "subTeams": [],
+                                        "teamColors": {
+                                            "primary": "#374df5",
+                                            "secondary": "#374df5",
+                                            "text": "#ffffff"
+                                        },
+                                        "type": 0,
+                                        "userCount": 2
+                                    },
+                                    "isEditor": true,
+                                    "roundInfo": {
+                                        "round": 5
+                                    },
+                                    "season": {
+                                        "editor": true,
+                                        "id": 108547,
+                                        "name": "Liga Ovallina 26/27",
+                                        "year": "26/27"
+                                    },
+                                    "time": {
+                                        "currentPeriodStartTimestamp": 1798412400,
+                                        "lastPeriodEndTimestamp": 1798416075,
+                                        "overtimeLength": 900,
+                                        "periodLength": 2700,
+                                        "totalPeriodCount": 2
+                                    },
+                                    "tournament": {
+                                        "category": {
+                                            "alpha2": "CL",
+                                            "country": {
+                                                "alpha2": "CL",
+                                                "alpha3": "CHL",
+                                                "name": "Chile",
+                                                "slug": "chile"
+                                            },
+                                            "fieldTranslations": {
+                                                "nameTranslation": {
+                                                    "ar": "تشيلي هواة",
+                                                    "ru": "Чили Любители"
+                                                },
+                                                "shortNameTranslation": {}
+                                            },
+                                            "flag": "chile",
+                                            "id": 1687,
+                                            "priority": 0,
+                                            "slug": "chile-amateur",
+                                            "sport": {
+                                                "id": 1,
+                                                "name": "Football",
+                                                "slug": "football"
+                                            }
+                                        },
+                                        "isGroup": false,
+                                        "priority": 0,
+                                        "uniqueTournament": {
+                                            "category": {
+                                                "alpha2": "CL",
+                                                "country": {
+                                                    "alpha2": "CL",
+                                                    "alpha3": "CHL",
+                                                    "name": "Chile",
+                                                    "slug": "chile"
+                                                },
+                                                "fieldTranslations": {
+                                                    "nameTranslation": {
+                                                        "ar": "تشيلي هواة",
+                                                        "ru": "Чили Любители"
+                                                    },
+                                                    "shortNameTranslation": {}
+                                                },
+                                                "flag": "chile",
+                                                "id": 1687,
+                                                "name": "Chile Amateur",
+                                                "priority": 0,
+                                                "slug": "chile-amateur",
+                                                "sport": {
+                                                    "id": 1,
+                                                    "name": "Football",
+                                                    "slug": "football"
+                                                }
+                                            },
+                                            "country": {
+                                                "alpha2": "CL",
+                                                "alpha3": "CHL",
+                                                "name": "Chile",
+                                                "slug": "chile"
+                                            },
+                                            "displayInverseHomeAwayTeams": false,
+                                            "hasEventPlayerStatistics": false,
+                                            "hasPerformanceGraphFeature": false,
+                                            "liveActivityEnabled": false,
+                                            "slug": "liga-ovallina",
+                                            "userCount": 10
+                                        }
+                                    },
+                                    "varInProgress": {
+                                        "awayTeam": false,
+                                        "homeTeam": false
+                                    }
+                                }
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

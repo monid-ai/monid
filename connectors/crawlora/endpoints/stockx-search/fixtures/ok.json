@@ -1,0 +1,42 @@
+{
+    "name": "ok",
+    "description": "Recorded 2026-12-28, lists cut to one item and phone numbers replaced.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?category=sneakers&query=jordan+5&limit=1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "OK",
+                    "data": {
+                        "category": "sneakers",
+                        "query": "jordan 5",
+                        "sort": "featured",
+                        "page": 1,
+                        "limit": 1,
+                        "total_count": 1000,
+                        "products": [
+                            {
+                                "id": "01a025f0-64ec-7717-bf82-45e1b7dd85ae",
+                                "url_key": "air-jordan-5-retro-halloween",
+                                "title": "Jordan 5 Retro Halloween",
+                                "brand": "Jordan",
+                                "model": "Jordan 5 Retro",
+                                "gender": "men",
+                                "product_category": "sneakers",
+                                "image_url": "https://images.stockx.com/images/Air-Jordan-5-Retro-Halloween.jpg?fit=fill&bg=FFFFFF&w=140&h=100&fm=webp&auto=compress&q=90&dpr=2&trim=color&updated_at=1787342936",
+                                "lowest_ask": 168,
+                                "highest_bid": 212,
+                                "last_sale": 168
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

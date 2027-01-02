@@ -1,0 +1,426 @@
+{
+    "name": "ok",
+    "description": "Recorded 2026-12-28, lists cut to one item and phone numbers replaced.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?domain=stripe.com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "OK",
+                    "data": {
+                        "domain": "stripe.com",
+                        "match_score": 0.85,
+                        "match_basis": "multiple_linkedin_pages",
+                        "best": {
+                            "name": {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "value": "Stripe"
+                            },
+                            "legal_name": {
+                                "source": "crunchbase",
+                                "source_id": "stripe",
+                                "source_url": "https://www.crunchbase.com/organization/stripe",
+                                "last_checked_at": "2026-07-01T08:32:13.207486823Z",
+                                "value": "Stripe, LLC."
+                            },
+                            "description": {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "value": "Stripe builds programmable financial services. Millions of companies—from the world’s largest enterprises to the most ambitious startups—use Stripe to accept payments, grow their revenue, and accelerate new business opportunities. Headquartered in San Francisco and Dublin, the company aims to increase the GDP of the internet."
+                            },
+                            "website": {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "value": "https://stripe.com"
+                            },
+                            "logo": {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "value": "https://media.licdn.com/dms/image/v2/D560BAQE2ZfJyfn-VCg/company-logo_200_200/B56ZlyKwpUKIAI-/0/1758557047806/stripe_logo?e=2147483647&v=beta&t=En4Hm6NDGbDTYCoOQ0Ko5Ne2gylx0WRb0yL2GlOeXBQ"
+                            },
+                            "industries": {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "value": [
+                                    "Technology, Information and Internet"
+                                ]
+                            },
+                            "company_type": {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "value": "Privately Held"
+                            },
+                            "company_status": {
+                                "source": "crunchbase",
+                                "source_id": "stripe",
+                                "source_url": "https://www.crunchbase.com/organization/stripe",
+                                "last_checked_at": "2026-07-01T08:32:13.207486823Z",
+                                "value": "Active"
+                            },
+                            "employee_count": {
+                                "source": "pitchbook",
+                                "source_id": "54782-29",
+                                "source_url": "https://pitchbook.com/profiles/company/54782-29",
+                                "last_checked_at": "2026-08-19T08:59:59.042883224Z",
+                                "metric": "employees",
+                                "value": 8500
+                            },
+                            "employee_range": {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "value": "5,001-10,000"
+                            },
+                            "founded_year": {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "value": 2010
+                            },
+                            "headquarters": {
+                                "source": "crunchbase",
+                                "source_id": "stripe",
+                                "source_url": "https://www.crunchbase.com/organization/stripe",
+                                "last_checked_at": "2026-07-01T08:32:13.207486823Z",
+                                "value": {
+                                    "city": "South San Francisco",
+                                    "region": "California",
+                                    "country": "United States"
+                                }
+                            },
+                            "email": {
+                                "source": "crunchbase",
+                                "source_id": "stripe",
+                                "source_url": "https://www.crunchbase.com/organization/stripe",
+                                "last_checked_at": "2026-07-01T08:32:13.207486823Z",
+                                "value": "user@example.com"
+                            },
+                            "phone": {
+                                "source": "crunchbase",
+                                "source_id": "stripe",
+                                "source_url": "https://www.crunchbase.com/organization/stripe",
+                                "last_checked_at": "2026-07-01T08:32:13.207486823Z",
+                                "value": "+1 888 926 2289"
+                            },
+                            "funding_type": {
+                                "source": "crunchbase",
+                                "source_id": "stripe",
+                                "source_url": "https://www.crunchbase.com/organization/stripe",
+                                "last_checked_at": "2026-07-01T08:32:13.207486823Z",
+                                "value": "Secondary Market"
+                            },
+                            "funding_status": {
+                                "source": "pitchbook",
+                                "source_id": "54782-29",
+                                "source_url": "https://pitchbook.com/profiles/company/54782-29",
+                                "last_checked_at": "2026-08-19T08:59:59.042883224Z",
+                                "value": "Venture Capital-Backed"
+                            },
+                            "investor_count": {
+                                "source": "pitchbook",
+                                "source_id": "54782-29",
+                                "source_url": "https://pitchbook.com/profiles/company/54782-29",
+                                "last_checked_at": "2026-08-19T08:59:59.042883224Z",
+                                "value": 159
+                            }
+                        },
+                        "name": [
+                            {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "value": "Stripe"
+                            }
+                        ],
+                        "legal_name": [
+                            {
+                                "source": "crunchbase",
+                                "source_id": "stripe",
+                                "source_url": "https://www.crunchbase.com/organization/stripe",
+                                "last_checked_at": "2026-07-01T08:32:13.207486823Z",
+                                "value": "Stripe, LLC."
+                            }
+                        ],
+                        "description": [
+                            {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "value": "Stripe builds programmable financial services. Millions of companies—from the world’s largest enterprises to the most ambitious startups—use Stripe to accept payments, grow their revenue, and accelerate new business opportunities. Headquartered in San Francisco and Dublin, the company aims to increase the GDP of the internet."
+                            }
+                        ],
+                        "website": [
+                            {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "value": "https://stripe.com"
+                            }
+                        ],
+                        "logo": [
+                            {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "value": "https://media.licdn.com/dms/image/v2/D560BAQE2ZfJyfn-VCg/company-logo_200_200/B56ZlyKwpUKIAI-/0/1758557047806/stripe_logo?e=2147483647&v=beta&t=En4Hm6NDGbDTYCoOQ0Ko5Ne2gylx0WRb0yL2GlOeXBQ"
+                            }
+                        ],
+                        "industries": [
+                            {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "value": [
+                                    "Technology, Information and Internet"
+                                ]
+                            }
+                        ],
+                        "company_type": [
+                            {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "value": "Privately Held"
+                            }
+                        ],
+                        "company_status": [
+                            {
+                                "source": "crunchbase",
+                                "source_id": "stripe",
+                                "source_url": "https://www.crunchbase.com/organization/stripe",
+                                "last_checked_at": "2026-07-01T08:32:13.207486823Z",
+                                "value": "Active"
+                            }
+                        ],
+                        "employee_count": [
+                            {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "metric": "employees_on_linkedin",
+                                "value": 16875
+                            }
+                        ],
+                        "employee_range": [
+                            {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "value": "5,001-10,000"
+                            }
+                        ],
+                        "founded_year": [
+                            {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "value": 2010
+                            }
+                        ],
+                        "headquarters": [
+                            {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "value": {
+                                    "text": "South San Francisco, California",
+                                    "country": "US"
+                                }
+                            }
+                        ],
+                        "social_links": [
+                            {
+                                "source": "linkedin",
+                                "source_id": "stripe",
+                                "source_url": "https://www.linkedin.com/company/stripe",
+                                "last_checked_at": "2026-11-22T19:48:23Z",
+                                "network": "linkedin",
+                                "url": "https://www.linkedin.com/company/stripe"
+                            }
+                        ],
+                        "email": [
+                            {
+                                "source": "crunchbase",
+                                "source_id": "stripe",
+                                "source_url": "https://www.crunchbase.com/organization/stripe",
+                                "last_checked_at": "2026-07-01T08:32:13.207486823Z",
+                                "value": "user@example.com"
+                            }
+                        ],
+                        "phone": [
+                            {
+                                "source": "crunchbase",
+                                "source_id": "stripe",
+                                "source_url": "https://www.crunchbase.com/organization/stripe",
+                                "last_checked_at": "2026-07-01T08:32:13.207486823Z",
+                                "value": "+1 888 926 2289"
+                            }
+                        ],
+                        "funding_type": [
+                            {
+                                "source": "crunchbase",
+                                "source_id": "stripe",
+                                "source_url": "https://www.crunchbase.com/organization/stripe",
+                                "last_checked_at": "2026-07-01T08:32:13.207486823Z",
+                                "value": "Secondary Market"
+                            }
+                        ],
+                        "funding_status": [
+                            {
+                                "source": "pitchbook",
+                                "source_id": "54782-29",
+                                "source_url": "https://pitchbook.com/profiles/company/54782-29",
+                                "last_checked_at": "2026-08-19T08:59:59.042883224Z",
+                                "value": "Venture Capital-Backed"
+                            }
+                        ],
+                        "investor_count": [
+                            {
+                                "source": "pitchbook",
+                                "source_id": "54782-29",
+                                "source_url": "https://pitchbook.com/profiles/company/54782-29",
+                                "last_checked_at": "2026-08-19T08:59:59.042883224Z",
+                                "value": 159
+                            }
+                        ],
+                        "ratings": [
+                            {
+                                "source": "bbb",
+                                "source_id": "1116-437157",
+                                "source_url": "https://www.bbb.org/us/ca/south-san-francisco/profile/payment-processing-services/stripe-inc-1116-437157",
+                                "last_checked_at": "2026-12-22T10:39:25Z",
+                                "rating": "A+",
+                                "stars": 1.03,
+                                "review_count": 208
+                            }
+                        ],
+                        "linkedin": {
+                            "source": "linkedin",
+                            "source_id": "stripe",
+                            "source_url": "https://www.linkedin.com/company/stripe",
+                            "last_checked_at": "2026-11-22T19:48:23Z",
+                            "name": "Stripe",
+                            "follower_count": 1836426
+                        },
+                        "related_linkedin": [
+                            {
+                                "source": "linkedin",
+                                "source_id": "vigie-sp",
+                                "source_url": "https://www.linkedin.com/company/vigie-sp",
+                                "last_checked_at": "2026-11-23T14:03:32Z",
+                                "name": "Vigie SP - Veille juridique des sapeurs-pompiers",
+                                "follower_count": 8906
+                            }
+                        ],
+                        "more_linkedin_pages": true,
+                        "related_records": [
+                            {
+                                "source": "crunchbase",
+                                "source_id": "stripe-capital",
+                                "source_url": "https://www.crunchbase.com/organization/stripe-capital",
+                                "last_checked_at": "2026-12-25T06:14:54.884643145Z",
+                                "name": "Stripe Capital",
+                                "website": "https://stripe.com/capital"
+                            }
+                        ],
+                        "products": [
+                            {
+                                "source": "producthunt",
+                                "source_id": "112063",
+                                "source_url": "https://www.producthunt.com/products/stripe",
+                                "last_checked_at": "2026-11-10T16:36:14Z",
+                                "name": "Social Media Content Pack",
+                                "tagline": "Stop creating content from scratch. Start posting in 15 mins",
+                                "description": "Built a social media content pack because I was wasting 10+ hrs weekly posting. It includes 300+ templates, a content calendar, and automation tools that work across Instagram, Facebook, LinkedIn, Pinterest, and X. Already used by small business owners and creators.",
+                                "website": "https://stripe.com",
+                                "logo_uuid": "7a01a00b-d41d-4367-b44e-e1d0a672819b.jpeg",
+                                "topics": [
+                                    {
+                                        "id": "164",
+                                        "slug": "marketing",
+                                        "name": "Marketing"
+                                    }
+                                ],
+                                "makers": [
+                                    {
+                                        "maker_id": "1",
+                                        "username": "example_maker",
+                                        "name": "Example Maker",
+                                        "headline": "Example headline",
+                                        "avatar_url": "https://ph-avatars.imgix.net/1/original.jpeg"
+                                    }
+                                ],
+                                "followers": 8909
+                            }
+                        ],
+                        "job_boards": [
+                            {
+                                "source": "job_boards",
+                                "source_id": "ycombinator:8fe251f2373bd48cba26",
+                                "last_checked_at": "2026-12-27T04:15:39.086748817Z",
+                                "board_name": "Stripe",
+                                "provider": "ycombinator",
+                                "open_roles": 3,
+                                "status": "active",
+                                "match": "domain"
+                            }
+                        ],
+                        "techstack": {
+                            "source": "techstack",
+                            "source_id": "stripe.com",
+                            "last_checked_at": "2026-12-18T16:44:36Z",
+                            "technologies": [
+                                "Amazon CloudFront"
+                            ],
+                            "categories": [
+                                "CDN"
+                            ]
+                        },
+                        "sec": {
+                            "source": "sec",
+                            "source_id": "0001691342",
+                            "source_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001691342",
+                            "last_checked_at": "2026-07-16T15:13:58Z",
+                            "match": "name",
+                            "cik": "0001691342",
+                            "name": "Stripe, Inc.",
+                            "state_of_incorporation": "DE",
+                            "entity_type": "other",
+                            "latest_filing_date": "2024-04-12"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,66 @@
+{
+    "name": "ok",
+    "description": "Recorded 2026-12-28, lists cut to one item and phone numbers replaced.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=charizard&limit=1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "OK",
+                    "data": {
+                        "query": "charizard",
+                        "total": 888,
+                        "limit": 1,
+                        "offset": 0,
+                        "next_offset": 1,
+                        "products": [
+                            {
+                                "product_id": 671249,
+                                "name": "Mega Charizard Tin (Mega Charizard Y)",
+                                "url": "https://www.tcgplayer.com/product/671249",
+                                "image_url": "https://product-images.tcgplayer.com/fit-in/437x437/671249.jpg",
+                                "product_line": "Pokemon",
+                                "set_name": "Miscellaneous Cards & Products",
+                                "set_code": "MCAP",
+                                "sealed": false,
+                                "foil_only": false,
+                                "market_price": 43.78,
+                                "lowest_price": 35,
+                                "lowest_price_with_shipping": 35,
+                                "median_price": 46.49,
+                                "total_listings": 75
+                            }
+                        ],
+                        "facets": {
+                            "product_lines": [
+                                {
+                                    "value": "Pokemon Japan",
+                                    "url_value": "pokemon-japan",
+                                    "count": 407
+                                }
+                            ],
+                            "sets": [
+                                {
+                                    "value": "SV4a: Shiny Treasure ex",
+                                    "url_value": "sv4a-shiny-treasure-ex",
+                                    "count": 5
+                                }
+                            ],
+                            "product_types": [
+                                {
+                                    "value": "Cards",
+                                    "count": 649
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,20 @@
+{
+    "name": "bad-request",
+    "description": "Recorded 2026-12-28: neither domain nor linkedin_url sent, 400, not billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "code": 400,
+                    "msg": "Invalid param error",
+                    "data": "domain or linkedin_url is required"
+                }
+            }
+        }
+    ]
+}

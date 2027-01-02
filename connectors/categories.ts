@@ -406,6 +406,27 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "navigation and actions, and captcha solving.",
     },
     {
+        id: "sports",
+        displayName: "Sports",
+        description:
+            "Tools to pull sports data, including live matches, scores, " +
+            "teams, players, and more.",
+    },
+    {
+        id: "entertainment",
+        displayName: "Film & TV",
+        description:
+            "Tools to pull film and TV data, including critic scores, " +
+            "streaming availability, and more.",
+    },
+    {
+        id: "collectibles",
+        displayName: "Collectibles",
+        description:
+            "Tools to pull collectible and resale prices, including trading " +
+            "cards, sneakers, and more.",
+    },
+    {
         id: "compensation",
         displayName: "Compensation",
         description:

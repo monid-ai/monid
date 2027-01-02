@@ -1,0 +1,74 @@
+{
+    "name": "ok",
+    "description": "Recorded 2026-12-28, lists cut to one item and phone numbers replaced.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?symbol=NASDAQ%3AAAPL"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "OK",
+                    "data": {
+                        "symbol": "NASDAQ:AAPL",
+                        "data": {
+                            "Perf.1M": -0.6866632189852285,
+                            "Perf.3M": 2.865730270205926,
+                            "Perf.6M": 25.698181818181826,
+                            "Perf.W": 6.017481981291215,
+                            "Perf.Y": 26.925901446721028,
+                            "Perf.YTD": 26.965528640429017,
+                            "RSI": 53.04985338562213,
+                            "Recommend.All": 0.35757575757575755,
+                            "Recommend.MA": 0.5333333333333333,
+                            "Recommend.Other": 0.18181818181818182,
+                            "average_volume_10d_calc": 50118160.3,
+                            "beta_1_year": 0.6235111,
+                            "change": 0.9461787810647458,
+                            "change_abs": 3.240000000000009,
+                            "close": 345.67,
+                            "country": "United States",
+                            "currency": "USD",
+                            "cusip": "037833100",
+                            "description": "Apple Inc.",
+                            "dividends_yield_current": 0.309543784534383,
+                            "earnings_per_share_diluted_ttm": 8.9745,
+                            "earnings_release_date": 1793655000,
+                            "earnings_release_next_date": 1801742400,
+                            "exchange": "NASDAQ",
+                            "float_shares_outstanding": 14514267265.2,
+                            "fundamental_currency_code": "USD",
+                            "high": 345.83,
+                            "industry": "Telecommunications Equipment",
+                            "isin": "US0378331005",
+                            "logoid": "apple",
+                            "low": 342.6005,
+                            "market_cap_basic": 5023339422849,
+                            "name": "AAPL",
+                            "net_income_ttm": 132175000000,
+                            "number_of_employees": 167000,
+                            "open": 343.575,
+                            "price_52_week_high": 360.83,
+                            "price_52_week_low": 243.42,
+                            "price_earnings_ttm": 38.516909020001115,
+                            "relative_volume_10d_calc": 0.2446287949166984,
+                            "sector": "Electronic Technology",
+                            "subtype": "common",
+                            "total_revenue_ttm": 478834000000,
+                            "total_shares_outstanding_fundamental": 14532200000,
+                            "type": "stock",
+                            "typespecs": [
+                                "common"
+                            ],
+                            "update_mode": "delayed_streaming_900",
+                            "volume": 12929640
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}
