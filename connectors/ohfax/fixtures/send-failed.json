@@ -1,0 +1,266 @@
+{
+    "name": "send-failed",
+    "description": "A mobile phone: the first attempt drops, the second finds no fax machine and the fax is refunded. Recorded from the live API on 2026-12-26. Phone numbers and IDs replaced.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "quote_id": "qt_5vnf0m2k7rj3w8xa",
+                    "to": "+15125550123",
+                    "to_display": "(512) 555-0123",
+                    "pages": 1,
+                    "amount": "$2.00",
+                    "amount_cents": 200,
+                    "prices": {
+                        "card": {
+                            "amount": "$2.00",
+                            "amount_cents": 200
+                        },
+                        "balance": {
+                            "amount": "$2.00",
+                            "amount_cents": 200
+                        },
+                        "stablecoin": {
+                            "amount": "$2.00",
+                            "amount_cents": 200
+                        }
+                    },
+                    "breakdown": {
+                        "included_pages": 100,
+                        "base_cents": 200,
+                        "extra_pages": 0,
+                        "per_extra_page_cents": 0,
+                        "extra_cents": 0
+                    },
+                    "currency": "usd",
+                    "expires_at": 1798267848,
+                    "payment_link": "https://app.ohfax.com/pay?quote_id=qt_5vnf0m2k7rj3w8xa",
+                    "checkout_url": "https://app.ohfax.com/checkout/qt_5vnf0m2k7rj3w8xa",
+                    "fax_id": "fax_c0b1d9e84f7a42d6935e1b28fa",
+                    "status_url": "https://app.ohfax.com/api/v1/faxes/fax_c0b1d9e84f7a42d6935e1b28fa",
+                    "next_step": "Open checkout_url in a browser (or give it to the payer) and pay by card. Track delivery at status_url with fax_id; it exists once checkout_url is opened. Optional: POST quote_id to /api/v1/faxes for the same checkout with a receipt email.",
+                    "resized_pages": [],
+                    "pages_too_large": [],
+                    "line_type": "mobile",
+                    "warnings": [
+                        {
+                            "code": "mobile_number",
+                            "field": "to",
+                            "message": "This looks like a cell phone number. Fax machines are usually landlines, so double-check it."
+                        }
+                    ],
+                    "warning": "This looks like a cell phone number. Fax machines are usually landlines, so double-check it."
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/api/v1/faxes"
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "id": "fax_yrxkafw4krkg3ywy",
+                    "status": "paid",
+                    "refund_status": null,
+                    "payment_status": "captured",
+                    "to": "+15125550123",
+                    "pages": 1,
+                    "amount": "$2.00",
+                    "amount_cents": 200,
+                    "amount_charged": "$2.00",
+                    "attempts": 0,
+                    "attempt": 0,
+                    "max_attempts": 3,
+                    "state": "sending",
+                    "next_retry_at": null,
+                    "next_attempt_at": null,
+                    "retry_reason": null,
+                    "failure_code": null,
+                    "failure_reason": null,
+                    "failure_action": null,
+                    "document_available": true,
+                    "created_at": 1798264249,
+                    "submitted_at": null,
+                    "completed_at": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/faxes/fax_yrxkafw4krkg3ywy"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "fax_yrxkafw4krkg3ywy",
+                    "status": "paid",
+                    "refund_status": null,
+                    "payment_status": "captured",
+                    "to": "+15125550123",
+                    "pages": 1,
+                    "amount": "$2.00",
+                    "amount_cents": 200,
+                    "amount_charged": "$2.00",
+                    "attempts": 0,
+                    "attempt": 0,
+                    "max_attempts": 3,
+                    "state": "sending",
+                    "next_retry_at": null,
+                    "next_attempt_at": null,
+                    "retry_reason": null,
+                    "failure_code": null,
+                    "failure_reason": null,
+                    "failure_action": null,
+                    "document_available": true,
+                    "created_at": 1798264249,
+                    "submitted_at": null,
+                    "completed_at": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/faxes/fax_yrxkafw4krkg3ywy"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "fax_yrxkafw4krkg3ywy",
+                    "status": "sending",
+                    "refund_status": null,
+                    "payment_status": "captured",
+                    "to": "+15125550123",
+                    "pages": 1,
+                    "amount": "$2.00",
+                    "amount_cents": 200,
+                    "amount_charged": "$2.00",
+                    "attempts": 1,
+                    "attempt": 1,
+                    "max_attempts": 3,
+                    "state": "sending",
+                    "next_retry_at": null,
+                    "next_attempt_at": null,
+                    "retry_reason": null,
+                    "failure_code": null,
+                    "failure_reason": null,
+                    "failure_action": null,
+                    "document_available": true,
+                    "created_at": 1798264249,
+                    "submitted_at": 1798264304,
+                    "completed_at": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/faxes/fax_yrxkafw4krkg3ywy"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "fax_yrxkafw4krkg3ywy",
+                    "status": "retry_wait",
+                    "refund_status": null,
+                    "payment_status": "captured",
+                    "to": "+15125550123",
+                    "pages": 1,
+                    "amount": "$2.00",
+                    "amount_cents": 200,
+                    "amount_charged": "$2.00",
+                    "attempts": 1,
+                    "attempt": 1,
+                    "max_attempts": 3,
+                    "state": "retry_wait",
+                    "next_retry_at": 1798264922,
+                    "next_attempt_at": 1798264922,
+                    "retry_reason": "call_dropped",
+                    "failure_code": "receiver_call_dropped",
+                    "failure_reason": "The connection dropped mid-transmission. Trying again usually works.",
+                    "failure_action": null,
+                    "document_available": true,
+                    "created_at": 1798264249,
+                    "submitted_at": 1798264304,
+                    "completed_at": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/faxes/fax_yrxkafw4krkg3ywy"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "fax_yrxkafw4krkg3ywy",
+                    "status": "sending",
+                    "refund_status": null,
+                    "payment_status": "captured",
+                    "to": "+15125550123",
+                    "pages": 1,
+                    "amount": "$2.00",
+                    "amount_cents": 200,
+                    "amount_charged": "$2.00",
+                    "attempts": 2,
+                    "attempt": 2,
+                    "max_attempts": 3,
+                    "state": "sending",
+                    "next_retry_at": null,
+                    "next_attempt_at": null,
+                    "retry_reason": "call_dropped",
+                    "failure_code": "receiver_call_dropped",
+                    "failure_reason": "The connection dropped mid-transmission. Trying again usually works.",
+                    "failure_action": null,
+                    "document_available": true,
+                    "created_at": 1798264249,
+                    "submitted_at": 1798264923,
+                    "completed_at": null
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/faxes/fax_yrxkafw4krkg3ywy"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "fax_yrxkafw4krkg3ywy",
+                    "status": "failed",
+                    "refund_status": "refunded",
+                    "payment_status": "refunded",
+                    "to": "+15125550123",
+                    "pages": 1,
+                    "amount": "$2.00",
+                    "amount_cents": 200,
+                    "amount_charged": "$0.00",
+                    "attempts": 2,
+                    "attempt": 2,
+                    "max_attempts": 3,
+                    "state": "failed",
+                    "next_retry_at": null,
+                    "next_attempt_at": null,
+                    "retry_reason": "temporary",
+                    "failure_code": "fax_initial_communication_timeout",
+                    "failure_reason": "Someone or something answered, but it wasn’t a fax machine. Check that the number is a fax line.",
+                    "failure_action": "fix_number",
+                    "document_available": true,
+                    "created_at": 1798264249,
+                    "submitted_at": 1798264923,
+                    "completed_at": 1798264987
+                }
+            }
+        }
+    ]
+}
