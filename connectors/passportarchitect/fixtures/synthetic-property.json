@@ -1,0 +1,44 @@
+{
+    "name": "property",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: Portugal, property (fields trimmed to two).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/countries/PT/property"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "iso_alpha2": "PT",
+                        "iso_alpha3": "PRT",
+                        "name": "Portugal",
+                        "sovereign": true,
+                        "fields": {
+                            "foreign_property_ownership": {
+                                "value": "Yes",
+                                "display": "Yes",
+                                "as_of": "2026-10-11",
+                                "qualifier": "No restriction and no special permit for foreign nationals buying residential property."
+                            },
+                            "property_transfer_tax_pct": {
+                                "value": 7.5,
+                                "display": "7.5%",
+                                "unit": "percent",
+                                "as_of": "2026-10-12",
+                                "qualifier": "Progressive transfer tax of up to 7.5% on urban residential property, plus 0.8% stamp duty; buyers under 35 are exempt on a first home up to EUR 330,539."
+                            }
+                        }
+                    },
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "topic": "property",
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

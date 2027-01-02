@@ -1,0 +1,84 @@
+{
+    "name": "programme",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: one programme record, nulls kept.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/programmes/pt-d8"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "programme_id": "pt-d8",
+                        "country_iso2": "PT",
+                        "programme_name": "D8 residence visa for remote work",
+                        "programme_type": "remote_work",
+                        "programme_status": "open",
+                        "jurisdiction": "national",
+                        "summary": "Residence for people who work remotely for employers or clients outside Portugal.",
+                        "financial": {
+                            "min_income": {
+                                "required": true,
+                                "amount": 3680,
+                                "currency": "EUR",
+                                "period": "month",
+                                "qualifier": "Average monthly income from remote employment or self-employment over the last three months of at least four times the national minimum wage (EUR 920 a month in 2026)."
+                            },
+                            "min_savings": null,
+                            "investment": {
+                                "required": false
+                            },
+                            "application_fee": null,
+                            "renewal_fee": null,
+                            "dependant_fee": null
+                        },
+                        "eligibility": {
+                            "nationalities": "Nationals of countries outside the EU, EEA and Switzerland",
+                            "min_age": null,
+                            "income_types": [
+                                "remote_employment",
+                                "remote_self_employment"
+                            ],
+                            "background_check": true,
+                            "qualifier": "The work must be for an employer or clients located outside Portugal. A criminal record certificate, accommodation and health cover are required."
+                        },
+                        "residence": {
+                            "initial_permit_months": 24,
+                            "renewal_months": 36,
+                            "visa_validity_days": null,
+                            "presence": "A temporary permit can be cancelled after more than 6 consecutive months, or 8 months in total, outside Portugal during its validity, unless the absence is justified.",
+                            "local_work": null,
+                            "remote_work": "yes",
+                            "self_employment": null
+                        },
+                        "family": {
+                            "spouse": "yes",
+                            "children": "yes",
+                            "other_dependants": null,
+                            "spouse_work": null,
+                            "qualifier": "Family members join through family reunification."
+                        },
+                        "pathways": {
+                            "permanent_residence": "yes",
+                            "permanent_residence_years": 5,
+                            "citizenship": "yes",
+                            "citizenship_years": 10,
+                            "language_requirement": "Portuguese at A2 level for citizenship."
+                        },
+                        "effective_date": "2026-01-01",
+                        "last_verified": "2026-10-13",
+                        "qualifications": "Income amounts move with the minimum wage each January."
+                    },
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "coverage_note": "Programme records cover selected named programmes in the countries listed. They are not an exhaustive list of every residence route in every country, and a country without a record may still offer comparable routes. Each record holds only what was verified; anything not verified is null.",
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

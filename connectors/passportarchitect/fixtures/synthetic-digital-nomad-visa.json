@@ -1,0 +1,37 @@
+{
+    "name": "digital-nomad-visa",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: Portugal, digital-nomad-visa (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/countries/PT/digital-nomad-visa"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "iso_alpha2": "PT",
+                        "iso_alpha3": "PRT",
+                        "name": "Portugal",
+                        "sovereign": true,
+                        "fields": {
+                            "digital_nomad_visa": {
+                                "value": true,
+                                "display": "Yes",
+                                "as_of": "2026-10-12",
+                                "qualifier": "The D8 visa: remote-work income of at least four times the minimum wage, EUR 3,680 a month in 2026."
+                            }
+                        }
+                    },
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "topic": "digital-nomad-visa",
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

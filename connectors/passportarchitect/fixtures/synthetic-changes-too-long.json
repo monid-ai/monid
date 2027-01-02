@@ -1,0 +1,21 @@
+{
+    "name": "changes-too-long",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: a window over 90 days, refused with 400.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/changes?country=PL&since=2026-01-01&until=2026-12-31&limit=10"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "code": "invalid_request",
+                        "message": "\"until\" is on or after \"since\", at most 90 days later."
+                    }
+                }
+            }
+        }
+    ]
+}

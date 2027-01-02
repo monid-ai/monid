@@ -1,0 +1,61 @@
+{
+    "name": "list-patent-box",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list patent-box (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/patent-box?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AD",
+                            "iso_alpha3": "AND",
+                            "name": "Andorra",
+                            "sovereign": true,
+                            "fields": {
+                                "ip_box": {
+                                    "value": true,
+                                    "display": "Yes",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "A reduced tax base for income from developing and using intellectual property in Andorra."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "BB",
+                            "iso_alpha3": "BRB",
+                            "name": "Barbados",
+                            "sovereign": true,
+                            "fields": {
+                                "ip_box": {
+                                    "value": true,
+                                    "display": "Yes",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "A reduced rate on qualifying income from intellectual property."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "patent-box",
+                        "field": "ip_box",
+                        "returned": 2,
+                        "matched": 22,
+                        "not_verified": [
+                            "PA",
+                            "PR"
+                        ],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

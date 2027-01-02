@@ -1,0 +1,60 @@
+{
+    "name": "list-thirteenth-month-salary",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list thirteenth-month-salary (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/thirteenth-month-salary?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AR",
+                            "iso_alpha3": "ARG",
+                            "name": "Argentina",
+                            "sovereign": true,
+                            "fields": {
+                                "thirteenth_month_salary": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "Paid in two halves, in June and December, each half the highest monthly pay of that half-year."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "CR",
+                            "iso_alpha3": "CRI",
+                            "name": "Costa Rica",
+                            "sovereign": true,
+                            "fields": {
+                                "thirteenth_month_salary": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "One twelfth of the year's pay (aguinaldo), paid in December."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "thirteenth-month-salary",
+                        "field": "thirteenth_month_salary",
+                        "returned": 2,
+                        "matched": 16,
+                        "not_verified": [
+                            "SA"
+                        ],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

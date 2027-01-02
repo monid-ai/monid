@@ -1,0 +1,57 @@
+{
+    "name": "list-territorial-tax",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list territorial-tax (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/territorial-tax?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "CR",
+                            "iso_alpha3": "CRI",
+                            "name": "Costa Rica",
+                            "sovereign": true,
+                            "fields": {
+                                "tax_residence_basis": {
+                                    "value": "Territorial",
+                                    "display": "Territorial",
+                                    "as_of": "2026-10-12"
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "SV",
+                            "iso_alpha3": "SLV",
+                            "name": "El Salvador",
+                            "sovereign": true,
+                            "fields": {
+                                "tax_residence_basis": {
+                                    "value": "Territorial",
+                                    "display": "Territorial",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "Foreign investment income, such as dividends and capital gains, has been outside the tax since 2024."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "territorial-tax",
+                        "field": "tax_residence_basis",
+                        "returned": 2,
+                        "matched": 10,
+                        "not_verified": [],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

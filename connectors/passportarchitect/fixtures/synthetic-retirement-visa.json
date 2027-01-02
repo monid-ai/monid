@@ -1,0 +1,37 @@
+{
+    "name": "retirement-visa",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: Portugal, retirement-visa (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/countries/PT/retirement-visa"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "iso_alpha2": "PT",
+                        "iso_alpha3": "PRT",
+                        "name": "Portugal",
+                        "sovereign": true,
+                        "fields": {
+                            "retirement_visa": {
+                                "value": "Yes",
+                                "display": "Yes",
+                                "as_of": "2026-10-12",
+                                "qualifier": "The D7 visa for pensions and passive income, from EUR 920 a month in 2026."
+                            }
+                        }
+                    },
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "topic": "retirement-visa",
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,66 @@
+{
+    "name": "list-us-license-exchange",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list us-license-exchange (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/us-license-exchange?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AD",
+                            "iso_alpha3": "AND",
+                            "name": "Andorra",
+                            "sovereign": true,
+                            "fields": {
+                                "us_license_conversion": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "The United States is on the direct-exchange list: no test, a medical certificate, and the exchange is made within one year of becoming resident."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "AI",
+                            "iso_alpha3": "AIA",
+                            "name": "Anguilla",
+                            "sovereign": false,
+                            "fields": {
+                                "us_license_conversion": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "A resident applies to the police traffic department to convert an overseas licence; where it approves, the local licence is issued on its letter and the fee, in place of the certificate from the written and road tests. Visitors drive on a temporary permit of up to three months."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "us-license-exchange",
+                        "field": "us_license_conversion",
+                        "returned": 2,
+                        "matched": 47,
+                        "not_verified": [
+                            "AL",
+                            "MC",
+                            "MK",
+                            "PY",
+                            "VU"
+                        ],
+                        "not_comparable": [
+                            "US"
+                        ],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

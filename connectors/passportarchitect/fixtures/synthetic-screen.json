@@ -1,0 +1,103 @@
+{
+    "name": "screen",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: two conditions, three rows of the matches.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/screen?where=income_tax_top_pct%3C%3D20%3Bdual_citizenship%3DYes&limit=3"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AI",
+                            "iso_alpha3": "AIA",
+                            "name": "Anguilla",
+                            "sovereign": false,
+                            "fields": {
+                                "income_tax_top_pct": {
+                                    "value": 0,
+                                    "display": "0%",
+                                    "unit": "percent",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "No income tax, capital gains or other direct tax on individuals. A 3% employee payroll stabilisation levy (now Universal Social Levy) and 5.5% employee social security apply."
+                                },
+                                "dual_citizenship": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "The route is naturalisation as a British Overseas Territories citizen, and British nationality law does not require giving up another nationality. Local belonger status is a separate matter."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "AG",
+                            "iso_alpha3": "ATG",
+                            "name": "Antigua & Barbuda",
+                            "sovereign": true,
+                            "fields": {
+                                "income_tax_top_pct": {
+                                    "value": 0,
+                                    "display": "0%",
+                                    "unit": "percent",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "Personal income tax abolished. An unincorporated business tax on a 0-25% sliding scale still applies to resident individuals' self-employment and unincorporated business income."
+                                },
+                                "dual_citizenship": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "Dual nationality is allowed and naturalisation does not require giving up another citizenship; applicants take an oath of allegiance."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "BM",
+                            "iso_alpha3": "BMU",
+                            "name": "Bermuda",
+                            "sovereign": false,
+                            "fields": {
+                                "income_tax_top_pct": {
+                                    "value": 0,
+                                    "display": "0%",
+                                    "unit": "percent",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "No income tax. A payroll tax applies to employment income, with a top employee band of 12.5% for 1 April 2026 to 31 March 2027; remuneration above BMD 1,000,000 is exempt."
+                                },
+                                "dual_citizenship": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "The route is naturalisation as a British Overseas Territories citizen, and British nationality law does not require giving up another nationality. Bermudian status is separate."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "conditions": [
+                            {
+                                "field": "income_tax_top_pct",
+                                "op": "<=",
+                                "value": 20
+                            },
+                            {
+                                "field": "dual_citizenship",
+                                "op": "=",
+                                "value": "Yes"
+                            }
+                        ],
+                        "returned": 3,
+                        "matched": 10,
+                        "not_verified": [],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

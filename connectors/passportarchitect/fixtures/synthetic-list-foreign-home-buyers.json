@@ -1,0 +1,58 @@
+{
+    "name": "list-foreign-home-buyers",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list foreign-home-buyers (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/foreign-home-buyers?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AL",
+                            "iso_alpha3": "ALB",
+                            "name": "Albania",
+                            "sovereign": true,
+                            "fields": {
+                                "foreign_property_ownership": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "Apartments and houses can be bought in a foreigner's own name, with no residence permit. Farmland, pasture and forest cannot be bought directly."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "AR",
+                            "iso_alpha3": "ARG",
+                            "name": "Argentina",
+                            "sovereign": true,
+                            "fields": {
+                                "foreign_property_ownership": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "City property can be bought freely; no nationality rule applies. Rural land is subject to national and provincial caps on foreign ownership, still in force in 2026, and purchases in border and security zones need authorisation."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "foreign-home-buyers",
+                        "field": "foreign_property_ownership",
+                        "returned": 2,
+                        "matched": 35,
+                        "not_verified": [],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

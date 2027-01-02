@@ -1,0 +1,37 @@
+{
+    "name": "changes",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: one value change with the old and new value.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/changes?country=PL&since=2026-10-01&until=2026-10-31&limit=10"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "date": "2026-10-12",
+                            "type": "value_changed",
+                            "field": "capital_gains_tax_pct",
+                            "iso_alpha2": "PL",
+                            "from": "19%",
+                            "to": "23%"
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "returned": 1,
+                        "total": 1,
+                        "since": "2026-10-01",
+                        "until": "2026-10-31",
+                        "value_changes_logged_from": "2026-10-12",
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

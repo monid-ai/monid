@@ -1,0 +1,21 @@
+{
+    "name": "country-unknown",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: an unknown country, 404.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/matrix/countries/ZZ?fields=bloc"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "code": "unknown_country",
+                        "message": "No country with ISO alpha-2 code 'ZZ'."
+                    }
+                }
+            }
+        }
+    ]
+}

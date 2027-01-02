@@ -1,0 +1,22 @@
+{
+    "name": "screen-unreadable",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: an operator the field does not take, refused with 400.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/screen?where=golden_visa%3C3&limit=10"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": {
+                        "code": "invalid_condition",
+                        "message": "The operator '<' cannot be used with 'golden_visa', a tristate field. Use one of: = !=.",
+                        "condition": "golden_visa<3"
+                    }
+                }
+            }
+        }
+    ]
+}

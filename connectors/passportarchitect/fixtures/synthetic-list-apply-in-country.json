@@ -1,0 +1,67 @@
+{
+    "name": "list-apply-in-country",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list apply-in-country (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/apply-in-country?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AL",
+                            "iso_alpha3": "ALB",
+                            "name": "Albania",
+                            "sovereign": true,
+                            "fields": {
+                                "residency_in_country": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "The main permits (employment, self-employment, highly qualified, investor, Digital Mover) are applied for online, from inside Albania or abroad, so a visa-free visitor can apply during the stay."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "AD",
+                            "iso_alpha3": "AND",
+                            "name": "Andorra",
+                            "sovereign": true,
+                            "fields": {
+                                "residency_in_country": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-11",
+                                    "qualifier": "Residence applications (passive, international-profile professional, and scientific, cultural or sporting interest) are lodged directly with the immigration service in Andorra; there is no consular step."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "apply-in-country",
+                        "field": "residency_in_country",
+                        "returned": 2,
+                        "matched": 37,
+                        "not_verified": [
+                            "AI",
+                            "AG",
+                            "BB",
+                            "QA",
+                            "LC"
+                        ],
+                        "not_comparable": [
+                            "PR",
+                            "US"
+                        ],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

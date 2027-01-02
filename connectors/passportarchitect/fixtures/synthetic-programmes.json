@@ -1,0 +1,42 @@
+{
+    "name": "programmes",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the ids and names for one country.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/programmes?country=PT"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "programme_id": "pt-d7",
+                            "programme_name": "D7 residence visa for retirees and people with passive income",
+                            "programme_status": "open"
+                        },
+                        {
+                            "programme_id": "pt-d8",
+                            "programme_name": "D8 residence visa for remote work",
+                            "programme_status": "open"
+                        },
+                        {
+                            "programme_id": "pt-golden-visa",
+                            "programme_name": "Residence permit for investment activity (golden visa)",
+                            "programme_status": "open"
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "returned": 3,
+                        "total": 3,
+                        "coverage_note": "Programme records cover selected named programmes in the countries listed. They are not an exhaustive list of every residence route in every country, and a country without a record may still offer comparable routes. Each record holds only what was verified; anything not verified is null.",
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

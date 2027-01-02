@@ -1,0 +1,21 @@
+{
+    "name": "programmes-compare-unknown",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: one unknown id, 404.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/programmes/compare?ids=pt-d8%2Cpt-none"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "code": "unknown_programme",
+                        "message": "No programme with one of those ids."
+                    }
+                }
+            }
+        }
+    ]
+}

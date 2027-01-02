@@ -1,0 +1,60 @@
+{
+    "name": "list-no-language-requirement",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list no-language-requirement (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/no-language-requirement?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AG",
+                            "iso_alpha3": "ATG",
+                            "name": "Antigua & Barbuda",
+                            "sovereign": true,
+                            "fields": {
+                                "citizenship_language_requirement": {
+                                    "value": false,
+                                    "display": "No",
+                                    "as_of": "2026-10-12"
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "AR",
+                            "iso_alpha3": "ARG",
+                            "name": "Argentina",
+                            "sovereign": true,
+                            "fields": {
+                                "citizenship_language_requirement": {
+                                    "value": false,
+                                    "display": "No",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "The courts have held that the naturalisation law sets no Spanish-language requirement."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "no-language-requirement",
+                        "field": "citizenship_language_requirement",
+                        "returned": 2,
+                        "matched": 6,
+                        "not_verified": [
+                            "SV",
+                            "PY"
+                        ],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

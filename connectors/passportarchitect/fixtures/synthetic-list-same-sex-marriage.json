@@ -1,0 +1,58 @@
+{
+    "name": "list-same-sex-marriage",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the first two countries of the list same-sex-marriage (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/lists/same-sex-marriage?limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "iso_alpha2": "AD",
+                            "iso_alpha3": "AND",
+                            "name": "Andorra",
+                            "sovereign": true,
+                            "fields": {
+                                "same_sex_marriage": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "Since 2023."
+                                }
+                            }
+                        },
+                        {
+                            "iso_alpha2": "AR",
+                            "iso_alpha3": "ARG",
+                            "name": "Argentina",
+                            "sovereign": true,
+                            "fields": {
+                                "same_sex_marriage": {
+                                    "value": "Yes",
+                                    "display": "Yes",
+                                    "as_of": "2026-10-12",
+                                    "qualifier": "Since 2010."
+                                }
+                            }
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "list": "same-sex-marriage",
+                        "field": "same_sex_marriage",
+                        "returned": 2,
+                        "matched": 34,
+                        "not_verified": [],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

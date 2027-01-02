@@ -1,0 +1,56 @@
+{
+    "name": "compare-investor-tax",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: Portugal and Spain, investor-tax (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/compare/investor-tax?countries=PT%2CES"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "countries": [
+                            {
+                                "iso_alpha2": "PT",
+                                "iso_alpha3": "PRT",
+                                "name": "Portugal",
+                                "sovereign": true,
+                                "fields": {
+                                    "capital_gains_tax_pct": {
+                                        "value": 28,
+                                        "display": "28%",
+                                        "unit": "percent",
+                                        "as_of": "2026-10-12"
+                                    }
+                                }
+                            },
+                            {
+                                "iso_alpha2": "ES",
+                                "iso_alpha3": "ESP",
+                                "name": "Spain",
+                                "sovereign": true,
+                                "fields": {
+                                    "capital_gains_tax_pct": {
+                                        "value": 30,
+                                        "display": "30%",
+                                        "unit": "percent",
+                                        "as_of": "2026-10-12"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "topic": "investor-tax",
+                        "compared": 2,
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

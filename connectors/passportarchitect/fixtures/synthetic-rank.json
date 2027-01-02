@@ -1,0 +1,60 @@
+{
+    "name": "rank",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: the three lowest, equal values sharing a rank.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/rank/corporate_tax_pct?order=asc&limit=3"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "rank": 1,
+                            "iso_alpha2": "AI",
+                            "name": "Anguilla",
+                            "value": 0,
+                            "display": "0%",
+                            "unit": "percent",
+                            "as_of": "2026-10-11",
+                            "qualifier": "No corporate income tax."
+                        },
+                        {
+                            "rank": 1,
+                            "iso_alpha2": "BS",
+                            "name": "Bahamas",
+                            "value": 0,
+                            "display": "0%",
+                            "unit": "percent",
+                            "as_of": "2026-10-11",
+                            "qualifier": "No corporate income tax. A 15% minimum tax applies to large multinational groups."
+                        },
+                        {
+                            "rank": 1,
+                            "iso_alpha2": "BH",
+                            "name": "Bahrain",
+                            "value": 0,
+                            "display": "0%",
+                            "unit": "percent",
+                            "as_of": "2026-10-11",
+                            "qualifier": "No general corporate income tax. Oil companies are taxed at 46%, and a 15% minimum tax applies to large multinational groups."
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "indicator": "corporate_tax_pct",
+                        "order": "asc",
+                        "returned": 3,
+                        "ranked": 66,
+                        "not_verified": [],
+                        "not_comparable": [],
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,61 @@
+{
+    "name": "coverage",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: counts and dates per field (rows trimmed to two).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/coverage"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "income_tax_top_pct",
+                            "label": "Top marginal personal income tax rate",
+                            "countries": 66,
+                            "verified": 66,
+                            "not_yet_verified": 0,
+                            "latest_as_of": "2026-10-11"
+                        },
+                        {
+                            "id": "income_tax_bands",
+                            "label": "Personal income tax bands",
+                            "countries": 66,
+                            "verified": 62,
+                            "not_yet_verified": 4,
+                            "latest_as_of": "2026-10-12"
+                        }
+                    ],
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "country_count": 66,
+                        "programme_records": 30,
+                        "programme_countries": [
+                            "AE",
+                            "BB",
+                            "CR",
+                            "CY",
+                            "EE",
+                            "ES",
+                            "GR",
+                            "HR",
+                            "HU",
+                            "IT",
+                            "MT",
+                            "MU",
+                            "MY",
+                            "PA",
+                            "PT",
+                            "TH"
+                        ],
+                        "coverage_note": "Programme records cover selected named programmes in the countries listed. They are not an exhaustive list of every residence route in every country, and a country without a record may still offer comparable routes. Each record holds only what was verified; anything not verified is null.",
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}

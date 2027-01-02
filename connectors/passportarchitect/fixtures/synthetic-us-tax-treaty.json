@@ -1,0 +1,36 @@
+{
+    "name": "us-tax-treaty",
+    "description": "Generated from the vendor's own server code run locally, not recorded live: Portugal, us-tax-treaty (fields trimmed to one).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.passportarchitect.com/v1/countries/PT/us-tax-treaty"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "iso_alpha2": "PT",
+                        "iso_alpha3": "PRT",
+                        "name": "Portugal",
+                        "sovereign": true,
+                        "fields": {
+                            "us_tax_treaty": {
+                                "value": true,
+                                "display": "Yes",
+                                "as_of": "2026-10-11"
+                            }
+                        }
+                    },
+                    "meta": {
+                        "dataset_version": "rev-8f0c29535da2-verified",
+                        "verified_through": "2026-10-13",
+                        "topic": "us-tax-treaty",
+                        "attribution": "Data: Passport Architect Data API. Dated country facts, not tax, legal or immigration advice."
+                    }
+                }
+            }
+        }
+    ]
+}
