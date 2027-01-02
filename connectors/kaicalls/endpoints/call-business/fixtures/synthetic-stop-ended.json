@@ -1,0 +1,103 @@
+{
+    "name": "synthetic-stop-ended",
+    "description": "A stop that sees the call end settles it.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/agents"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "agents": [
+                        {
+                            "id": "agent-1",
+                            "name": "Kai",
+                            "business_id": "biz-1",
+                            "created_at": "2026-12-30T10:00:00Z"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "to": "+15125550123",
+                    "context": "Do you have 5/8 inch drywall in stock?",
+                    "max_duration": 600,
+                    "agent_id": "agent-1",
+                    "business_line_only": true,
+                    "schedule_outside_hours": false
+                }
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "id": "call-1",
+                    "conversation_id": "conv-1",
+                    "status": "queued",
+                    "direction": "outbound",
+                    "agent_id": "agent-1",
+                    "to": "+15125550123",
+                    "intent_id": "intent-1",
+                    "replayed": false,
+                    "created_at": "2026-12-30T15:00:00Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/calls?id=call-1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "call-1",
+                    "conversation_id": "conv-1",
+                    "status": "in-progress",
+                    "direction": "outbound",
+                    "duration": null,
+                    "ended_reason": null,
+                    "agent_id": "agent-1",
+                    "agent_name": "Kai",
+                    "business_id": "biz-1",
+                    "lead_id": null,
+                    "summary": null,
+                    "recording_url": null,
+                    "insights": null,
+                    "created_at": "2026-12-30T15:00:00Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/calls?id=call-1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "call-1",
+                    "conversation_id": "conv-1",
+                    "status": "ended",
+                    "direction": "outbound",
+                    "duration": 42,
+                    "ended_reason": "customer-ended-call",
+                    "agent_id": "agent-1",
+                    "agent_name": "Kai",
+                    "business_id": "biz-1",
+                    "lead_id": null,
+                    "summary": null,
+                    "recording_url": null,
+                    "insights": null,
+                    "created_at": "2026-12-30T15:00:00Z"
+                }
+            }
+        }
+    ]
+}

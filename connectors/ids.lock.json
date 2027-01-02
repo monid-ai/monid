@@ -516,6 +516,7 @@
         "jobspipe#technologies",
         "jobspipe#technologies/resolve",
         "jobspipe#technologies/{slug}",
+        "kaicalls#call-business",
         "keenable#v1/fetch",
         "keenable#v1/fetch-answer",
         "keenable#v1/search",

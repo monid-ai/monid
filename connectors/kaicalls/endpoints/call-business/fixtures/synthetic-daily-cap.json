@@ -1,0 +1,50 @@
+{
+    "name": "synthetic-daily-cap",
+    "description": "Another caller's calls are not mentioned.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/agents"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "agents": [
+                        {
+                            "id": "agent-1",
+                            "name": "Kai",
+                            "business_id": "biz-1",
+                            "created_at": "2026-12-30T10:00:00Z"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "to": "+15125550123",
+                    "context": "Do you have 5/8 inch drywall in stock?",
+                    "max_duration": 600,
+                    "agent_id": "agent-1",
+                    "business_line_only": true,
+                    "schedule_outside_hours": false
+                }
+            },
+            "res": {
+                "status": 409,
+                "body": {
+                    "error": {
+                        "code": "blocked",
+                        "message": "Kai has already called that number 2 times in the last day, so the call waits until 2026-12-31T14:15:00.000Z."
+                    },
+                    "blockedBy": "errand_daily_cap",
+                    "next_allowed_time": "2026-12-31T14:15:00.000Z"
+                }
+            }
+        }
+    ]
+}

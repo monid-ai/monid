@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-bad-key",
+    "description": "A rejected key relays as an error.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/agents"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "unauthorized",
+                        "message": "Invalid API key"
+                    }
+                }
+            }
+        }
+    ]
+}

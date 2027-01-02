@@ -1,0 +1,25 @@
+{
+    "name": "synthetic-two-agents",
+    "description": "The key must have exactly one agent.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/agents"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "agents": [
+                        {
+                            "id": "agent-1"
+                        },
+                        {
+                            "id": "agent-2"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
