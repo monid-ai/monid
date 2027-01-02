@@ -397,6 +397,30 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "disclosures, filings, registries, and more.",
     },
     {
+        id: "real-estate",
+        displayName: "Real Estate",
+        description:
+            "Tools to pull property listings, including homes for sale and " +
+            "for rent, prices, agents, and more.",
+    },
+    {
+        id: "classifieds",
+        displayName: "Classifieds",
+        description:
+            "Tools to pull classified ads and marketplaces, including " +
+            "second-hand goods, vehicles, sellers, and more.",
+    },
+    {
+        id: "pinterest",
+        displayName: "Pinterest",
+        description: "Pinterest data: pins, boards, and searches.",
+    },
+    {
+        id: "stackoverflow",
+        displayName: "Stack Overflow",
+        description: "Stack Overflow data: questions, answers, and comments.",
+    },
+    {
         // Cloud browsers an agent opens and drives: sessions, page actions,
         // captcha solving (tilion).
         id: "browser-automation",

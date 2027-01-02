@@ -1,0 +1,26 @@
+{
+    "name": "insufficient-credits",
+    "description": "Recorded on 2026-12-08 through api.lobstr.io/v2/run with a test account short of credits: the 402 lobstr.io answers when the account's credits cannot cover the call (code insufficient_credits). Its message states the account's credits left, which the digest withholds.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "error": {
+                        "type": "billing_error",
+                        "code": "insufficient_credits",
+                        "message": "This call costs 100 credits and 7 are left. Plans and credits: https://www.lobstr.io/pricing",
+                        "param": null,
+                        "doc_url": "https://docs.lobstr.io/errors#insufficient_credits",
+                        "request_id": "req_hjhp5e6qbbfhlhwfazqcaf7wq4",
+                        "retryable": false
+                    }
+                }
+            }
+        }
+    ]
+}
