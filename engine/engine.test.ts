@@ -2119,42 +2119,40 @@ Deno.test("utils.request: {body: null} overrides PRESENCE-based (never falls bac
     assertEquals(seen[0]?.body, "null");
 });
 
-Deno.test("lifecycle: a long pollAfterMs cannot oversleep the run budget", async () => {
-    // the fn requests a 1-hour nap; the run budget is 3.5s — the sleep must
-    // be capped at the remaining budget so TIMEOUT fires on time
+Deno.test("lifecycle: a capped sleep reaches the deadline without polling", async () => {
+    const seen: Array<{ method: string; url: string }> = [];
     const sleeps: number[] = [];
     let fakeMs = 0;
     const engine = new Engine({
         transport: scriptTransport([
             { status: 201, body: { jobId: "j1" } },
-            { status: 200, body: { status: "running" } },
-            { status: 200, body: { status: "running" } },
-            { status: 200, body: { status: "running" } },
-            { status: 200, body: {} }, // the abort
-        ]),
+            { status: 200, body: { status: "failed" } },
+        ], seen),
         sleep: (ms) => {
             sleeps.push(ms);
+            fakeMs += ms;
             return Promise.resolve();
         },
-        now: () => new Date(fakeMs += 1_000),
+        now: () => new Date(fakeMs),
     });
     const loaded = await engine.load(
         await asyncUnit((connectors) => {
             connectors[0].provider.timeouts = {
                 requestMs: 1_000,
                 runMs: 3_500,
-                pollMs: 3_600_000, // the doc asks for hour-long naps
+                pollMs: 3_600_000,
             };
         }),
     );
-    const error = await assertRejects(() => loaded.run({ body: { q: "x" } }));
-    assert(error instanceof EngineError);
-    assertEquals(error.code, EngineErrorCode.TIMEOUT);
-    // every sleep was capped by the remaining budget, never the raw hour
-    assert(sleeps.length > 0);
-    for (const ms of sleeps) {
-        assert(ms <= 3_500, `sleep ${ms}ms exceeded the 3500ms budget`);
-    }
+    await expectCode(loaded.run({ body: { q: "x" } }), EngineErrorCode.TIMEOUT);
+    assertEquals(sleeps, [3_500]);
+    assertEquals(seen, [{
+        method: "POST",
+        url: "https://api.asyncdemo.test/jobs",
+    }, {
+        method: "POST",
+        url: "https://api.asyncdemo.test/jobs/j1/abort",
+    }]);
 });
 
 Deno.test("lifecycle: run() timeout stops the vendor job then throws TIMEOUT", async () => {
@@ -2192,9 +2190,8 @@ Deno.test("lifecycle: run() timeout stops the vendor job then throws TIMEOUT", a
     });
 });
 
-/** A run() that outlives its budget DETERMINISTICALLY: runMs 3_500 with a
- *  clock advancing 1s per read, so TIMEOUT fires after start + one poll,
- *  whatever the wall clock says. `mutate` shapes the provider (the
+/** Advance the clock on each sleep. A 3.5s budget with 2s polls lets one
+ *  poll run, then times out on the next sleep. `mutate` shapes the provider (the
  *  teardown under test, a metered cadence, …); `logger` captures lines;
  *  `seen` records the wire calls. */
 async function timeoutRun(
@@ -2210,8 +2207,11 @@ async function timeoutRun(
             { status: 200, body: { status: "running" } },
             { status: 200, body: { status: "running" } },
         ], seen),
-        ...INSTANT_SLEEP,
-        now: () => new Date(fakeMs += 1_000),
+        sleep: (ms) => {
+            fakeMs += ms;
+            return Promise.resolve();
+        },
+        now: () => new Date(fakeMs),
         ...(logger ? { logger } : {}),
     });
     return await engine.load(
@@ -2219,7 +2219,7 @@ async function timeoutRun(
             connectors[0].provider.timeouts = {
                 requestMs: 1_000,
                 runMs: 3_500,
-                pollMs: 5,
+                pollMs: 2_000,
             };
             mutate(connectors);
         }),

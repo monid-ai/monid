@@ -683,19 +683,18 @@ export class LoadedEndpoint implements RunnableEndpoint {
         }
         let tick = await this.start(runInput, run);
         while (tick.kind === RunKind.RUNNING) {
-            if (this.now().getTime() > deadline) {
-                return await this.timeOut(runInput, tick.state, run);
-            }
-            // cap the nap by the remaining budget: a fn requesting a long
-            // pollAfterMs must not delay TIMEOUT + best-effort stop past
-            // runMs (the loop re-checks the deadline before the next poll)
             const remaining = deadline - this.now().getTime();
+            if (remaining <= 0) break;
+
             const state = tick.state;
             try {
                 await doSleep(
-                    Math.min(tick.pollAfterMs, Math.max(remaining, 0)),
+                    Math.min(tick.pollAfterMs, remaining),
                     opts?.signal,
                 );
+                // A capped sleep can use all the time left in the run.
+                if (this.now().getTime() >= deadline) break;
+
                 // NOT retried on failure, even a retriable one: a poll is
                 // not read-only everywhere (cloro sends its paid request
                 // from poll, with no idempotency key), so a second attempt
@@ -716,6 +715,9 @@ export class LoadedEndpoint implements RunnableEndpoint {
                 }
                 throw error;
             }
+        }
+        if (tick.kind === RunKind.RUNNING) {
+            return await this.timeOut(runInput, tick.state, run);
         }
         return tick;
     }
