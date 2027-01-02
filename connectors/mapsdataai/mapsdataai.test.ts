@@ -975,7 +975,7 @@ Deno.test("mapsdataai#categories: searches, free, q required", async () => {
     );
 });
 
-Deno.test("mapsdataai: every endpoint takes the same four countries", async () => {
+Deno.test("mapsdataai: every endpoint takes the same five countries", async () => {
     for (
         const [id, input] of [
             [JOBS, SCRAPE],
@@ -986,7 +986,7 @@ Deno.test("mapsdataai: every endpoint takes the same four countries", async () =
         const [part, value] = Object.entries(input)[0];
         const of = (country: string) =>
             estimateEndpoint(unit, { [part]: { ...value, country } });
-        for (const country of ["us", "ca", "uk", "au"]) await of(country);
+        for (const country of ["us", "ca", "uk", "au", "eu"]) await of(country);
         await assertRejects(() => of("de"), Error, "INVALID_INPUT", id);
     }
 });

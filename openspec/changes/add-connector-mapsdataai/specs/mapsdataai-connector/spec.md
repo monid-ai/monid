@@ -122,7 +122,7 @@ settle it as a finished one when there is a CSV to hand over.
 ### Requirement: Free lookups
 The connector SHALL provide `GET /categories` (`q` required),
 `GET /categories/validate` (`name` required) and `GET /regions`, all FREE.
-Each SHALL take an optional `country`, one of us, ca, uk, au, as
+Each SHALL take an optional `country`, one of us, ca, uk, au, eu, as
 `mapsdataai#jobs` does.
 
 #### Scenario: Resolving a category is free
