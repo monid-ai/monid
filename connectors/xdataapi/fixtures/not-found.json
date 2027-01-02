@@ -1,0 +1,23 @@
+{
+    "name": "not-found",
+    "description": "Recorded 2026-12-29. A vendor error about the input, with its reason.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": {
+                        "code": "not_found",
+                        "message": "no such account: it was deleted, or it never existed",
+                        "reason": "nonexistent"
+                    },
+                    "request_id": "972d01a3-c5b4-46f2-8174-cf8c207b6e95"
+                }
+            }
+        }
+    ]
+}

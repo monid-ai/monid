@@ -1,0 +1,22 @@
+{
+    "name": "provider-error",
+    "description": "Recorded 401 for an unknown key (2026-12-29, GET /v1/tweets/search?q=hello).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "invalid_key",
+                        "message": "unknown or revoked key"
+                    },
+                    "request_id": "7afb9baa-4fc8-4d67-a211-014c4ce91abb"
+                }
+            }
+        }
+    ]
+}

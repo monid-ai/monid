@@ -1,0 +1,151 @@
+{
+    "name": "tweet-page",
+    "description": "Recorded 2026-12-29. A page of two tweets with a cursor, 1 credit each. The account balance is masked.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "2133681677897802236",
+                            "url": "https://x.com/typescript/status/2133681677897802236",
+                            "text": "Try TypeScript 7.1 today!\n\nnpm install -D typescript\n\nRead up more on our blog and let us know what you think!\n\nhttps://t.co/AjorpZ8I8y",
+                            "lang": "en",
+                            "created_at": "2026-12-17T21:52:08Z",
+                            "collected_at": "2026-12-29T08:11:10Z",
+                            "author_id": "809233214",
+                            "author": {
+                                "id": "809233214",
+                                "handle": "typescript",
+                                "name": "TypeScript",
+                                "bio": "TypeScript is a language for application-scale JavaScript development. It's a typed superset of JavaScript that compiles to plain JavaScript.",
+                                "location": "Redmond, WA",
+                                "url": "http://www.typescriptlang.org/",
+                                "avatar_url": "https://pbs.twimg.com/profile_images/1648471227416346625/v84A9gXA_normal.png",
+                                "banner_url": "https://pbs.twimg.com/profile_banners/809233214/1596555402",
+                                "verified": true,
+                                "protected": false,
+                                "withheld": false,
+                                "followers": 427993,
+                                "following": 49,
+                                "tweets": 435,
+                                "likes": 114,
+                                "media_count": 55,
+                                "created_at": "2012-09-07T16:57:49Z",
+                                "collected_at": "2026-12-29T08:11:10Z",
+                                "verified_type": "blue",
+                                "profile_image_shape": "Circle",
+                                "possibly_sensitive": false
+                            },
+                            "conversation_id": "2133681668548641192",
+                            "in_reply_to_id": "2133681676488503433",
+                            "in_reply_to_user_id": "809233214",
+                            "in_reply_to_handle": "typescript",
+                            "replies": 0,
+                            "retweets": 2,
+                            "likes": 32,
+                            "quotes": 0,
+                            "bookmarks": 3,
+                            "views": 5423,
+                            "urls": [
+                                "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/"
+                            ],
+                            "is_retweet": false,
+                            "is_quote": false,
+                            "is_reply": true,
+                            "possibly_sensitive": false,
+                            "display_text_range": [
+                                0,
+                                135
+                            ],
+                            "edit_history_tweet_ids": [
+                                "2133681677897802236"
+                            ],
+                            "edit_controls": {
+                                "edits_remaining": 5,
+                                "is_edit_eligible": false,
+                                "editable_until": "2026-12-17T22:52:08Z"
+                            },
+                            "card": {
+                                "type": "summary_large_image",
+                                "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/",
+                                "title": "Announcing TypeScript 7.1 - TypeScript",
+                                "description": "TypeScript 7.1 is now out! Featuring content mappers, major speed & memory gains, a new API, experimental WebAssembly support, and more!",
+                                "domain": "devblogs.microsoft.com",
+                                "image_url": "https://pbs.twimg.com/card_img/2136288459098845184/Sw2ErJtM?format=png&name=orig"
+                            }
+                        },
+                        {
+                            "id": "2133681676488503433",
+                            "url": "https://x.com/typescript/status/2133681676488503433",
+                            "text": "Also in TypeScript 7.1:\n\n- Import attributes in ambient modules: `declare module \"*\" with { type: \"css\" }`\n- Source phase imports: `import source` &amp; `import.source()`\n- `--target es2026` &amp; new `esnext` Promise/Iterator methods\n- Experimental WebAssembly (`wasip1`) support!",
+                            "lang": "en",
+                            "created_at": "2026-12-17T21:52:08Z",
+                            "collected_at": "2026-12-29T08:11:10Z",
+                            "author_id": "809233214",
+                            "author": {
+                                "id": "809233214",
+                                "handle": "typescript",
+                                "name": "TypeScript",
+                                "bio": "TypeScript is a language for application-scale JavaScript development. It's a typed superset of JavaScript that compiles to plain JavaScript.",
+                                "location": "Redmond, WA",
+                                "url": "http://www.typescriptlang.org/",
+                                "avatar_url": "https://pbs.twimg.com/profile_images/1648471227416346625/v84A9gXA_normal.png",
+                                "banner_url": "https://pbs.twimg.com/profile_banners/809233214/1596555402",
+                                "verified": true,
+                                "protected": false,
+                                "withheld": false,
+                                "followers": 427993,
+                                "following": 49,
+                                "tweets": 435,
+                                "likes": 114,
+                                "media_count": 55,
+                                "created_at": "2012-09-07T16:57:49Z",
+                                "collected_at": "2026-12-29T08:11:10Z",
+                                "verified_type": "blue",
+                                "profile_image_shape": "Circle",
+                                "possibly_sensitive": false
+                            },
+                            "conversation_id": "2133681668548641192",
+                            "in_reply_to_id": "2133681675066581416",
+                            "in_reply_to_user_id": "809233214",
+                            "in_reply_to_handle": "typescript",
+                            "replies": 1,
+                            "retweets": 2,
+                            "likes": 25,
+                            "quotes": 0,
+                            "bookmarks": 0,
+                            "views": 5637,
+                            "is_retweet": false,
+                            "is_quote": false,
+                            "is_reply": true,
+                            "display_text_range": [
+                                0,
+                                281
+                            ],
+                            "edit_history_tweet_ids": [
+                                "2133681676488503433"
+                            ],
+                            "edit_controls": {
+                                "edits_remaining": 5,
+                                "is_edit_eligible": false,
+                                "editable_until": "2026-12-17T22:52:08Z"
+                            }
+                        }
+                    ],
+                    "next_cursor": "g1.2.",
+                    "items": 2,
+                    "credits_charged": 2,
+                    "balance_remaining": 10000,
+                    "cache": "miss",
+                    "request_id": "b1717f65-23c6-429d-b43c-ebe87f072155"
+                }
+            }
+        }
+    ]
+}

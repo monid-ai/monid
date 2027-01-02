@@ -1,0 +1,28 @@
+{
+    "name": "follower-ids",
+    "description": "Recorded 2026-12-29. Two ids at 0.02 credit each. The account balance is masked. The ids are placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        "1000000001",
+                        "1000000002"
+                    ],
+                    "next_cursor": "g1.2.",
+                    "collected_at": "2026-12-29T08:10:59Z",
+                    "items": 2,
+                    "credits_charged": 0.04,
+                    "balance_remaining": 10000,
+                    "cache": "miss",
+                    "request_id": "51441d1f-c799-4de0-9e35-ad44c82e98e7"
+                }
+            }
+        }
+    ]
+}

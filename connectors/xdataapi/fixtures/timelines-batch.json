@@ -1,0 +1,179 @@
+{
+    "name": "timelines-batch",
+    "description": "Recorded 2026-12-29. Two users, one of them unknown: charged per tweet, not per user. The account balance is masked.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "user_id": "309528017",
+                            "tweets": [
+                                {
+                                    "id": "2132956263210504371",
+                                    "url": "https://x.com/npmjs/status/2132956263210504371",
+                                    "text": "npm is targeting Feb 28, 2027, to end direct publishing with granular access tokens that bypass 2FA. Affected tokens will expire.\n\nTo keep publishing from CI, switch to trusted publishing or use a new token to stage releases for 2FA approval.\nhttps://t.co/imUjTtEaSj",
+                                    "lang": "en",
+                                    "created_at": "2026-12-15T21:49:36Z",
+                                    "collected_at": "2026-12-29T08:10:57Z",
+                                    "author_id": "309528017",
+                                    "author": {
+                                        "id": "309528017",
+                                        "handle": "npmjs",
+                                        "name": "npm",
+                                        "bio": "The package manager for JavaScript\n\nProblems? Visit https://t.co/WNuo1MMbMP or https://t.co/i3MoAdr5p5",
+                                        "location": "",
+                                        "url": "http://npmjs.com/",
+                                        "avatar_url": "https://pbs.twimg.com/profile_images/1285630920263966721/Uk6O1QGC_normal.jpg",
+                                        "banner_url": "https://pbs.twimg.com/profile_banners/309528017/1544147990",
+                                        "verified": true,
+                                        "protected": false,
+                                        "withheld": false,
+                                        "followers": 148426,
+                                        "following": 142,
+                                        "tweets": 4701,
+                                        "likes": 672,
+                                        "media_count": 1007,
+                                        "created_at": "2011-06-02T07:20:53Z",
+                                        "collected_at": "2026-12-29T08:10:57Z",
+                                        "verified_type": "business",
+                                        "affiliation": {
+                                            "description": "GitHub",
+                                            "url": "https://twitter.com/github",
+                                            "badge_url": "https://pbs.twimg.com/profile_images/2051404708766507008/ATxxTJXO_bigger.jpg"
+                                        },
+                                        "profile_image_shape": "Square",
+                                        "possibly_sensitive": false
+                                    },
+                                    "conversation_id": "2132956263210504371",
+                                    "replies": 1,
+                                    "retweets": 2,
+                                    "likes": 9,
+                                    "quotes": 0,
+                                    "bookmarks": 0,
+                                    "views": 3570,
+                                    "urls": [
+                                        "https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/"
+                                    ],
+                                    "is_retweet": false,
+                                    "is_quote": false,
+                                    "is_reply": false,
+                                    "possibly_sensitive": false,
+                                    "display_text_range": [
+                                        0,
+                                        266
+                                    ],
+                                    "edit_history_tweet_ids": [
+                                        "2132956263210504371"
+                                    ],
+                                    "edit_controls": {
+                                        "edits_remaining": 5,
+                                        "is_edit_eligible": true,
+                                        "editable_until": "2026-12-15T22:49:36Z"
+                                    },
+                                    "card": {
+                                        "type": "summary_large_image",
+                                        "url": "https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/",
+                                        "title": "npm to end direct publishing with bypass-2FA tokens",
+                                        "description": "npm is targeting February 28, 2027, to end direct publishing with granular access tokens (GATs) that bypass two-factor authentication (2FA). When the change takes effect, npm will automatically expir…",
+                                        "domain": "blog.github.com",
+                                        "image_url": "https://pbs.twimg.com/card_img/2133965368217534464/i8L6Gx3Z?format=jpg&name=orig"
+                                    }
+                                },
+                                {
+                                    "id": "2105441363529728362",
+                                    "url": "https://x.com/npmjs/status/2105441363529728362",
+                                    "text": "Manage npm dist-tags with Trusted Publishing, without keeping a separate token for the job.\n\nOpt in per configuration, including staging-only workflows. Existing permissions stay unchanged unless you enable it.\n\nLearn more ⬇️\nhttps://t.co/YQwlpa6jpw",
+                                    "lang": "en",
+                                    "created_at": "2026-09-30T23:35:12Z",
+                                    "collected_at": "2026-12-29T08:10:57Z",
+                                    "author_id": "309528017",
+                                    "author": {
+                                        "id": "309528017",
+                                        "handle": "npmjs",
+                                        "name": "npm",
+                                        "bio": "The package manager for JavaScript\n\nProblems? Visit https://t.co/WNuo1MMbMP or https://t.co/i3MoAdr5p5",
+                                        "location": "",
+                                        "url": "http://npmjs.com/",
+                                        "avatar_url": "https://pbs.twimg.com/profile_images/1285630920263966721/Uk6O1QGC_normal.jpg",
+                                        "banner_url": "https://pbs.twimg.com/profile_banners/309528017/1544147990",
+                                        "verified": true,
+                                        "protected": false,
+                                        "withheld": false,
+                                        "followers": 148426,
+                                        "following": 142,
+                                        "tweets": 4701,
+                                        "likes": 672,
+                                        "media_count": 1007,
+                                        "created_at": "2011-06-02T07:20:53Z",
+                                        "collected_at": "2026-12-29T08:10:57Z",
+                                        "verified_type": "business",
+                                        "affiliation": {
+                                            "description": "GitHub",
+                                            "url": "https://twitter.com/github",
+                                            "badge_url": "https://pbs.twimg.com/profile_images/2051404708766507008/ATxxTJXO_bigger.jpg"
+                                        },
+                                        "profile_image_shape": "Square",
+                                        "possibly_sensitive": false
+                                    },
+                                    "conversation_id": "2105441363529728362",
+                                    "replies": 1,
+                                    "retweets": 3,
+                                    "likes": 13,
+                                    "quotes": 0,
+                                    "bookmarks": 6,
+                                    "views": 6385,
+                                    "urls": [
+                                        "https://github.blog/changelog/2026-09-30-opt-in-dist-tag-permissions-for-npm-trusted-publishing/"
+                                    ],
+                                    "is_retweet": false,
+                                    "is_quote": false,
+                                    "is_reply": false,
+                                    "possibly_sensitive": false,
+                                    "display_text_range": [
+                                        0,
+                                        249
+                                    ],
+                                    "edit_history_tweet_ids": [
+                                        "2105441363529728362"
+                                    ],
+                                    "edit_controls": {
+                                        "edits_remaining": 5,
+                                        "is_edit_eligible": true,
+                                        "editable_until": "2026-10-01T00:35:12Z"
+                                    },
+                                    "card": {
+                                        "type": "summary_large_image",
+                                        "url": "https://github.blog/changelog/2026-09-30-opt-in-dist-tag-permissions-for-npm-trusted-publishing/",
+                                        "title": "Opt-in dist-tag permissions for npm trusted publishing",
+                                        "description": "Trusted publishing configurations for npm can now be granted permission to manage dist-tags (e.g., promoting a version to latest, updating next and beta pointers) using short-lived OIDC credentials i…",
+                                        "domain": "blog.github.com",
+                                        "image_url": "https://pbs.twimg.com/card_img/2135933755487305729/tr-Jd-n-?format=jpg&name=orig"
+                                    }
+                                }
+                            ],
+                            "next_cursor": "g1.2."
+                        },
+                        {
+                            "user_id": "2130000000000000009",
+                            "tweets": [],
+                            "reason": "nonexistent"
+                        }
+                    ],
+                    "errors": [],
+                    "items": 2,
+                    "credits_charged": 2,
+                    "balance_remaining": 10000,
+                    "cache": "miss",
+                    "cache_hits": 0,
+                    "request_id": "160fddde-580a-4b12-a173-f2e75fab9481"
+                }
+            }
+        }
+    ]
+}

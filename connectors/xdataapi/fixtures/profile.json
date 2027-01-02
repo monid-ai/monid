@@ -1,0 +1,49 @@
+{
+    "name": "profile",
+    "description": "Recorded 2026-12-29. One profile. The account balance is masked.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "id": "165262228",
+                        "handle": "rustlang",
+                        "name": "Rust Language",
+                        "bio": "A programming language empowering everyone to build reliable and efficient software.\n\n** This account is no longer active. Follow us on other platforms! **",
+                        "location": "",
+                        "url": "https://www.rust-lang.org/",
+                        "avatar_url": "https://pbs.twimg.com/profile_images/1687033172905644032/ZjFPPLUM_normal.jpg",
+                        "banner_url": "",
+                        "verified": true,
+                        "protected": false,
+                        "withheld": false,
+                        "followers": 152350,
+                        "following": 2,
+                        "tweets": 16970,
+                        "likes": 22986,
+                        "media_count": 110,
+                        "created_at": "2010-07-11T02:35:18Z",
+                        "collected_at": "2026-12-29T08:10:55Z",
+                        "pinned_tweet_ids": [
+                            "1908479478159818903"
+                        ],
+                        "age_restricted": false,
+                        "verified_type": "blue",
+                        "profile_image_shape": "Circle",
+                        "possibly_sensitive": false
+                    },
+                    "items": 1,
+                    "credits_charged": 1,
+                    "balance_remaining": 10000,
+                    "cache": "miss",
+                    "request_id": "1ecc03db-4506-4fb7-b9bf-7f27720520aa"
+                }
+            }
+        }
+    ]
+}

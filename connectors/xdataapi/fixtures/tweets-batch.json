@@ -1,0 +1,124 @@
+{
+    "name": "tweets-batch",
+    "description": "Recorded 2026-12-29. One tweet found, one id in `errors`: only the found one is charged. The account balance is masked.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "id": "2124859223783727106",
+                            "url": "https://x.com/vercel/status/2124859223783727106",
+                            "text": "Introducing Audited ZDR on AI Gateway.\n\nAn independent firm verifies provider claims against source code and live traffic. Reports are expected from launch partners @baseten, @modal, and @wafer_ai by December 8.\n\nhttps://t.co/zFW3THHc97",
+                            "lang": "en",
+                            "created_at": "2026-11-23T13:34:51Z",
+                            "collected_at": "2026-12-29T08:10:56Z",
+                            "author_id": "4686835494",
+                            "author": {
+                                "id": "4686835494",
+                                "handle": "vercel",
+                                "name": "Vercel",
+                                "bio": "Agentic Infrastructure for apps and agents.",
+                                "location": "San Francisco & Global",
+                                "url": "https://vercel.com",
+                                "avatar_url": "https://pbs.twimg.com/profile_images/1767351110228918272/3Pndc5OT_normal.png",
+                                "banner_url": "https://pbs.twimg.com/profile_banners/4686835494/1768602813",
+                                "verified": false,
+                                "protected": false,
+                                "withheld": false,
+                                "followers": 485605,
+                                "following": 10,
+                                "tweets": 2008,
+                                "likes": 1354,
+                                "media_count": 347,
+                                "created_at": "2016-01-01T03:49:12Z",
+                                "collected_at": "2026-12-29T08:10:56Z",
+                                "pinned_tweet_ids": [
+                                    "2135162131888611345"
+                                ],
+                                "verified_type": "business",
+                                "profile_image_shape": "Square",
+                                "possibly_sensitive": false
+                            },
+                            "conversation_id": "2124859223783727106",
+                            "replies": 101,
+                            "retweets": 52,
+                            "likes": 509,
+                            "quotes": 46,
+                            "bookmarks": 178,
+                            "views": 111059,
+                            "urls": [
+                                "https://vercel.com/blog/introducing-audited-zdr-on-ai-gateway"
+                            ],
+                            "mentions": [
+                                "baseten",
+                                "modal",
+                                "wafer_ai"
+                            ],
+                            "is_retweet": false,
+                            "is_quote": false,
+                            "is_reply": false,
+                            "mentioned_users": [
+                                {
+                                    "id": "1375579341178818561",
+                                    "handle": "baseten",
+                                    "name": "Baseten"
+                                },
+                                {
+                                    "id": "1551987185372512263",
+                                    "handle": "modal",
+                                    "name": "Modal"
+                                },
+                                {
+                                    "id": "1935456749978533889",
+                                    "handle": "wafer_ai",
+                                    "name": "wafer"
+                                }
+                            ],
+                            "possibly_sensitive": false,
+                            "display_text_range": [
+                                0,
+                                236
+                            ],
+                            "edit_history_tweet_ids": [
+                                "2124858766680002777",
+                                "2124859223783727106"
+                            ],
+                            "edit_controls": {
+                                "edits_remaining": 4,
+                                "is_edit_eligible": true,
+                                "editable_until": "2026-11-23T14:33:02Z"
+                            },
+                            "card": {
+                                "type": "summary_large_image",
+                                "url": "https://vercel.com/blog/introducing-audited-zdr-on-ai-gateway",
+                                "title": "Introducing Audited ZDR on AI Gateway",
+                                "description": "AI Gateway is adding an independently audited ZDR tier. Providers enter after an independent security firm tests their ZDR claims and publishes the report.",
+                                "domain": "vercel.com",
+                                "image_url": "https://pbs.twimg.com/card_img/2137543354476838912/mBNBoB_v?format=png&name=orig"
+                            }
+                        }
+                    ],
+                    "errors": [
+                        {
+                            "input": "2130000000000000009",
+                            "code": "not_found",
+                            "message": "no such object, or it is private"
+                        }
+                    ],
+                    "items": 1,
+                    "credits_charged": 1,
+                    "balance_remaining": 10000,
+                    "cache": "miss",
+                    "cache_hits": 0,
+                    "request_id": "bc40f37d-ab4e-4aa6-b4f0-c4bfb5ff352d"
+                }
+            }
+        }
+    ]
+}
