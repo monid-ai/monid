@@ -1,8 +1,13 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
+import {
+    SHERLOCK_DEFAULT_SITES,
+    SHERLOCK_SITES,
+} from "./endpoints/github/sherlock-username-osint/schema/sites.ts";
 import { fromFileUrl } from "@std/path";
 import {
     assembleUsage,
     flatLines,
+    type Json,
     type RunInput,
     type UsageModel,
 } from "@shared/core";
@@ -58,6 +63,11 @@ const endpointIds = async (): Promise<string[]> => {
  * assembleUsage either way.
  */
 const CHAIN_COUNTS: Record<string, Record<string, number>> = {
+    // The generic fixture has no Actor result status or username.
+    "ntriqpro/sherlock-username-osint": {
+        account_found: 0,
+        username_checked: 0,
+    },
     // input has no onlyCommentsNewerThan → the per-POST date add-on
     // stays off; 2 items = 2 comments
     "apify/facebook-comments-scraper": { comment: 2 },
@@ -404,9 +414,94 @@ Deno.test("apify: PAY_PER_EVENT chain — the derived fold settles; usageTotalUs
     });
 });
 
-// ---------------------------------------------------------------------------
-// doc surface: typed state + usage.model on every compiled doc
-// ---------------------------------------------------------------------------
+Deno.test("apify#ntriqpro/sherlock-username-osint: estimate and settle public profile lookups", async () => {
+    const id = "apify#ntriqpro/sherlock-username-osint";
+    const body = { usernames: ["sample-hit", "sample-miss", "sample-timeout"] };
+    const estimated = await estimateFor(id, body);
+    // 3 handles x the 25-site default bundle
+    assertEquals(estimated.evidence, {
+        account_found: 75,
+        username_checked: 3,
+    });
+    const chosen = await estimateFor(id, {
+        usernames: ["sample-hit"],
+        sites: ["GitHub", "GitLab", "Pinterest", "Medium"],
+    });
+    assertEquals(chosen.evidence, { account_found: 4, username_checked: 1 });
+    const widest = await estimateFor(id, {
+        usernames: ["a", "b", "c", "d", "e"],
+        sites: SHERLOCK_SITES.slice(0, 50),
+    });
+    assertEquals(widest.evidence, { account_found: 250, username_checked: 5 });
+
+    const fixture = await loadFixture(`${HERE}fixtures/run-succeeded.json`);
+    const rows: Json[] = [
+        { username: "sample-hit", siteName: "GitHub", status: "Claimed" },
+        { username: "sample-hit", siteName: "GitLab", status: "Claimed" },
+        { username: "sample-miss", status: "No accounts found" },
+        {
+            username: "sample-timeout",
+            status: "notice",
+            noticeCode: "scan-failed",
+        },
+    ];
+    fixture.calls[fixture.calls.length - 1].res.body = rows;
+    const result = await runEndpoint({
+        unit: await testSealedUnit(id),
+        input: { body },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.httpStatus, 200);
+    assertEquals(result.usage, {
+        credits: { default: 2 * 0.013 + 2 * 0.013 },
+        evidence: { account_found: 2, username_checked: 2 },
+    });
+    assertEquals(result.output, rows);
+});
+
+Deno.test("apify#ntriqpro/sherlock-username-osint: reject input outside the public profile binding", async () => {
+    const fixture = await loadFixture(`${HERE}fixtures/run-succeeded.json`);
+    const id = "apify#ntriqpro/sherlock-username-osint";
+    const unit = await testSealedUnit(id);
+    const usernames = ["sample-maintainer"];
+    const invalidBodies: Json[] = [
+        { usernames: ["--help"] },
+        { usernames: [] },
+        { usernames, sites: [] },
+        { usernames, sites: ["NotASherlockSite"] },
+        // Names the Actor's site filter drops, and a name on the engine's
+        // false-positive exclusion list: refused here, never narrowed there.
+        { usernames, sites: ["osu!"] },
+        { usernames, sites: ["Reddit"] },
+        { usernames, sites: SHERLOCK_SITES.slice(0, 51) },
+        { usernames, identityReport: true },
+    ];
+    for (const body of invalidBodies) {
+        await assertRejects(
+            () =>
+                runEndpoint({
+                    unit,
+                    input: { body },
+                    mode: "replay",
+                    fixture: { ...fixture, calls: [] },
+                }),
+            Error,
+            "[INVALID_INPUT]",
+        );
+    }
+});
+
+Deno.test("apify#ntriqpro/sherlock-username-osint: every allowed site survives the Actor's site filter", () => {
+    // Actor src/main.js keeps only names matching this pattern; any other name
+    // would be dropped there and an emptied list scans every site.
+    const actorFilter = /^[A-Za-z0-9 ._-]+$/;
+    assertEquals(SHERLOCK_SITES.filter((s) => !actorFilter.test(s)), []);
+    assertEquals(
+        SHERLOCK_DEFAULT_SITES.filter((s) => !SHERLOCK_SITES.includes(s)),
+        [],
+    );
+});
 
 Deno.test("apify docs: every doc carries lifecycle.stateSchema + usage.model", async () => {
     const bundle = await testBundle();

@@ -67,6 +67,11 @@ const EXCLUDED: Record<string, Record<string, string>> = {
             "charged only on the Standby API surface, unreachable via " +
             "the actor-runs path this doc executes",
     },
+    "apify#ntriqpro/sherlock-username-osint": {
+        "identity-report":
+            "the public profile binding pins identityReport to false; " +
+            "the Actor only charges this event when the caller enables the report",
+    },
 };
 
 /** The id-minting transform, applied to LIVE event names at check time:
