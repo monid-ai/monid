@@ -319,6 +319,10 @@
         "getFollowers": true,
         "getFollowing": false
     },
+    "plutonus/douyin-scraper": {
+        "keywords": ["抹茶拿铁", "抹茶牛奶"],
+        "max_results": 5
+    },
     "practicaltools/apify-reddit-api": {
         "searches": [
             "deno"
