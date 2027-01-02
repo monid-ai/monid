@@ -1,0 +1,28 @@
+{
+    "name": "happy",
+    "description": "Recorded from the live MiroMiro API on 2026-12-11 with deno task record (a 200 answer), long arrays and strings trimmed. The account figures in usage (creditsThisMonth, monthlyLimit, remaining) are placeholders; creditsSpent is as recorded.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://miromiro.app/api/v1/audio?url=https%3A%2F%2Fresend.com"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "url": "https://resend.com/",
+                    "audio": [],
+                    "count": 0,
+                    "note": "Best-effort: only audio declared in the initial HTML is found. Audio mounted by a JavaScript player at runtime needs render=true, which loads the page in a real browser first.",
+                    "usage": {
+                        "creditsThisMonth": 100,
+                        "monthlyLimit": 5000,
+                        "remaining": 4900,
+                        "creditsSpent": 1,
+                        "cached": false
+                    }
+                }
+            }
+        }
+    ]
+}
