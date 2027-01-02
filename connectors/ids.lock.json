@@ -424,6 +424,8 @@
         "dataforseo#trustpilot/search",
         "exa#contents",
         "exa#search",
+        "fcc-filing-alerts#filings/search",
+        "fcc-filing-alerts#filings/{id}",
         "fiber#company/live-profile",
         "fiber#company/match",
         "fiber#person/by-email",

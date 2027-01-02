@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-unauthorized",
+    "description": "Synthetic 401 unauthorized response from GET /filings/{id}. Settles at zero.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://fccfilingalerts.com/api/monid/v1/filings/ecfs%3A105142891002?text_offset=0&text_limit=4000"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "apiVersion": 1,
+                    "error": "Missing or invalid API key."
+                }
+            }
+        }
+    ]
+}

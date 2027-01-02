@@ -1,0 +1,19 @@
+{
+    "name": "synthetic-unauthorized",
+    "description": "Synthetic 401 unauthorized response from GET /filings/search. Settles at zero.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://fccfilingalerts.com/api/monid/v1/filings/search?query=STA&company=ast-spacemobile&include_public_comments=false&limit=10&offset=0"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "apiVersion": 1,
+                    "error": "Missing or invalid API key."
+                }
+            }
+        }
+    ]
+}

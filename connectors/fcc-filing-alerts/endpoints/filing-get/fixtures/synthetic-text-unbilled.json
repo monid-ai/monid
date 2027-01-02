@@ -1,0 +1,52 @@
+{
+    "name": "synthetic-text-unbilled",
+    "description": "Synthetic filing with stored text but billable false. Mixed flags settle at zero.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://fccfilingalerts.com/api/monid/v1/filings/ecfs%3A105142891003?text_offset=0&text_limit=4000"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "apiVersion": 1,
+                    "resource": "filing",
+                    "id": "ecfs:105142891003",
+                    "title": "Supplemental Coverage from Space Ex Parte Notice",
+                    "url": "https://fccfilingalerts.com/filings/ecfs%3A105142891003",
+                    "officialUrl": "https://www.fcc.gov/ecfs/filing/105142891003",
+                    "filedAt": "2026-06-05",
+                    "filer": "AST & Science, LLC",
+                    "fileNumber": "23-65",
+                    "docketNumbers": ["23-65"],
+                    "source": "ecfs",
+                    "status": "Filed",
+                    "company": "ast-spacemobile",
+                    "companies": ["ast-spacemobile"],
+                    "summary": "Ex parte notice regarding Supplemental Coverage from Space operations.",
+                    "documents": [
+                        {
+                            "title": "Ex_Parte_23-65.pdf",
+                            "url": "https://www.fcc.gov/ecfs/document/105142891003/1",
+                            "date": "2026-06-05",
+                            "hasStoredText": true
+                        }
+                    ],
+                    "hasStoredText": true,
+                    "billable": false,
+                    "priceUsd": 0,
+                    "resultCount": 1,
+                    "documentText": "AST SpaceMobile submits this ex parte notice in GN Docket No. 23-65 regarding Supplemental Coverage from Space operations.",
+                    "text": {
+                        "offset": 0,
+                        "limit": 4000,
+                        "totalLength": 122,
+                        "returnedLength": 122,
+                        "truncated": false
+                    }
+                }
+            }
+        }
+    ]
+}

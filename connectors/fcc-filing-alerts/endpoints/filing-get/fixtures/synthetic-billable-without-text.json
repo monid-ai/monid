@@ -1,0 +1,46 @@
+{
+    "name": "synthetic-billable-without-text",
+    "description": "Synthetic filing with billable true but no stored text. Mixed flags settle at zero.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://fccfilingalerts.com/api/monid/v1/filings/ecfs%3A105142891004?text_offset=0&text_limit=4000"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "apiVersion": 1,
+                    "resource": "filing",
+                    "id": "ecfs:105142891004",
+                    "title": "Brewster GW STA - Renewal",
+                    "url": "https://fccfilingalerts.com/filings/ecfs%3A105142891004",
+                    "officialUrl": "https://licensing.fcc.gov/cgi-bin/ws.exe/prod/ib/forms/reports/swr031b.hts?q_set=V_SITE_ANTENNA_FREQ.file_numberC/File+Number/%3D/SES-STA-20261125-03122",
+                    "filedAt": "2026-11-25",
+                    "filer": "AST & Science, LLC",
+                    "fileNumber": "SES-STA-20261125-03122",
+                    "docketNumbers": [],
+                    "source": "icfs-application",
+                    "status": "Pending Review",
+                    "company": "ast-spacemobile",
+                    "companies": ["ast-spacemobile"],
+                    "summary": "",
+                    "documents": [],
+                    "hasStoredText": false,
+                    "billable": true,
+                    "priceUsd": 0,
+                    "resultCount": 0,
+                    "documentText": "",
+                    "text": {
+                        "offset": 0,
+                        "limit": 4000,
+                        "totalLength": 0,
+                        "returnedLength": 0,
+                        "truncated": false
+                    },
+                    "note": "No stored document text is available for this filing. A connector should settle usage at zero."
+                }
+            }
+        }
+    ]
+}
