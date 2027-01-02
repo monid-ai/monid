@@ -186,6 +186,51 @@ Deno.test("normalization: division after keyword properties is layout-independen
     );
 });
 
+Deno.test("normalization: contextual-keyword division, post-block regexes, and token boundaries", () => {
+    // Standalone contextual keywords before `/` stay layout-independent.
+    for (const ident of ["number", "from", "type", "string", "get", "of"]) {
+        const single = normalizeFnSource(
+            `(${ident}) => ({ a: ${ident} / 2, b: 1 })`,
+        );
+        const multi = normalizeFnSource(
+            `(${ident}) => ({\n    a: ${ident} / 2,\n    b: 1\n})`,
+        );
+        assertEquals(single, multi);
+        assertEquals(single, `(${ident})=>({a:${ident}/2,b:1})`);
+    }
+    // Division after a contextual keyword followed by a regex or template.
+    assertEquals(
+        normalizeFnSource('(number) => number / / a /.test("a")'),
+        '(number)=>number/ / a /.test("a")',
+    );
+    assertEquals(
+        normalizeFnSource(
+            "(from) => { const f = () => { return `${from / 2}`; }; return f() + `a  b`; }",
+        ),
+        "(from)=>{const f=()=>{return`${from/2}`;};return f()+`a  b`;}",
+    );
+    // Regex literals after `if (...)` and statement blocks preserve spaces.
+    assertEquals(
+        normalizeFnSource("(s) => { if (s) / a b /.test(s); }"),
+        "(s)=>{if(s)/ a b /.test(s);}",
+    );
+    assertEquals(
+        normalizeFnSource(
+            "(s) => { if (!s) { return false; } / a b /.test(s); }",
+        ),
+        "(s)=>{if(!s){return false;}/ a b /.test(s);}",
+    );
+    // Adjacent tokens that would merge into different syntax stay separated.
+    assertEquals(
+        normalizeFnSource("(π) => { return π; }"),
+        "(π)=>{return π;}",
+    );
+    assertEquals(
+        normalizeFnSource("(a, b) => a < !--b"),
+        "(a,b)=>a<! --b",
+    );
+});
+
 Deno.test("closed-term lint rejects free identifiers, allows params/locals/whitelist", () => {
     lintClosedTerm(
         `({ data, utils }) => { const n = utils.json.len(data.output, "$.r"); return Math.min(n, 5); }`,
