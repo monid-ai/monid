@@ -1,0 +1,18 @@
+{
+    "name": "synthetic-403",
+    "description": "Synthetic API.market response for offline replay. Values are illustrative.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://prod.api.market/api/v1/axelviq/domain-intelligence/v1/domain?domain=example.com"
+            },
+            "res": {
+                "status": 403,
+                "body": {
+                    "error": "Forbidden"
+                }
+            }
+        }
+    ]
+}
