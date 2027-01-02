@@ -85,6 +85,13 @@
         "searchType": "hashtag",
         "searchLimit": 2
     },
+    "apify/reddit-scraper": {
+        "scrapeMode": "posts",
+        "communityNames": [
+            "python"
+        ],
+        "maxPostsPerCommunity": 2
+    },
     "automation-lab/snapchat-scraper": {
         "usernames": [
             "snapchat"
