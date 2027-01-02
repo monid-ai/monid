@@ -1,0 +1,42 @@
+{
+    "name": "synthetic-empty",
+    "description": "SYNTHETIC — not recorded. A search that finds nothing.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://fsome.com/api/v2/contacts/search",
+                "body": {
+                    "filters": {
+                        "job_titles": [
+                            "VP of Sales"
+                        ],
+                        "levels": [
+                            "vp"
+                        ]
+                    },
+                    "limit": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "list",
+                    "table": "contacts",
+                    "source": "human_verified",
+                    "data": [],
+                    "count": 0,
+                    "limit": 2,
+                    "has_more": false,
+                    "next_cursor": null,
+                    "total": null,
+                    "credits_used": {
+                        "pool": "contacts",
+                        "count": 0
+                    },
+                    "request_id": "0f8e2c1d9a7b4c3e8f6a5b4c3d2e1f00"
+                }
+            }
+        }
+    ]
+}

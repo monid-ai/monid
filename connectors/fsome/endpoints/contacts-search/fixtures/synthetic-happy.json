@@ -1,0 +1,72 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded. Shape from the FSOME API docs example; the person and company are invented.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://fsome.com/api/v2/contacts/search",
+                "body": {
+                    "filters": {
+                        "job_titles": [
+                            "VP of Sales"
+                        ],
+                        "levels": [
+                            "vp"
+                        ]
+                    },
+                    "limit": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "list",
+                    "table": "contacts",
+                    "source": "human_verified",
+                    "data": [
+                        {
+                            "id": 2001,
+                            "source": "human_verified",
+                            "name": "Jane Doe",
+                            "job_title": "VP of Sales",
+                            "level": "VP",
+                            "department": "Sales",
+                            "email": "jane.doe@example.com",
+                            "email_score": "100",
+                            "personal_email": "jane.doe@example.net",
+                            "mobile": "+1 512 555 0142",
+                            "work_mobile": "+1 512 555 0143",
+                            "work_phone": "+1 512 555 0100",
+                            "location": "Austin, Texas, United States",
+                            "linkedin_url": "linkedin.com/in/jane-doe-example",
+                            "company": {
+                                "id": 1001,
+                                "name": "Example Robotics Inc.",
+                                "website": "example.com",
+                                "industry": "Robotics",
+                                "employees": "51-100",
+                                "revenue_range": "$10M-$50M",
+                                "headquarters": "Austin, Texas, United States",
+                                "linkedin_url": "linkedin.com/company/example-robotics"
+                            },
+                            "company_id": 1001,
+                            "company_name": "Example Robotics Inc.",
+                            "company_website": "example.com"
+                        }
+                    ],
+                    "count": 1,
+                    "limit": 2,
+                    "has_more": true,
+                    "next_cursor": "CfDJ8_example_cursor_send_back_unchanged",
+                    "total": null,
+                    "credits_used": {
+                        "pool": "contacts",
+                        "count": 1
+                    },
+                    "request_id": "0f8e2c1d9a7b4c3e8f6a5b4c3d2e1f00"
+                }
+            }
+        }
+    ]
+}

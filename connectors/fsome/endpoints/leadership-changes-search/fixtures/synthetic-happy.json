@@ -1,0 +1,56 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded. Shape from the FSOME API docs example; the person and company are invented.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://fsome.com/api/v2/leadership_changes/search",
+                "body": {
+                    "filters": {
+                        "changes": [
+                            "joined"
+                        ],
+                        "title": "chief revenue"
+                    },
+                    "limit": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "object": "list",
+                    "table": "leadership_changes",
+                    "source": null,
+                    "data": [
+                        {
+                            "id": 9000002,
+                            "change": "joined",
+                            "changed_on": "2026-12-01",
+                            "date_precision": "day",
+                            "person_id": 3001,
+                            "person_name": "Dana Example",
+                            "person_linkedin_url": "https://www.linkedin.com/in/example",
+                            "title": "Chief Revenue Officer",
+                            "role_type": "executive",
+                            "company_id": 1001,
+                            "company_name": "Example Robotics Inc.",
+                            "company_website": "https://www.example.com",
+                            "company_country": "United States"
+                        }
+                    ],
+                    "count": 1,
+                    "limit": 2,
+                    "has_more": true,
+                    "next_cursor": "CfDJ8_example_cursor_send_back_unchanged",
+                    "total": null,
+                    "credits_used": {
+                        "pool": "financial",
+                        "count": 1
+                    },
+                    "request_id": "0f8e2c1d9a7b4c3e8f6a5b4c3d2e1f00"
+                }
+            }
+        }
+    ]
+}

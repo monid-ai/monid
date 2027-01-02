@@ -1,0 +1,41 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded. Shape from the FSOME API docs example; the person and company are invented.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://fsome.com/api/v2/contacts/enrich",
+                "body": {
+                    "email": "jane.doe@example.com",
+                    "allow_empty": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": 2001,
+                    "name": "Jane Doe",
+                    "job_title": "VP of Sales",
+                    "level": "VP",
+                    "department": "Sales",
+                    "email": "jane.doe@example.com",
+                    "personal_email": "jane.doe@example.net",
+                    "mobile": "+1 512 555 0142",
+                    "work_mobile": "+1 512 555 0143",
+                    "work_phone": "+1 512 555 0100",
+                    "location": "Austin, Texas, United States",
+                    "linkedin_url": "linkedin.com/in/jane-doe-example",
+                    "company_id": 1001,
+                    "company_name": "Example Robotics Inc.",
+                    "company_website": "example.com",
+                    "source": "human_verified",
+                    "object": "contact",
+                    "request_id": "0f8e2c1d9a7b4c3e8f6a5b4c3d2e1f00",
+                    "matched_by": "name_and_domain",
+                    "found": true
+                }
+            }
+        }
+    ]
+}

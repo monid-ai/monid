@@ -1,0 +1,56 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC — not recorded. Shape from the FSOME API docs example; the person and company are invented.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://fsome.com/api/v2/companies/enrich",
+                "body": {
+                    "domain": "example.com",
+                    "allow_empty": true
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": 1001,
+                    "name": "Example Robotics Inc.",
+                    "website": "https://www.example.com",
+                    "description": "Example Robotics builds warehouse picking robots for mid-sized retailers.",
+                    "headquarters": "Austin, Texas, United States",
+                    "country": "United States",
+                    "employees": "51-100",
+                    "revenue_range": "$10M-$50M",
+                    "founded_on": "2019-03-01",
+                    "operating_status": "active",
+                    "company_type": "for_profit",
+                    "funding_stage": "early_stage",
+                    "total_funding_usd": 18000000,
+                    "last_funding_type": "series_a",
+                    "last_funding_on": "2026-11-04",
+                    "ipo_status": "private",
+                    "stock_symbol": null,
+                    "stock_exchange": null,
+                    "linkedin_url": "linkedin.com/company/example-robotics",
+                    "valuation_usd": null,
+                    "investor_types": null,
+                    "investor_stages": null,
+                    "highlights": null,
+                    "went_public_on": null,
+                    "ipo_raised_usd": null,
+                    "ipo_valuation_usd": null,
+                    "momentum": 0.62,
+                    "momentum_as_of": "2026-12-20",
+                    "funding_rounds": 3,
+                    "acquisitions_made": 0,
+                    "headquarters_location": "Austin, Texas, United States",
+                    "object": "company",
+                    "request_id": "0f8e2c1d9a7b4c3e8f6a5b4c3d2e1f00",
+                    "matched_by": "domain",
+                    "found": true
+                }
+            }
+        }
+    ]
+}
