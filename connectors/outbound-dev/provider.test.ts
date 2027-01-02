@@ -14,6 +14,7 @@ import { directTransport, Engine } from "@monid/connector-engine";
 const OUTBOUND_IDS = [
     "outbound-dev#companies/autocomplete",
     "outbound-dev#companies/count",
+    "outbound-dev#companies/enrich",
     "outbound-dev#companies/filters",
     "outbound-dev#companies/people",
     "outbound-dev#companies/resolve",
@@ -22,9 +23,11 @@ const OUTBOUND_IDS = [
     "outbound-dev#people/autocomplete",
     "outbound-dev#people/count",
     "outbound-dev#people/enrich/batch",
+    "outbound-dev#people/enrich/contact",
     "outbound-dev#people/enrich/email",
     "outbound-dev#people/enrich/phone",
     "outbound-dev#people/filters",
+    "outbound-dev#people/profile",
     "outbound-dev#people/search",
 ];
 const BASE = "https://api.outbound.dev/v1";
@@ -127,7 +130,7 @@ const IN_PROGRESS = {
     },
 };
 
-Deno.test("outbound-dev docs: fourteen ids, one inject and one error digest", async () => {
+Deno.test("outbound-dev docs: seventeen ids, one inject and one error digest", async () => {
     const bundle = await testBundle();
     const ids = Object.keys(bundle.endpoints)
         .filter((id) => id.startsWith("outbound-dev#"))
@@ -192,6 +195,41 @@ Deno.test("outbound-dev: both lookups post to /people/enrich, and only the phone
         providers: "waterfall",
         find: "phone",
     });
+});
+
+Deno.test("outbound-dev#people/profile: posts the profile URL to /people/search with `limit: 1`", async () => {
+    const [request] = await wire(
+        "outbound-dev#people/profile",
+        { body: ANA },
+        [{ status: 200, body: { data: [], pagination: {}, filters: {} } }],
+    );
+    assertEquals(request.method, "POST");
+    assertEquals(request.url, `${BASE}/people/search`);
+    assertEquals(request.body, { ...ANA, limit: 1 });
+});
+
+Deno.test("outbound-dev#companies/enrich: posts the domains to /companies/search as a filter, capped at one row a domain sent", async () => {
+    const domains = ["halden-freight.example", "ledgerline-cargo.example"];
+    const [request] = await wire(
+        "outbound-dev#companies/enrich",
+        { body: { domains } },
+        [{ status: 200, body: { data: [], pagination: {}, filters: {} } }],
+    );
+    assertEquals(request.method, "POST");
+    assertEquals(request.url, `${BASE}/companies/search`);
+    assertEquals(request.body, { filters: { domains }, limit: 2 });
+});
+
+Deno.test("outbound-dev#people/enrich/contact: posts to /people/enrich with both asked for", async () => {
+    const [request] = await wire(
+        "outbound-dev#people/enrich/contact",
+        { body: ANA },
+        [{ status: 200, body: enriched }],
+    );
+    assertEquals(request.method, "POST");
+    assertEquals(request.url, `${BASE}/people/enrich`);
+    assertEquals(request.body, { ...ANA, find: "email_and_phone" });
+    assertMatch(request.headers.get("idempotency-key") ?? "", /^.+:call$/);
 });
 
 Deno.test("outbound-dev#people/enrich/batch: the submit carries a run-stable idempotency key, the read follows the job id", async () => {
@@ -877,18 +915,20 @@ Deno.test("outbound-dev#people/enrich/batch: a stop call lost in transit keeps t
     assertEquals(unresolved.kind, "UNRESOLVED");
 });
 
-Deno.test("outbound-dev: the three searches drop the workspace's own fields from every row, through one shared hook", async () => {
+Deno.test("outbound-dev: the searches and the two record lookups share one hook, which drops the workspace's own fields from every row", async () => {
     const bundle = await testBundle();
     const searches = [
         "outbound-dev#people/search",
         "outbound-dev#companies/search",
         "outbound-dev#companies/people",
     ];
-    const hooks = searches.map((id) =>
-        bundle.endpoints[id].output.fromResponse?.$fn.key
-    );
+    const hooks = [
+        ...searches,
+        "outbound-dev#people/profile",
+        "outbound-dev#companies/enrich",
+    ].map((id) => bundle.endpoints[id].output.fromResponse?.$fn.key);
     assert(hooks[0] !== undefined);
-    assertEquals(hooks, [hooks[0], hooks[0], hooks[0]]);
+    assertEquals(hooks, Array(5).fill(hooks[0]));
 
     const filters = { headquartersCountryCode: ["PRT"] };
     const person = {

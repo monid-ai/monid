@@ -1,0 +1,51 @@
+{
+    "name": "synthetic-companies-enrich",
+    "description": "A company search by two domains: one company found, the other domain named in `unmatchedDomains`. Synthetic, shaped on outbound.dev's published API contract (2026-12-30).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "preferred_name": "Halden Freight",
+                            "names": [
+                                "Halden Freight",
+                                "Halden Freight Lda"
+                            ],
+                            "domains": [
+                                "halden-freight.example"
+                            ],
+                            "linkedin_primary_slug": "halden-freight",
+                            "standard_industries": [
+                                "Transportation and Logistics"
+                            ],
+                            "status_consensus": "active",
+                            "employee_count_consensus": {
+                                "gte": 201,
+                                "lte": 500
+                            },
+                            "funding_stage": "series_a"
+                        }
+                    ],
+                    "pagination": {
+                        "total": 1
+                    },
+                    "filters": {
+                        "domains": [
+                            "halden-freight.example",
+                            "nobody.example"
+                        ]
+                    },
+                    "unmatchedDomains": [
+                        "nobody.example"
+                    ]
+                }
+            }
+        }
+    ]
+}
