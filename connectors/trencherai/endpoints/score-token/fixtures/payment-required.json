@@ -1,0 +1,192 @@
+{
+    "name": "payment-required",
+    "description": "payment-required: 402 x402 v2 challenge for /api/score-token, recorded live 2026-12-23 with deno task record (no credential: x402). accepts[0] exact / eip155:8453 / 10000 USDC units. What directTransport returns when no payer is wired: data, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.aitrencher.xyz/api/score-token?address=0x4ed4e862860bed51a9570b96d89af5e1b0efefed"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "x402Version": 2,
+                    "error": "Payment Required",
+                    "resource": {
+                        "url": "https://api.aitrencher.xyz/api/score-token",
+                        "description": "Check AI token score (0-100) and BUY/WATCH/SKIP recommendation for any Base chain crypto token with market cap, smart money signals, breakdown, and launchpad context.",
+                        "mimeType": "application/json"
+                    },
+                    "accepts": [
+                        {
+                            "scheme": "exact",
+                            "network": "eip155:8453",
+                            "amount": "10000",
+                            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                            "payTo": "0xd3c3b0b35a9252f438ac3c86ca0ce18caa02ccab",
+                            "maxTimeoutSeconds": 60,
+                            "extra": {
+                                "name": "USD Coin",
+                                "version": "2"
+                            }
+                        }
+                    ],
+                    "extensions": {
+                        "bazaar": {
+                            "info": {
+                                "input": {
+                                    "type": "http",
+                                    "method": "GET",
+                                    "queryParams": {
+                                        "address": "0x4ed4e862860bed51a9570b96d89af5e1b0efefed"
+                                    }
+                                },
+                                "output": {
+                                    "type": "json",
+                                    "example": {
+                                        "found": true,
+                                        "symbol": "DEGEN",
+                                        "score": 82,
+                                        "recommendation": "BUY",
+                                        "has_smart_money": true,
+                                        "launchpad": "Clanker"
+                                    }
+                                }
+                            },
+                            "schema": {
+                                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                                "type": "object",
+                                "properties": {
+                                    "input": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "http"
+                                            },
+                                            "method": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "GET"
+                                                ]
+                                            },
+                                            "queryParams": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "address": {
+                                                        "type": "string",
+                                                        "description": "Base chain ERC-20 contract address (0x + 40 hex chars)"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "address"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "method"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "output": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "json"
+                                            },
+                                            "example": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "found": {
+                                                        "type": "boolean",
+                                                        "description": "Whether a TrencherAI score snapshot exists for this token"
+                                                    },
+                                                    "message": {
+                                                        "type": "string",
+                                                        "description": "Status message when found is false"
+                                                    },
+                                                    "symbol": {
+                                                        "type": "string",
+                                                        "description": "Token ticker symbol"
+                                                    },
+                                                    "score": {
+                                                        "type": "number",
+                                                        "description": "Deterministic AI score from 0 to 100"
+                                                    },
+                                                    "recommendation": {
+                                                        "type": "string",
+                                                        "description": "Trading verdict (STRONG_BUY, BUY, WATCH, SKIP)"
+                                                    },
+                                                    "entry_mcap": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ],
+                                                        "description": "Market cap in USD at snapshot time"
+                                                    },
+                                                    "launchpad": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ],
+                                                        "description": "Launchpad or DEX origin"
+                                                    },
+                                                    "has_smart_money": {
+                                                        "type": [
+                                                            "boolean",
+                                                            "number"
+                                                        ],
+                                                        "description": "Whether smart money wallets were detected"
+                                                    },
+                                                    "peak_multiplier": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ],
+                                                        "description": "Observed peak multiplier since alert"
+                                                    },
+                                                    "outcome": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ],
+                                                        "description": "Tracked outcome label"
+                                                    },
+                                                    "alerted_at": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ],
+                                                        "description": "Snapshot timestamp in epoch ms"
+                                                    },
+                                                    "breakdown": {
+                                                        "type": "object",
+                                                        "description": "Per-factor score breakdown"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "found"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "example"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "input",
+                                    "output"
+                                ]
+                            },
+                            "routeTemplate": "/api/score-token"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,205 @@
+{
+    "name": "payment-required",
+    "description": "payment-required: 402 x402 v2 challenge for /api/thesis, recorded live 2026-12-23 with deno task record (no credential: x402). accepts[0] exact / eip155:8453 / 10000 USDC units. What directTransport returns when no payer is wired: data, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.aitrencher.xyz/api/thesis?chain=base&limit=20&news_hours=24"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "x402Version": 2,
+                    "error": "Payment Required",
+                    "resource": {
+                        "url": "https://api.aitrencher.xyz/api/thesis",
+                        "description": "Search multichain (Base, BSC, Solana) crypto token theses, live breaking news narrative matches, and OG vs copycat launcher check. Pass ?address= for token mode or omit for live feed.",
+                        "mimeType": "application/json"
+                    },
+                    "accepts": [
+                        {
+                            "scheme": "exact",
+                            "network": "eip155:8453",
+                            "amount": "10000",
+                            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                            "payTo": "0xd3c3b0b35a9252f438ac3c86ca0ce18caa02ccab",
+                            "maxTimeoutSeconds": 60,
+                            "extra": {
+                                "name": "USD Coin",
+                                "version": "2"
+                            }
+                        }
+                    ],
+                    "extensions": {
+                        "bazaar": {
+                            "info": {
+                                "input": {
+                                    "type": "http",
+                                    "method": "GET",
+                                    "queryParams": {
+                                        "address": "0x4ed4e862860bed51a9570b96d89af5e1b0efefed",
+                                        "chain": "base"
+                                    }
+                                },
+                                "output": {
+                                    "type": "json",
+                                    "example": {
+                                        "mode": "token",
+                                        "address": "0x4ed4e862860bed51a9570b96d89af5e1b0efefed",
+                                        "chain": "base",
+                                        "symbol": "DEGEN",
+                                        "name": "Degen",
+                                        "thesesCount": 1,
+                                        "theses": [],
+                                        "breakingNewsMatches": [],
+                                        "ogCheck": {
+                                            "totalMatches": 1,
+                                            "og": null,
+                                            "copycatsCount": 0,
+                                            "copycats": []
+                                        },
+                                        "generatedAt": "2026-12-21T12:30:00.000Z"
+                                    }
+                                }
+                            },
+                            "schema": {
+                                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                                "type": "object",
+                                "properties": {
+                                    "input": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "http"
+                                            },
+                                            "method": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "GET"
+                                                ]
+                                            },
+                                            "queryParams": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "address": {
+                                                        "type": "string",
+                                                        "description": "Optional token contract address (EVM 0x... or Solana base58). Omit to receive the latest theses + breaking news feed."
+                                                    },
+                                                    "chain": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "base",
+                                                            "bsc"
+                                                        ],
+                                                        "description": "Optional chain filter or override (base, bsc, solana)"
+                                                    },
+                                                    "limit": {
+                                                        "type": "integer",
+                                                        "description": "Max theses to return (default 20, max 50)"
+                                                    },
+                                                    "news_hours": {
+                                                        "type": "integer",
+                                                        "description": "Breaking news lookback window in hours (default 24, max 168)"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "method"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "output": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "json"
+                                            },
+                                            "example": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "mode": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "token",
+                                                            "feed"
+                                                        ]
+                                                    },
+                                                    "chain": {
+                                                        "type": "string"
+                                                    },
+                                                    "address": {
+                                                        "type": "string"
+                                                    },
+                                                    "symbol": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "thesesCount": {
+                                                        "type": "integer"
+                                                    },
+                                                    "theses": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object"
+                                                        }
+                                                    },
+                                                    "breakingNewsMatches": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object"
+                                                        }
+                                                    },
+                                                    "ogCheck": {
+                                                        "type": "object"
+                                                    },
+                                                    "breakingNewsCount": {
+                                                        "type": "integer"
+                                                    },
+                                                    "breakingNews": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object"
+                                                        }
+                                                    },
+                                                    "generatedAt": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "mode",
+                                                    "chain"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "example"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "input",
+                                    "output"
+                                ]
+                            },
+                            "routeTemplate": "/api/thesis"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,161 @@
+{
+    "name": "payment-required",
+    "description": "payment-required: 402 x402 v2 challenge for /api/gas-tracker, recorded live 2026-12-23 with deno task record (no credential: x402). accepts[0] exact / eip155:8453 / 1000 USDC units. What directTransport returns when no payer is wired: data, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.aitrencher.xyz/api/gas-tracker?chains=base%2Cethereum%2Carbitrum"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "x402Version": 2,
+                    "error": "Payment Required",
+                    "resource": {
+                        "url": "https://api.aitrencher.xyz/api/gas-tracker",
+                        "description": "Check live EVM gas price and priority fee tracker across Base, Ethereum, Arbitrum, and Optimism with estimated ETH costs for transfers and swaps.",
+                        "mimeType": "application/json"
+                    },
+                    "accepts": [
+                        {
+                            "scheme": "exact",
+                            "network": "eip155:8453",
+                            "amount": "1000",
+                            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                            "payTo": "0xd3c3b0b35a9252f438ac3c86ca0ce18caa02ccab",
+                            "maxTimeoutSeconds": 60,
+                            "extra": {
+                                "name": "USD Coin",
+                                "version": "2"
+                            }
+                        }
+                    ],
+                    "extensions": {
+                        "bazaar": {
+                            "info": {
+                                "input": {
+                                    "type": "http",
+                                    "method": "GET",
+                                    "queryParams": {
+                                        "chains": "base,ethereum,arbitrum"
+                                    }
+                                },
+                                "output": {
+                                    "type": "json",
+                                    "example": {
+                                        "chains": [
+                                            "base",
+                                            "ethereum"
+                                        ],
+                                        "data": {
+                                            "base": {
+                                                "chainId": 8453,
+                                                "gasPriceGwei": 0.0052,
+                                                "priorityFeeGwei": 0.001,
+                                                "estimatedSimpleTransferEth": "0.00000011",
+                                                "estimatedSwapEth": "0.00000078"
+                                            },
+                                            "ethereum": {
+                                                "chainId": 1,
+                                                "gasPriceGwei": 12.45,
+                                                "priorityFeeGwei": 1,
+                                                "estimatedSimpleTransferEth": "0.00026145",
+                                                "estimatedSwapEth": "0.0018675"
+                                            },
+                                            "arbitrum": {
+                                                "chainId": 42161,
+                                                "gasPriceGwei": 0.01,
+                                                "priorityFeeGwei": 0,
+                                                "estimatedSimpleTransferEth": "0.00000021",
+                                                "estimatedSwapEth": "0.0000015"
+                                            }
+                                        },
+                                        "checkedAt": "2026-12-22T19:00:00.000Z"
+                                    }
+                                }
+                            },
+                            "schema": {
+                                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                                "type": "object",
+                                "properties": {
+                                    "input": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "http"
+                                            },
+                                            "method": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "GET"
+                                                ]
+                                            },
+                                            "queryParams": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "chains": {
+                                                        "type": "string",
+                                                        "description": "Comma-separated list of chains from base, ethereum, arbitrum, optimism (default: base,ethereum,arbitrum)"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "method"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "output": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "json"
+                                            },
+                                            "example": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "chains": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        },
+                                                        "description": "Requested EVM chains"
+                                                    },
+                                                    "data": {
+                                                        "type": "object",
+                                                        "description": "Per-chain gasPriceGwei, priorityFeeGwei, and estimated ETH costs"
+                                                    },
+                                                    "checkedAt": {
+                                                        "type": "string",
+                                                        "description": "ISO-8601 check timestamp"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "chains",
+                                                    "data"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "example"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "input",
+                                    "output"
+                                ]
+                            },
+                            "routeTemplate": "/api/gas-tracker"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

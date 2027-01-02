@@ -1,0 +1,184 @@
+{
+    "name": "payment-required",
+    "description": "payment-required: 402 x402 v2 challenge for /api/url-to-markdown, recorded live 2026-12-23 with deno task record (no credential: x402). accepts[0] exact / eip155:8453 / 2000 USDC units. What directTransport returns when no payer is wired: data, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.aitrencher.xyz/api/url-to-markdown?url=https%3A%2F%2Fexample.com&maxChars=12000&includeLinks=true&includeMeta=true"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "x402Version": 2,
+                    "error": "Payment Required",
+                    "resource": {
+                        "url": "https://api.aitrencher.xyz/api/url-to-markdown",
+                        "description": "Scrape and convert any public HTTP/HTTPS webpage URL into clean Markdown text, article content, page title/meta tags, and links. Deterministic, SSRF-protected, zero LLM cost.",
+                        "mimeType": "application/json"
+                    },
+                    "accepts": [
+                        {
+                            "scheme": "exact",
+                            "network": "eip155:8453",
+                            "amount": "2000",
+                            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                            "payTo": "0xd3c3b0b35a9252f438ac3c86ca0ce18caa02ccab",
+                            "maxTimeoutSeconds": 60,
+                            "extra": {
+                                "name": "USD Coin",
+                                "version": "2"
+                            }
+                        }
+                    ],
+                    "extensions": {
+                        "bazaar": {
+                            "info": {
+                                "input": {
+                                    "type": "http",
+                                    "method": "GET",
+                                    "queryParams": {
+                                        "url": "https://example.com",
+                                        "maxChars": 12000,
+                                        "includeLinks": true,
+                                        "includeMeta": true
+                                    }
+                                },
+                                "output": {
+                                    "type": "json",
+                                    "example": {
+                                        "url": "https://example.com",
+                                        "finalUrl": "https://example.com/",
+                                        "status": 200,
+                                        "contentType": "text/html; charset=UTF-8",
+                                        "meta": {
+                                            "title": "Example Domain",
+                                            "description": null,
+                                            "canonical": null
+                                        },
+                                        "markdown": "# Example Domain\n\nThis domain is for use in illustrative examples in documents.",
+                                        "charCount": 82,
+                                        "truncated": false,
+                                        "config": {
+                                            "maxChars": 12000,
+                                            "includeLinks": true,
+                                            "includeMeta": true
+                                        },
+                                        "fetchedAt": "2026-12-22T19:00:00.000Z"
+                                    }
+                                }
+                            },
+                            "schema": {
+                                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                                "type": "object",
+                                "properties": {
+                                    "input": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "http"
+                                            },
+                                            "method": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "GET"
+                                                ]
+                                            },
+                                            "queryParams": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "url": {
+                                                        "type": "string",
+                                                        "description": "Public HTTP or HTTPS URL to fetch and convert to Markdown"
+                                                    },
+                                                    "maxChars": {
+                                                        "type": "integer",
+                                                        "description": "Maximum Markdown character length (default 12000, clamped 500..50000)"
+                                                    },
+                                                    "includeLinks": {
+                                                        "type": "boolean",
+                                                        "description": "Preserve hyperlinks as [text](url) (default true)"
+                                                    },
+                                                    "includeMeta": {
+                                                        "type": "boolean",
+                                                        "description": "Include extracted title, description, and canonical URL metadata (default true)"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "url"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "method"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "output": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "json"
+                                            },
+                                            "example": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "url": {
+                                                        "type": "string"
+                                                    },
+                                                    "finalUrl": {
+                                                        "type": "string"
+                                                    },
+                                                    "status": {
+                                                        "type": "integer"
+                                                    },
+                                                    "contentType": {
+                                                        "type": "string"
+                                                    },
+                                                    "meta": {
+                                                        "type": "object"
+                                                    },
+                                                    "markdown": {
+                                                        "type": "string"
+                                                    },
+                                                    "charCount": {
+                                                        "type": "integer"
+                                                    },
+                                                    "truncated": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "config": {
+                                                        "type": "object"
+                                                    },
+                                                    "fetchedAt": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "url",
+                                                    "finalUrl"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "example"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "input",
+                                    "output"
+                                ]
+                            },
+                            "routeTemplate": "/api/url-to-markdown"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,237 @@
+{
+    "name": "payment-required",
+    "description": "payment-required: 402 x402 v2 challenge for /api/pre-buy-check, recorded live 2026-12-23 with deno task record (no credential: x402). accepts[0] exact / eip155:8453 / 20000 USDC units. What directTransport returns when no payer is wired: data, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.aitrencher.xyz/api/pre-buy-check?address=0x4ed4e862860bed51a9570b96d89af5e1b0efefed&chain=base&maxInsiderPct=25&minScore=65&checks=anti-bundler%2Cscore%2Cthesis"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "x402Version": 2,
+                    "error": "Payment Required",
+                    "resource": {
+                        "url": "https://api.aitrencher.xyz/api/pre-buy-check",
+                        "description": "All-in-one crypto token pre-buy safety check on Base, BSC, and Solana: combines live token price, liquidity, rug/bundler detection, AI score, and thesis into a PASS/WARN/FAIL verdict.",
+                        "mimeType": "application/json"
+                    },
+                    "accepts": [
+                        {
+                            "scheme": "exact",
+                            "network": "eip155:8453",
+                            "amount": "20000",
+                            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                            "payTo": "0xd3c3b0b35a9252f438ac3c86ca0ce18caa02ccab",
+                            "maxTimeoutSeconds": 60,
+                            "extra": {
+                                "name": "USD Coin",
+                                "version": "2"
+                            }
+                        }
+                    ],
+                    "extensions": {
+                        "bazaar": {
+                            "info": {
+                                "input": {
+                                    "type": "http",
+                                    "method": "GET",
+                                    "queryParams": {
+                                        "address": "0x4ed4e862860bed51a9570b96d89af5e1b0efefed",
+                                        "chain": "base",
+                                        "maxInsiderPct": 25,
+                                        "minScore": 65,
+                                        "checks": "anti-bundler,score,thesis"
+                                    }
+                                },
+                                "output": {
+                                    "type": "json",
+                                    "example": {
+                                        "address": "0x4ed4e862860bed51a9570b96d89af5e1b0efefed",
+                                        "chain": "base",
+                                        "verdict": "PASS",
+                                        "reasons": [
+                                            "Clean anti-bundler check (CLEAN, cluster 0.0%, fresh 29%)",
+                                            "Strong token score (82/100 >= minScore 65)"
+                                        ],
+                                        "config": {
+                                            "maxInsiderPct": 25,
+                                            "minScore": 65,
+                                            "checks": [
+                                                "anti-bundler",
+                                                "score"
+                                            ]
+                                        },
+                                        "score": {
+                                            "found": true,
+                                            "symbol": "DEGEN",
+                                            "score": 82,
+                                            "recommendation": "BUY",
+                                            "has_smart_money": true,
+                                            "launchpad": "Clanker"
+                                        },
+                                        "antiBundler": {
+                                            "verdict": "CLEAN",
+                                            "riskLevel": "CLEAN",
+                                            "score": 20,
+                                            "hardGate": false,
+                                            "bundler": {
+                                                "freshPct": 29,
+                                                "clusterPct": 0,
+                                                "sameBlockSupplyPct": 0,
+                                                "washFlag": "OK"
+                                            },
+                                            "dev": {
+                                                "currentPct": 0,
+                                                "source": "rpc"
+                                            }
+                                        },
+                                        "thesis": {
+                                            "mode": "token",
+                                            "thesesCount": 1,
+                                            "breakingNewsMatches": []
+                                        },
+                                        "checkedAt": "2026-12-22T19:00:00.000Z"
+                                    }
+                                }
+                            },
+                            "schema": {
+                                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                                "type": "object",
+                                "properties": {
+                                    "input": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "http"
+                                            },
+                                            "method": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "GET"
+                                                ]
+                                            },
+                                            "queryParams": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "address": {
+                                                        "type": "string",
+                                                        "description": "Token contract address (EVM 0x... for Base/BSC, or Solana base58 mint address)"
+                                                    },
+                                                    "chain": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "base",
+                                                            "bsc"
+                                                        ],
+                                                        "description": "Target blockchain (defaults to base for EVM addresses, solana for base58 mints)"
+                                                    },
+                                                    "maxInsiderPct": {
+                                                        "type": "number",
+                                                        "description": "Maximum allowed insider/bundler or dev supply percentage before FAIL (default 25, clamped 1..100)"
+                                                    },
+                                                    "minScore": {
+                                                        "type": "number",
+                                                        "description": "Minimum target token score 0-100 for PASS (default 65, clamped 0..100)"
+                                                    },
+                                                    "checks": {
+                                                        "type": "string",
+                                                        "description": "Comma-separated list of modules to execute: anti-bundler, score, thesis (default: anti-bundler,score,thesis)"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "address"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "method"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "output": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "json"
+                                            },
+                                            "example": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "address": {
+                                                        "type": "string"
+                                                    },
+                                                    "chain": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "base",
+                                                            "bsc"
+                                                        ]
+                                                    },
+                                                    "verdict": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "PASS",
+                                                            "WARN"
+                                                        ]
+                                                    },
+                                                    "reasons": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "config": {
+                                                        "type": "object"
+                                                    },
+                                                    "score": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "antiBundler": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "thesis": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "checkedAt": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "address",
+                                                    "chain"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "example"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "input",
+                                    "output"
+                                ]
+                            },
+                            "routeTemplate": "/api/pre-buy-check"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

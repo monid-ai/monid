@@ -1,0 +1,51 @@
+{
+    "name": "synthetic-happy",
+    "description": "synthetic-happy: no paid recording exists, so by the repo's rule it is synthetic-. The 200 body is the seller's own extensions.bazaar.info.output.example, copied verbatim from the live 402 challenge recorded on 2026-12-23; the request is the recorded one.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.aitrencher.xyz/api/anti-bundler?address=0x4ed4e862860bed51a9570b96d89af5e1b0efefed&chain=base"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "address": "0x4ed4e862860bed51a9570b96d89af5e1b0efefed",
+                    "chain": "base",
+                    "symbol": "DEGEN",
+                    "name": "Degen",
+                    "verdict": "CLEAN",
+                    "riskLevel": "CLEAN",
+                    "score": 20,
+                    "hardGate": false,
+                    "hardGateReason": null,
+                    "metrics": {
+                        "mcap": 17170000,
+                        "liquidityUsd": 284200,
+                        "volume24h": 31700,
+                        "buys1h": 22,
+                        "sells1h": 26,
+                        "priceChange1h": -1
+                    },
+                    "bundler": {
+                        "freshPct": 29,
+                        "clusterPct": 0,
+                        "smartMoneyPct": 0,
+                        "earlyBuyers": 14,
+                        "top10Pct": null,
+                        "washFlag": "OK",
+                        "reasons": []
+                    },
+                    "dev": {
+                        "creatorAddress": "0x4ed4e862860bed51a9570b96d89af5e1b0efefed",
+                        "currentPct": 0,
+                        "source": "rpc"
+                    },
+                    "cached": false,
+                    "latencyMs": 650,
+                    "generatedAt": "2026-12-21T12:30:00.000Z"
+                }
+            }
+        }
+    ]
+}

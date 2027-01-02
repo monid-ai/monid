@@ -1,0 +1,198 @@
+{
+    "name": "payment-required",
+    "description": "payment-required: 402 x402 v2 challenge for /api/wallet-profile, recorded live 2026-12-23 with deno task record (no credential: x402). accepts[0] exact / eip155:8453 / 5000 USDC units. What directTransport returns when no payer is wired: data, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.aitrencher.xyz/api/wallet-profile?address=0xd3c3b0b35a9252f438ac3c86ca0ce18caa02ccab&chain=base&include=balances%2Ccode%2Cnonce"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "x402Version": 2,
+                    "error": "Payment Required",
+                    "resource": {
+                        "url": "https://api.aitrencher.xyz/api/wallet-profile",
+                        "description": "Lookup on-chain EVM wallet profile and token balances on Base, Ethereum, Arbitrum, or Optimism: native ETH balance, USDC balance, EOA vs smart contract check, and transaction nonce.",
+                        "mimeType": "application/json"
+                    },
+                    "accepts": [
+                        {
+                            "scheme": "exact",
+                            "network": "eip155:8453",
+                            "amount": "5000",
+                            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                            "payTo": "0xd3c3b0b35a9252f438ac3c86ca0ce18caa02ccab",
+                            "maxTimeoutSeconds": 60,
+                            "extra": {
+                                "name": "USD Coin",
+                                "version": "2"
+                            }
+                        }
+                    ],
+                    "extensions": {
+                        "bazaar": {
+                            "info": {
+                                "input": {
+                                    "type": "http",
+                                    "method": "GET",
+                                    "queryParams": {
+                                        "address": "0xd3c3b0b35a9252f438ac3c86ca0ce18caa02ccab",
+                                        "chain": "base",
+                                        "include": "balances,code,nonce"
+                                    }
+                                },
+                                "output": {
+                                    "type": "json",
+                                    "example": {
+                                        "address": "0xd3c3b0b35a9252f438ac3c86ca0ce18caa02ccab",
+                                        "chain": "base",
+                                        "chainId": 8453,
+                                        "include": [
+                                            "balances",
+                                            "code"
+                                        ],
+                                        "balances": {
+                                            "nativeEth": "0.01245",
+                                            "nativeWei": "12450000000000000",
+                                            "usdc": 42.5,
+                                            "usdcAtomic": "42500000",
+                                            "usdcContract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+                                        },
+                                        "code": {
+                                            "accountType": "eoa",
+                                            "hasCode": false,
+                                            "isContract": false,
+                                            "isDelegatedEoa": false,
+                                            "codeSizeBytes": 0
+                                        },
+                                        "nonce": {
+                                            "txCount": 19
+                                        },
+                                        "checkedAt": "2026-12-22T19:00:00.000Z"
+                                    }
+                                }
+                            },
+                            "schema": {
+                                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                                "type": "object",
+                                "properties": {
+                                    "input": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "http"
+                                            },
+                                            "method": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "GET"
+                                                ]
+                                            },
+                                            "queryParams": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "address": {
+                                                        "type": "string",
+                                                        "description": "Valid 0x EVM wallet or contract address (40 hex chars)"
+                                                    },
+                                                    "chain": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "base",
+                                                            "ethereum"
+                                                        ],
+                                                        "description": "Target EVM chain (default: base)"
+                                                    },
+                                                    "include": {
+                                                        "type": "string",
+                                                        "description": "Comma-separated sections to include: balances, code, nonce (default: balances,code,nonce)"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "address"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "method"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "output": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "const": "json"
+                                            },
+                                            "example": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "address": {
+                                                        "type": "string",
+                                                        "description": "Inspected 0x EVM address"
+                                                    },
+                                                    "chain": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "base",
+                                                            "ethereum"
+                                                        ]
+                                                    },
+                                                    "chainId": {
+                                                        "type": "integer",
+                                                        "description": "Numeric EVM chain ID"
+                                                    },
+                                                    "include": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        },
+                                                        "description": "Included sections (balances, code, nonce)"
+                                                    },
+                                                    "balances": {
+                                                        "type": "object",
+                                                        "description": "Native ETH and USDC balances (when balances included)"
+                                                    },
+                                                    "code": {
+                                                        "type": "object",
+                                                        "description": "EOA vs smart contract code inspection (when code included)"
+                                                    },
+                                                    "nonce": {
+                                                        "type": "object",
+                                                        "description": "Transaction count nonce (when nonce included)"
+                                                    },
+                                                    "checkedAt": {
+                                                        "type": "string",
+                                                        "description": "ISO-8601 check timestamp"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "address",
+                                                    "chain"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "example"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "input",
+                                    "output"
+                                ]
+                            },
+                            "routeTemplate": "/api/wallet-profile"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

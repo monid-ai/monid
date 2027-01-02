@@ -1,0 +1,42 @@
+{
+    "name": "synthetic-happy",
+    "description": "synthetic-happy: no paid recording exists, so by the repo's rule it is synthetic-. The 200 body is the seller's own extensions.bazaar.info.output.example, copied verbatim from the live 402 challenge recorded on 2026-12-23; the request is the recorded one.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.aitrencher.xyz/api/wallet-profile?address=0xd3c3b0b35a9252f438ac3c86ca0ce18caa02ccab&chain=base&include=balances%2Ccode%2Cnonce"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "address": "0xd3c3b0b35a9252f438ac3c86ca0ce18caa02ccab",
+                    "chain": "base",
+                    "chainId": 8453,
+                    "include": [
+                        "balances",
+                        "code"
+                    ],
+                    "balances": {
+                        "nativeEth": "0.01245",
+                        "nativeWei": "12450000000000000",
+                        "usdc": 42.5,
+                        "usdcAtomic": "42500000",
+                        "usdcContract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+                    },
+                    "code": {
+                        "accountType": "eoa",
+                        "hasCode": false,
+                        "isContract": false,
+                        "isDelegatedEoa": false,
+                        "codeSizeBytes": 0
+                    },
+                    "nonce": {
+                        "txCount": 19
+                    },
+                    "checkedAt": "2026-12-22T19:00:00.000Z"
+                }
+            }
+        }
+    ]
+}
