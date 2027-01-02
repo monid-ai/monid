@@ -1,0 +1,55 @@
+{
+    "name": "synthetic-business-search",
+    "description": "Unified search submission and terminal receipt synthesized from the Mapsdata API contract. Exercises two cities and two category terms.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/account"
+            },
+            "res": { "status": 200, "body": { "billing_model": "credits" } }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "name": "Monid connector validation",
+                    "categories": [
+                        { "category_key": "coffee_shop" },
+                        { "query": "coffee roaster", "match_mode": "broad" }
+                    ],
+                    "location_scope": { "include": [1003854, 1006886] },
+                    "max_results": 100,
+                    "enrich_contacts": false
+                }
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "search_id": "a21fbda1-2c21-466c-ba42-afacc87fe734",
+                    "lead_list_id": "a21fbda1-2c21-466c-ba42-afacc87fe734",
+                    "status": "queued",
+                    "planned_locations": 2,
+                    "planned_pairs": 4,
+                    "max_results": 100
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/v1/lead-lists/a21fbda1-2c21-466c-ba42-afacc87fe734"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "status": "completed",
+                    "lead_count": 100,
+                    "credits_charged": 0,
+                    "discoveries_charged": 100
+                }
+            }
+        }
+    ]
+}
