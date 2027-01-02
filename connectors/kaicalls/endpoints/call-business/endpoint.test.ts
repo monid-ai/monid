@@ -363,7 +363,7 @@ Deno.test(`${ID} estimate: one minute at admission`, async () => {
 const LIVE_TO = Deno.env.get("KAICALLS_LIVE_TEST_NUMBER");
 Deno.test({
     name: `${ID} live`,
-    ignore: LIVE_TO === undefined || await liveSkip(ID),
+    ignore: LIVE_TO === undefined || liveSkip("kaicalls"),
     fn: async () => {
         const result = await runEndpoint({
             unit: await testSealedUnit(ID),
