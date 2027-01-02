@@ -1,0 +1,34 @@
+{
+    "name": "synthetic-start-rejected",
+    "description": "SYNTHETIC: shaped from the LumisReach OpenAPI document; not verified against real traffic. The vendor refuses an emergency or blocked destination.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.lumisreach.com/api/v1/quick/ai-calls",
+                "body": {
+                    "to_numbers": [
+                        "+14155550123"
+                    ],
+                    "goal": "Confirm the 3pm Thursday appointment at Northside Dental.",
+                    "max_call_duration_seconds": 300,
+                    "opening_message": "Hi, this is an AI assistant.",
+                    "instructions": "Never deny being an AI. If the person asks not to be called or wants to stop, apologize and end the call.",
+                    "language": "en",
+                    "retry_attempts": 0,
+                    "voicemail_enabled": false,
+                    "record": false
+                }
+            },
+            "res": {
+                "status": 403,
+                "body": {
+                    "error": {
+                        "code": "premium_blocked",
+                        "message": "Premium-rate numbers can't be called."
+                    }
+                }
+            }
+        }
+    ]
+}
