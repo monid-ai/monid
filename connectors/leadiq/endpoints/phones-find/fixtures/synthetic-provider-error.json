@@ -1,0 +1,22 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "SYNTHETIC (shape from LeadIQ's published response schema at data.leadiq.com/docs; values are placeholders, not recorded traffic — replace via `deno task record`): POST /v1/phones/find — out of credits answers 402 — zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://data.leadiq.com/v1/phones/find",
+                "body": {
+                    "personId": "example-person-001"
+                }
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "code": "insufficient_credits",
+                    "message": "Not enough credits. Nothing was charged."
+                }
+            }
+        }
+    ]
+}

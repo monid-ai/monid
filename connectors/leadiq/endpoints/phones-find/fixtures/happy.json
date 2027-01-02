@@ -1,0 +1,26 @@
+{
+    "name": "happy",
+    "description": "RECORDED (deno task record; hand-minimized — the person's phone number, LeadIQ id and LinkedIn URL are replaced by placeholders of the same shape): POST /v1/phones/find — a mobile is found; 1 phone data point.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://data.leadiq.com/v1/phones/find",
+                "body": {
+                    "linkedinUrl": "https://www.linkedin.com/in/example-person-001/"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "found": true,
+                    "phone": "+1-555-555-0101",
+                    "type": "PersonalMobile",
+                    "status": "Unverified",
+                    "personId": "PersonID-00000000-0000-0000-0000-000000000001",
+                    "linkedinUrl": "https://www.linkedin.com/in/example-person-001"
+                }
+            }
+        }
+    ]
+}

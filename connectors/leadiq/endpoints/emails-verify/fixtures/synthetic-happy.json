@@ -1,0 +1,40 @@
+{
+    "name": "synthetic-happy",
+    "description": "SYNTHETIC (shape from LeadIQ's published response schema at data.leadiq.com/docs; values are placeholders, not recorded traffic — replace via `deno task record`): POST /v1/emails/verify — three slots: a verdict (charged), the same address repeated (not charged again), and an address with no verdict (no status, not charged). 1 verification.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://data.leadiq.com/v1/emails/verify",
+                "body": {
+                    "emails": [
+                        "person1@example.com",
+                        "person1@example.com",
+                        "person2@example.com"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "email": "person1@example.com",
+                            "status": "Verified",
+                            "charged": true
+                        },
+                        {
+                            "email": "person1@example.com",
+                            "status": "Verified",
+                            "charged": false
+                        },
+                        {
+                            "email": "person2@example.com",
+                            "charged": false
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

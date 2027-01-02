@@ -1,0 +1,31 @@
+{
+    "name": "happy",
+    "description": "RECORDED (deno task record; hand-minimized — the account's balance and plan prices are replaced by placeholders, the price list is trimmed to two entries): GET /v1/credits — the balance and the price list; free.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://data.leadiq.com/v1/credits"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "available": 9500,
+                    "used": 500,
+                    "prices": [
+                        {
+                            "item": "people.search",
+                            "credits": 1,
+                            "per": "person returned"
+                        },
+                        {
+                            "item": "people.reverse-lookup",
+                            "credits": 1,
+                            "per": "person returned"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
