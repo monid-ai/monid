@@ -129,6 +129,8 @@
         "apollo#organizations/show",
         "apollo#people/match",
         "apollo#people/show",
+        "brightdata#serp",
+        "brightdata#unlocker",
         "bytedance#v1/video/seedance-2.0",
         "bytedance#v1/video/seedance-2.0-fast",
         "bytedance#v1/video/seedance-2.0-mini",
