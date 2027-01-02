@@ -1,10 +1,10 @@
 import { z } from "zod";
 
 /** `GET /v1/facebook/groups/{group_id}/posts` inputs, mirrored from api.tapline.sh/openapi.json
- *  (2026-12-28). Documented no-op params are not mirrored. */
+ *  (2027-01-02). Documented no-op params are not mirrored. */
 export const zFacebookListGroupPostsPathParams = z.object({
-    group_id: z.string().regex(new RegExp("^\\d{1,20}$")).describe(
-        "Numeric group id; `/resolve` turns a group URL into one.",
+    group_id: z.string().min(1).max(2000).describe(
+        "The group's URL, or its numeric id.",
     ),
 }).strict();
 

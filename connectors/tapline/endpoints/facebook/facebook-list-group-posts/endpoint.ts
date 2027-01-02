@@ -7,9 +7,9 @@ import {
 export default defineEndpoint({
     meta: {
         displayName: "Facebook List Group Posts",
-        summary: "Get the posts in a public Facebook group.",
+        summary: "Get the posts in a public Facebook group by URL or ID.",
         description:
-            "Get the posts in a public Facebook group, with text, media, author, reactions and comment counts.",
+            "Get the posts in a public Facebook group by URL or ID, with text, media, author, reactions and comment counts.",
         notes: ["Returns 3 posts per page."],
         docsUrl: "https://tapline.sh/docs/facebook",
         categories: ["facebook"],
