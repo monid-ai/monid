@@ -1,0 +1,68 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08: GET /search?q=...&limit=3 (type defaults to video). Trimmed by the recorder. The second result, from an individual creator, is replaced by placeholders. A page with results: one credit.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://getyoutubetranscript.com/api/v1/search?q=deno+runtime+tutorial&limit=3"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "query": "deno runtime tutorial",
+                        "video_results": [
+                            {
+                                "title": "From Curiosity to Confidence: Exploring Deno and JavaScript Runtimes by Jo Franchetti",
+                                "link": "https://www.youtube.com/watch?v=O46N9a1ss28",
+                                "videoId": "O46N9a1ss28",
+                                "channel": {
+                                    "name": "Certified Fresh Events",
+                                    "link": "https://www.youtube.com/@CFEdev",
+                                    "thumbnail": "https://yt3.ggpht.com/3oe5-WMkK0aOsvd-tCoDy91dBATE8qUDYzIZ9WrhKVRXS_mh1DcZq5xBj_w9UaMfAgxcFZDzdA=s68-c-k-c0x00ffffff-no-rj",
+                                    "verified": false
+                                },
+                                "published_date": "1y ago",
+                                "views": "119 views",
+                                "length": "46:14",
+                                "description": "Well, I'd like to take this opportunity to introduce you to the Deno runtime and all its built in tools that might make your dev ...",
+                                "extensions": [
+                                    "CC"
+                                ],
+                                "thumbnail": {
+                                    "static": "https://i.ytimg.com/vi/O46N9a1ss28/hqdefault.jpg?sqp=-oaymwEcCOADEI4CSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD_sJV8teZxQJ2kj5ILJewEyKNhxg",
+                                    "rich": "https://i.ytimg.com/an_webp/O46N9a1ss28/mqdefault_6s.webp?du=3000&sqp=COzl3dgG&rs=AOn4CLAkCW2sMjxje-bAIJOzn1ifYgTgFA"
+                                },
+                                "position": 0
+                            },
+                            {
+                                "title": "Redacted video title",
+                                "link": "https://www.youtube.com/watch?v=XXXXXXXXX02",
+                                "videoId": "XXXXXXXXX02",
+                                "channel": {
+                                    "name": "Redacted creator",
+                                    "link": "https://www.youtube.com/@creator-redacted",
+                                    "thumbnail": "https://yt3.ggpht.com/redacted",
+                                    "verified": false
+                                },
+                                "published_date": "6y ago",
+                                "views": "66 views",
+                                "length": "9:24",
+                                "description": "Redacted description.",
+                                "thumbnail": {
+                                    "static": "https://i.ytimg.com/vi/XXXXXXXXX02/hq720.jpg",
+                                    "rich": "https://i.ytimg.com/an_webp/XXXXXXXXX02/mqdefault_6s.webp"
+                                },
+                                "position": 1
+                            }
+                        ],
+                        "totalResults": 3,
+                        "continuation_token": "c_f3EpxR6RiQKZqvF2MB_h7g"
+                    }
+                }
+            }
+        }
+    ]
+}

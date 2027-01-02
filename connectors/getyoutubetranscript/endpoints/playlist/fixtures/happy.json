@@ -1,0 +1,54 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08: GET /playlist, first page. Trimmed by the recorder. A page with videos: one credit.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://getyoutubetranscript.com/api/v1/playlist?list=PLillGF-RfqbYE6Ik_EuXA2iZFcE082B3s"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "playlist_id": "PLillGF-RfqbYE6Ik_EuXA2iZFcE082B3s",
+                        "title": "JavaScript DOM Crash Course",
+                        "videos": [
+                            {
+                                "position": 1,
+                                "id": "0ik6X4DJKCc",
+                                "title": "JavaScript DOM Crash Course - Part 1",
+                                "link": "https://www.youtube.com/watch?v=0ik6X4DJKCc",
+                                "channel": {
+                                    "name": "Traversy Media",
+                                    "id": "UC29ju8bIPH5as8OGnQzwJyA"
+                                },
+                                "views": "1.3M",
+                                "published_time": "9y ago",
+                                "length": "39:01",
+                                "thumbnail": "https://i.ytimg.com/vi/0ik6X4DJKCc/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBqLzl_8DDgjE4t_NBRjg6gQg4KgB&rs=AOn4CLBua4twCEYuOPKqiQt-JqH4WwiqHw&usqp=CBU"
+                            },
+                            {
+                                "position": 2,
+                                "id": "mPd2aJXCZ2g",
+                                "title": "JavaScript DOM Crash Course - Part 2",
+                                "link": "https://www.youtube.com/watch?v=mPd2aJXCZ2g",
+                                "channel": {
+                                    "name": "Traversy Media",
+                                    "id": "UC29ju8bIPH5as8OGnQzwJyA"
+                                },
+                                "views": "404K",
+                                "published_time": "9y ago",
+                                "length": "21:21",
+                                "thumbnail": "https://i.ytimg.com/vi/mPd2aJXCZ2g/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBqLzl_8DDgiXneDNBRjg6gQg4KgB&rs=AOn4CLDqJf8alF4GtKuc1hBK0PNl9vGrDA&usqp=CBU"
+                            }
+                        ],
+                        "has_more": false,
+                        "continuation_token": null
+                    }
+                }
+            }
+        }
+    ]
+}

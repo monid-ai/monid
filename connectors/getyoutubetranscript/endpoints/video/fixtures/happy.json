@@ -1,0 +1,52 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08: GET /video. Trimmed by the recorder. 2xx: one credit.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://getyoutubetranscript.com/api/v1/video?v=jNQXAC9IVRw"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "video_id": "jNQXAC9IVRw",
+                        "title": "Me at the zoo",
+                        "description": "Microplastics are accumulating in human brains at an alarming rate\nhttps://www.youtube.com/watch?v=0PT5c1z3LL8\n\n“Nanoplastics and Human Health” with Matthew J Campen, PhD, MSPH\nhttps://www.youtube.com/watch?v=RRBN_4L09Mg\n\n00:00 Intro\n00:05 The cool thing\n00:17 End",
+                        "channel": {
+                            "id": "UC4QobU6STFB0P71PMvOGN5A",
+                            "name": "jawed",
+                            "subscribers": "6.75M subscribers",
+                            "thumbnail": "https://yt3.ggpht.com/uI3VE4PVqvCy0xnWLqMJnEzyBUm3T8VHOCp4ee-1RxdHqKXCdUE_qXYQnpf9AfuEoIPactVyDhM=s176-c-k-c0x00ffffff-no-rj"
+                        },
+                        "views": "450554050",
+                        "likes": "20M",
+                        "upload_date": "Apr 23, 2005",
+                        "duration": 19,
+                        "duration_formatted": "0:19",
+                        "thumbnails": [
+                            {
+                                "url": "https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg?sqp=-oaymwE1CKgBEF5IVfKriqkDKAgBFQAAiEIYAXABwAEG8AEB-AG-AoAC8AGKAgwIABABGFUgWShlMA8=&rs=AOn4CLD0z8RhQhBpOGg7rE1WwNmsXhJviQ",
+                                "width": 168,
+                                "height": 94
+                            },
+                            {
+                                "url": "https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg?sqp=-oaymwE1CMQBEG5IVfKriqkDKAgBFQAAiEIYAXABwAEG8AEB-AG-AoAC8AGKAgwIABABGFUgWShlMA8=&rs=AOn4CLDEByjISd3w-TM9Pzzz3rxWDxLQNw",
+                                "width": 196,
+                                "height": 110
+                            }
+                        ],
+                        "is_live": false,
+                        "is_private": false,
+                        "keywords": [
+                            "me at the zoo",
+                            "jawed karim"
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,20 @@
+{
+    "name": "synthetic-video-unavailable",
+    "description": "Synthetic, shaped after the recorded /transcript 404 (same vendor error code): an unknown video, not charged.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://getyoutubetranscript.com/api/v1/transcript/languages?v=aaaaaaaaaaa"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "success": false,
+                    "code": "VIDEO_UNAVAILABLE",
+                    "message": "This video is unavailable or has been removed."
+                }
+            }
+        }
+    ]
+}
