@@ -184,11 +184,28 @@ const poll: (
                 output: items.body,
             };
         }
+        // The items read is the LAST step of a run the vendor already
+        // charged for, and this connector has NO usage.consolidate — the
+        // derived fold over the dataset IS the bill, so a body that is not
+        // the dataset array (an in-band error envelope, a proxy page, a
+        // truncated read) would settle EVERY item line at zero and hand the
+        // caller an empty success for a run that produced data. Fail
+        // RETRIABLE instead: the state still carries the run id, so the
+        // host's activity retry resumes reading the same finished run
+        // rather than abandoning one we are paying for (the bytedance
+        // posture). A genuinely empty dataset is `[]` — an ARRAY — and
+        // still settles normally.
+        if (!Array.isArray(items.body)) {
+            throw new Error(
+                "Apify dataset items are not an array (status " +
+                    String(items.status) + ")",
+            );
+        }
         const phase = "settled";
         return {
             kind: "COMPLETED",
             httpStatus: 200,
-            output: Array.isArray(items.body) ? items.body : [],
+            output: items.body,
             state: {
                 externalRunId: runId,
                 data: { phase, datasetId },
