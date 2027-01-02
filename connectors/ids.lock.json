@@ -734,6 +734,7 @@
         "saperly#send-messages",
         "saperly#sync-numbers",
         "saperly#update-numbers",
+        "scam-ai#v1/detections",
         "search1api#crawl",
         "search1api#news",
         "search1api#search",

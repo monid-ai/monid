@@ -397,6 +397,13 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "disclosures, filings, registries, and more.",
     },
     {
+        id: "ai-detection",
+        displayName: "AI Detection",
+        description:
+            "Detect AI-generated or manipulated media — images, video, " +
+            "audio, and documents.",
+    },
+    {
         // Cloud browsers an agent opens and drives: sessions, page actions,
         // captcha solving (tilion).
         id: "browser-automation",
