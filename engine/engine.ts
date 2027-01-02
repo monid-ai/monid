@@ -1446,6 +1446,9 @@ export class LoadedResource implements RunnableResource {
                     entry: this.injectEntry,
                 },
                 credentials: this.doc.auth.credentials,
+                ...(this.doc.auth.oauth2
+                    ? { oauth2: this.doc.auth.oauth2 }
+                    : {}),
             },
             transport: this.ctx.transport,
             sleep: (ms) => (this.ctx.sleep ?? sleep)(ms),

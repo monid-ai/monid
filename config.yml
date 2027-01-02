@@ -65,6 +65,9 @@ schema:
     # family with their own ctx (no request, ResourceOpUtils), and endpoint
     # docs WITHOUT bindings must not inherit the resource floor.
     resources_since: "0.5.0" # engine release of the resource family; resource docs' floor + resource fn entries' `api`
+    # 0.7.0: docs that declare `auth.oauth2` (client credentials). An older
+    # engine's strictObject rejects the key; the floor says so first.
+    oauth2_since: "0.7.0"
     state_max_bytes: 65536 # hard engine cap on serialized lifecycle state (ids + billing signals, never payloads)
 
 compiler:

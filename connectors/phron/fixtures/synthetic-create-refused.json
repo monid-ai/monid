@@ -1,0 +1,19 @@
+{
+    "name": "phron-create-refused",
+    "description": "A quota refusal at create is data.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/zonhoren.phron.v1.SandboxService/CreateSandbox"
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "code": "resource_exhausted",
+                    "message": "limit reached"
+                }
+            }
+        }
+    ]
+}

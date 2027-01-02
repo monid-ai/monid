@@ -141,6 +141,7 @@ function testTransport(opts: {
                 // chain (which an accidental call could silently consume)
                 return directTransport({
                     params: () => Promise.resolve(testParams),
+                    tokens: () => Promise.resolve("test-token"),
                     fetch: (input, init) =>
                         Promise.reject(
                             new Error(
@@ -157,6 +158,8 @@ function testTransport(opts: {
             return directTransport({
                 params: () => Promise.resolve(testParams),
                 fetch: replayFetch(opts.fixture, opts.bindings ?? {}),
+                // token exchanges are not part of a fixture
+                tokens: () => Promise.resolve("test-token"),
             });
         }
         case "record": {

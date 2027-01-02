@@ -30,6 +30,7 @@ import {
     EngineErrorCode,
     envCredentialsPresent,
     envParamsResolver,
+    type PreparedRequest,
     resolveCredentialEnv,
     substituteUrl,
     type Transport,
@@ -3524,4 +3525,36 @@ Deno.test("lifecycle: a stop fn that throws is UNRESOLVED only on a metered doc"
             assertEquals(result.state.externalRunId, "j1");
         }
     }
+});
+
+Deno.test("directTransport: a token exchange gets only the time the call has left", async () => {
+    let prepared: PreparedRequest | undefined;
+    const engine = new Engine({
+        transport: {
+            execute: (req) => {
+                prepared = req;
+                return Promise.resolve({ status: 500, body: "" });
+            },
+        },
+    });
+    await (await engine.load(await demoUnit())).run({ body: { q: "a" } });
+    const req = prepared!;
+    const given: number[] = [];
+    await directTransport({
+        // credentials that take a while leave less for what follows
+        params: () =>
+            new Promise((resolve) =>
+                setTimeout(() => resolve({ apiKey: "k" }), 50)
+            ),
+        tokens: (_url, _params, opts) => {
+            given.push(opts.requestMs);
+            return Promise.resolve("t");
+        },
+        fetch: () => Promise.resolve(new Response("{}")),
+    }).execute({
+        ...req,
+        auth: { ...req.auth!, oauth2: { tokenUrl: "https://id.demo.test/t" } },
+        timeouts: { requestMs: 1000 },
+    });
+    assert(given[0] > 0 && given[0] <= 960, `got ${given[0]}`);
 });

@@ -1,0 +1,23 @@
+{
+    "name": "phron-list-templates",
+    "description": "ListSandboxTemplates answers.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/zonhoren.phron.v1.SandboxService/ListSandboxTemplates"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "templates": [
+                        {
+                            "id": "tpl-1",
+                            "name": "base"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

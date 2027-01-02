@@ -10,6 +10,7 @@ import { EngineError, EngineErrorCode } from "./errors.ts";
 import { fnUtils } from "./fn-utils.ts";
 import { resolveFn } from "./link.ts";
 import type { PreparedRequest } from "./interfaces/mod.ts";
+import { defaultTokenSource, type TokenSource } from "./oauth2.ts";
 import { validateAgainst } from "./validate.ts";
 
 /**
@@ -18,12 +19,15 @@ import { validateAgainst } from "./validate.ts";
  *   1. validate RESOLVED params against the auth credentials JSON Schema
  *      (fail-closed presence check → MISSING_CREDENTIAL);
  *   2. hash-verify + instantiate the inject fn from the traveling entry;
- *   3. run it through the auth slot contract on {request, params} —
+ *   3. for a doc that declares `auth.oauth2`, trade the client credentials
+ *      for an access token, which becomes `params.apiKey`;
+ *   4. run it through the auth slot contract on {request, params} —
  *      only the RETURNED (contract-validated) request egresses.
  */
 export async function applyAuth(
     req: PreparedRequest & { auth: NonNullable<PreparedRequest["auth"]> },
     params: Record<string, string>,
+    tokens: TokenSource = defaultTokenSource,
 ): Promise<HttpRequestParts> {
     const check = validateAgainst(req.auth.credentials, params);
     if (!check.ok) {
@@ -48,6 +52,13 @@ export async function applyAuth(
         `${req.provider}#auth.inject`,
     );
     const impl = AuthInjectContract.implement(raw as AuthInjectFn);
+    const oauth2 = req.auth.oauth2;
+    const injected = oauth2 === undefined ? params : {
+        apiKey: await tokens(oauth2.tokenUrl, params, {
+            provider: req.provider,
+            requestMs: req.timeouts.requestMs,
+        }),
+    };
     const data: AuthData = {
         request: {
             url: req.url,
@@ -55,7 +66,7 @@ export async function applyAuth(
             query: { ...req.query },
             ...(req.body !== undefined ? { body: req.body } : {}),
         },
-        params,
+        params: injected,
     };
     try {
         return impl({ data, utils: fnUtils, logger: SILENT_LOGGER });

@@ -1,0 +1,19 @@
+{
+    "name": "phron-read-file",
+    "description": "ReadSandboxFile answers for an owned Sandbox.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/zonhoren.phron.v1.SandboxService/ReadSandboxFile"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "text": "a",
+                    "nextOffset": "1"
+                }
+            }
+        }
+    ]
+}

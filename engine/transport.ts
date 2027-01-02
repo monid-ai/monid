@@ -1,6 +1,7 @@
-import type { Json } from "@shared/core";
+import type { HttpRequestParts, Json } from "@shared/core";
 import { applyAuth, credentialEnvVarsFor, credentialFieldsOf } from "./auth.ts";
 import { EngineError, EngineErrorCode } from "./errors.ts";
+import { createTokenSource, type TokenSource } from "./oauth2.ts";
 import type {
     ParamsResolver,
     PreparedRequest,
@@ -94,30 +95,45 @@ export function envCredentialsPresent(
 export function directTransport(opts: {
     params?: ParamsResolver;
     fetch?: typeof fetch;
+    /** Token exchange for `auth.oauth2` docs. It does NOT use `fetch`: a
+     *  recording fetch would write access tokens into fixtures. */
+    tokens?: TokenSource;
 } = {}): Transport {
     const resolveParams = opts.params ?? envParamsResolver;
     const doFetch = opts.fetch ?? fetch;
+    const tokens = opts.tokens ?? createTokenSource();
     return {
         async execute(req: PreparedRequest): Promise<TransportResponse> {
             // No auth block ⇒ the request egresses BARE (same-origin
             // credential rule, design D16) — credentials are never even
             // resolved for it.
-            const authed = req.auth
-                ? await applyAuth(
-                    { ...req, auth: req.auth },
-                    // the DOC states which credential fields exist; the
-                    // resolver reads exactly those variables and no others
-                    await resolveParams(
-                        req.provider,
-                        credentialFieldsOf(req.auth.credentials),
-                    ),
-                )
-                : {
-                    url: req.url,
-                    headers: { ...req.headers },
-                    query: { ...req.query },
-                    ...(req.body !== undefined ? { body: req.body } : {}),
-                };
+            // `requestMs` bounds the whole call, a token exchange included
+            const began = Date.now();
+            const remaining = () =>
+                req.timeouts.requestMs - (Date.now() - began);
+            let authed: HttpRequestParts = {
+                url: req.url,
+                headers: { ...req.headers },
+                query: { ...req.query },
+                ...(req.body !== undefined ? { body: req.body } : {}),
+            };
+            if (req.auth) {
+                // the DOC states which credential fields exist; the
+                // resolver reads exactly those variables and no others
+                const params = await resolveParams(
+                    req.provider,
+                    credentialFieldsOf(req.auth.credentials),
+                );
+                authed = await applyAuth(
+                    {
+                        ...req,
+                        auth: req.auth,
+                        timeouts: { requestMs: Math.max(0, remaining()) },
+                    },
+                    params,
+                    tokens,
+                );
+            }
 
             const url = new URL(authed.url);
             for (const [key, values] of Object.entries(authed.query)) {
@@ -127,11 +143,15 @@ export function directTransport(opts: {
                 for (const value of values) url.searchParams.append(key, value);
             }
 
+            const left = remaining();
+            if (left <= 0) {
+                throw new EngineError(
+                    EngineErrorCode.EXECUTION_FAILED,
+                    `no time left to call ${req.provider}`,
+                );
+            }
             const controller = new AbortController();
-            const timer = setTimeout(
-                () => controller.abort(),
-                req.timeouts.requestMs,
-            );
+            const timer = setTimeout(() => controller.abort(), left);
             try {
                 const response = await doFetch(url.toString(), {
                     method: req.method,

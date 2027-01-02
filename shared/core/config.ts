@@ -27,6 +27,7 @@ const zContractSections = z.object({
         fn_abi_since: zSemverRaw,
         async_since: zSemverRaw,
         resources_since: zSemverRaw,
+        oauth2_since: zSemverRaw,
         state_max_bytes: z.number().int().positive(),
         logging: zIgnoredLogging,
     }).strict(),
@@ -72,6 +73,7 @@ export const contractConfig = Object.freeze({
          *  — resource docs' minEngineVersion floor; stamped as resource-op
          *  fn entries' `api`. */
         resourcesSince: loaded.schema.resources_since,
+        oauth2Since: loaded.schema.oauth2_since,
         /** Hard engine cap on serialized lifecycle state bytes. */
         stateMaxBytes: loaded.schema.state_max_bytes,
     }),

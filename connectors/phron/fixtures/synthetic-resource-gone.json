@@ -1,0 +1,80 @@
+{
+    "name": "phron-resource-gone",
+    "description": "Verify and release of a Sandbox that is deleted or unknown; an unreadable meter.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/zonhoren.phron.v1.SandboxService/GetSandbox"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "sandbox": {
+                        "id": "sbx-1",
+                        "name": "demo",
+                        "location": "fsn1",
+                        "state": "SANDBOX_STATE_DELETED",
+                        "size": {
+                            "vcpus": 2,
+                            "memoryGib": 4
+                        },
+                        "costToDate": "0.0031",
+                        "currency": "USD"
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/zonhoren.phron.v1.SandboxService/GetSandbox"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "code": "not_found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/zonhoren.phron.v1.SandboxService/DeleteSandbox"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "code": "not_found"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/zonhoren.phron.v1.SandboxService/GetSandbox"
+            },
+            "res": {
+                "status": 503,
+                "body": {
+                    "code": "unavailable"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/zonhoren.phron.v1.SandboxService/GetSandbox"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "sandbox": {
+                        "id": "sbx-1",
+                        "state": "SANDBOX_STATE_RUNNING"
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -13,6 +13,11 @@ import { defineLeafCategories } from "@shared/core";
  */
 export const LEAF_CATEGORIES = defineLeafCategories([
     {
+        id: "virtual-machines",
+        displayName: "Virtual Machines",
+        description: "Sandboxes and virtual machines that run code.",
+    },
+    {
         id: "web-search",
         displayName: "Web Search",
         description:
