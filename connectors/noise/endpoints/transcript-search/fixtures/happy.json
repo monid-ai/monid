@@ -1,0 +1,114 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-18 with deno task record (GET /v1/transcripts/search?q=sleep and caffeine&limit=2); trimmed and PII-scrubbed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.bringnoise.com/v1/transcripts/search?q=sleep+and+caffeine&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "query": "sleep and caffeine",
+                        "terms": [
+                            "sleep",
+                            "caffeine"
+                        ],
+                        "meaning": true,
+                        "hits": [
+                            {
+                                "showId": "dream-with-dr-sheen",
+                                "showSlug": "dream-with-dr-sheen",
+                                "showName": "Dream with Dr Sheen",
+                                "artwork": "https://api.bringnoise.com/v1/img/0730be8c5812849f69752180/512.webp",
+                                "episodeId": "dream-with-dr-sheen-11-2",
+                                "episodeTitle": "Comedian Amy Roko Opens Up About Niqab, Hate Comments, and Her Fitness Journey",
+                                "releasedAt": "2026-09-07T13:00:00.000Z",
+                                "speaker": "Amy Roko",
+                                "role": "guest",
+                                "label": "S1",
+                                "at": 436.8,
+                                "text": "sleep. I did not sleep. I can't do caffeine.",
+                                "how": "both",
+                                "score": 0.7369,
+                                "source": "transcript",
+                                "end": 441.8,
+                                "lines": [
+                                    {
+                                        "i": 55,
+                                        "s": 388.9,
+                                        "e": 428.6,
+                                        "spk": "S1",
+                                        "name": "Amy Roko",
+                                        "role": "guest",
+                                        "text": "So I have to I went to my friends and they were like, hey. At 10 p.m. All of these people have jobs. They have kids. At 10 p.m. they're like, hey. Um Wanna go out for a coffee? Mm. And I was like, 10 p.m. Yeah, maybe like from 10 to 11, everyone's gonna take decaf. Maybe some hibiscus, iced hibiscus, you know, some chamomile. Yeah. Dude. Everyone? They're like V sixty. Like Chemex or whatever it's called. Ethiopian Kenyan Bulgarian whatever dude. They went off and I'm like If I if I smell Caffei"
+                                    },
+                                    {
+                                        "i": 56,
+                                        "s": 429,
+                                        "e": 435.5,
+                                        "spk": "S1",
+                                        "name": "Amy Roko",
+                                        "role": "guest",
+                                        "text": "I will not sleep for two days. Will lie, I will not sleep. And I was like, you know what? Let's do it. And I did it not, I did not sleep."
+                                    }
+                                ],
+                                "rerank": 0.976562,
+                                "link": "https://bringnoise.com/s/dream-with-dr-sheen/e/dream-with-dr-sheen-11-2#t=436",
+                                "cite": "Amy Roko on Dream with Dr Sheen, Comedian Amy Roko Opens Up About Niqab, Hate Comments, and Her Fitness Journey, at 7:16"
+                            },
+                            {
+                                "showId": "the-diary-of-a-ceo-with-steven-bartlett",
+                                "showSlug": "the-diary-of-a-ceo-with-steven-bartlett",
+                                "showName": "The Diary Of A CEO with Steven Bartlett",
+                                "artwork": "https://api.bringnoise.com/v1/img/ad0fa540f54befc44ce98cba/512.webp",
+                                "episodeId": "the-diary-of-a-ceo-with-steven-bartlett-23",
+                                "episodeTitle": "Most Replayed Moment: Better Sleep Doesn't Always Mean Longer Sleep! Fix These Habits Today",
+                                "releasedAt": "2026-08-21T05:00:00.000Z",
+                                "speaker": "Kristen Holmes",
+                                "role": "guest",
+                                "label": "S2",
+                                "at": 913.4,
+                                "text": "Yeah, so that's definitely one of the circadian rhythms, kind of it definitely can disrupt circadian rhythms if we're having caffeine. Yeah, within Eight to 12 hours, I would say, of when we intend to sleep. It's going to impact our sleep onset, of course. And even if we're or you know, tired enough where we have",
+                                "how": "both",
+                                "score": 0.7236,
+                                "source": "transcript",
+                                "end": 951,
+                                "lines": [
+                                    {
+                                        "i": 63,
+                                        "s": 898.1,
+                                        "e": 904.4,
+                                        "spk": "S2",
+                                        "name": "Kristen Holmes",
+                                        "role": "guest",
+                                        "text": "four. But I think, yeah, exactly. I don't really remember how many drinks I I had. So yeah. Are you gonna drink I had?"
+                                    },
+                                    {
+                                        "i": 64,
+                                        "s": 904.9,
+                                        "e": 908.1,
+                                        "spk": "S1",
+                                        "name": "Steven Bartlett",
+                                        "role": "host",
+                                        "text": "Interesting. Super interesting. The other thing we obviously drink is coffee."
+                                    }
+                                ],
+                                "rerank": 0.96875,
+                                "link": "https://bringnoise.com/s/the-diary-of-a-ceo-with-steven-bartlett/e/the-diary-of-a-ceo-with-steven-bartlett-23#t=913",
+                                "cite": "Kristen Holmes on The Diary Of A CEO with Steven Bartlett, Most Replayed Moment: Better Sleep Doesn't Always Mean Longer Sleep! Fix These Habits Today, at 15:13"
+                            }
+                        ],
+                        "engine": "v2",
+                        "reranked": true
+                    },
+                    "message": null,
+                    "error": null
+                }
+            }
+        }
+    ]
+}

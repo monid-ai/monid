@@ -1,0 +1,252 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-18 with deno task record (GET /v1/episodes/acquired-4-4); trimmed and PII-scrubbed by the recorder, then hand-edited: every record keyed by a listener (users, memberships, campaign voter ids, a show's topFans, an episode's ratings, favoriteIds, shoutoutIds, used and suggested) holds a placeholder (u-example1, i-example1, x-example1), non-empty so the endpoint's strip is proven against it.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.bringnoise.com/v1/episodes/acquired-4-4"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "version": 1,
+                        "users": [
+                            {
+                                "id": "u-example1",
+                                "name": "Example Listener",
+                                "handle": "example",
+                                "provider": "email",
+                                "joinedAt": "2026-01-01T00:00:00.000Z"
+                            }
+                        ],
+                        "shows": [
+                            {
+                                "id": "acquired",
+                                "slug": "acquired",
+                                "link": "https://bringnoise.com/s/acquired",
+                                "name": "Acquired",
+                                "hosts": [
+                                    {
+                                        "name": "Ben Gilbert",
+                                        "photo": "https://api.bringnoise.com/v1/img/4b8b1c9da4245243e8301790/512.webp",
+                                        "credit": {
+                                            "id": "ph-mx96vgml4xsbj",
+                                            "source": "feed",
+                                            "cropped": true,
+                                            "text": "Photo from the show's feed."
+                                        },
+                                        "photoState": "licensed",
+                                        "personSlug": "ben-gilbert"
+                                    },
+                                    {
+                                        "name": "David Rosenthal",
+                                        "photo": "https://api.bringnoise.com/v1/img/bc61ab55eda36a53ac41c88f/512.webp",
+                                        "credit": {
+                                            "id": "ph-mx96vieirdi5e",
+                                            "source": "feed",
+                                            "cropped": true,
+                                            "text": "Photo from the show's feed."
+                                        },
+                                        "photoState": "licensed",
+                                        "personSlug": "david-rosenthal"
+                                    }
+                                ],
+                                "tagline": "Every company has a story.",
+                                "about": "Every company has a story. Learn the playbooks that built the world’s greatest companies — and how you can apply them.",
+                                "aboutClean": {
+                                    "about": "Every company has a story. Learn the playbooks that built the world’s greatest companies — and how you can apply them.",
+                                    "chapters": [],
+                                    "sponsors": [],
+                                    "links": [],
+                                    "follow": []
+                                },
+                                "category": "Technology",
+                                "topics": [
+                                    "technology",
+                                    "business"
+                                ],
+                                "cover": {
+                                    "bg": "#1c1917",
+                                    "fg": "#fafaf9",
+                                    "accent": "#ff5a4e",
+                                    "pattern": "rings"
+                                },
+                                "artwork": "https://api.bringnoise.com/v1/img/1bdac7de5184653ed3621b27/512.webp",
+                                "appleUrl": "https://podcasts.apple.com/podcast/id1050462261",
+                                "websiteUrl": "https://acquired.fm",
+                                "youtubeUrl": "https://www.youtube.com/@AcquiredFM",
+                                "rssUrl": "https://feeds.transistor.fm/acquired",
+                                "layout": {
+                                    "order": [
+                                        "next",
+                                        "campaigns"
+                                    ],
+                                    "hidden": []
+                                },
+                                "featured": [],
+                                "tiers": [],
+                                "automations": {
+                                    "welcomeDm": false,
+                                    "thankTopFans": false,
+                                    "questionUsed": false,
+                                    "autoHideOffTopic": false,
+                                    "weeklyDigest": false,
+                                    "botShield": false
+                                },
+                                "agentFindings": [],
+                                "baseListeners": 0,
+                                "series": [],
+                                "claimed": false,
+                                "fans": 3,
+                                "topFans": [
+                                    {
+                                        "userId": "u-example1",
+                                        "score": 3,
+                                        "listeners": 0,
+                                        "used": 1,
+                                        "votes": 2,
+                                        "questions": 1
+                                    }
+                                ]
+                            }
+                        ],
+                        "episodes": [
+                            {
+                                "id": "acquired-4-4",
+                                "showId": "acquired",
+                                "link": "https://bringnoise.com/s/acquired/e/acquired-4-4",
+                                "cite": "Acquired, Microsoft Volume I",
+                                "number": 4,
+                                "season": 14,
+                                "title": "Microsoft Volume I",
+                                "image": "https://api.bringnoise.com/v1/img/ef4a84d059d2d143adcba195/512.webp",
+                                "status": "released",
+                                "releasedAt": "2024-04-22T00:54:18.000Z",
+                                "guests": [],
+                                "summary": "Microsoft. After nearly a decade of Acquired episodes, we are finally ready to tackle the most valuable company ever created. The company that put a computer on every desk and in every home. The company that invented the software business model. The company that so thoroughly and completely dominated every conceivable competitor that the United States government intervened and kneecapped it… yet it’s STILL the most valuable company in the world today. This episode tells the story of Microsoft in",
+                                "notes": "Microsoft. After nearly a decade of Acquired episodes, we are finally ready to tackle the most valuable company ever created. The company that put a computer on every desk and in every home. The company that invented the software business model. The company that so thoroughly and completely dominated every conceivable competitor that the United States government intervened and kneecapped it… yet it’s STILL the most valuable company in the world today.\n\nThis episode tells the story of Microsoft i",
+                                "notesClean": {
+                                    "about": "Microsoft. After nearly a decade of Acquired episodes, we are finally ready to tackle the most valuable company ever created. The company that put a computer on every desk and in every home. The company that invented the software business model. The company that so thoroughly and completely dominated every conceivable competitor that the United States government intervened and kneecapped it… yet it’s STILL the most valuable company in the world today.\n\nThis episode tells the story of Microsoft i",
+                                    "chapters": [],
+                                    "sponsors": [
+                                        "**Sponsors:**",
+                                        "• ServiceNow: https://bit.ly/acquiredservicenow26"
+                                    ],
+                                    "links": [
+                                        "**Links:**",
+                                        "• [Congress changing copyright law in 1980 to include “computer programs”](https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title17-section101&num=0&edition=prelim)"
+                                    ],
+                                    "follow": [
+                                        "**More Acquired!**",
+                                        "• [Get email updates](https://www.acquired.fm/email) with hints on next episode and follow-ups from recent episodes"
+                                    ],
+                                    "more": "**Carve Outs:**\n\n• [LGR](https://www.youtube.com/channel/UCLx053rWZxCiYWsBETgdKrQ)\n• André 3000’s [new album](https://open.spotify.com/album/33Ek6daAL3oXyQIV1uoItD) + [GQ Interview](https://www.gq.com/story/men-of-the-year-2023-andre-3000-profile)\n• [Meta Ray-Bans](https://www.meta.com/smart-glasses/shop-all/)\n• [Visual Designer Julia Rundberg](https://www.juliarundberg.com/)\n• [Summer Health](https://www.summerhealth.com/)\n\n© Copyright 2015-2026 ACQ, LLC\n\n*Note: Acquired hosts and guests may ho"
+                                },
+                                "audio": "https://pscrb.fm/rss/p/media.transistor.fm/9096dcf8/9f4e0983.mp3",
+                                "duration": 15364,
+                                "chapters": [],
+                                "featured": false,
+                                "plays": 0,
+                                "ratings": {
+                                    "u-example1": 5
+                                },
+                                "ratingCount": 1,
+                                "listens": 0,
+                                "favoriteIds": [
+                                    "u-example1"
+                                ],
+                                "shoutoutIds": [
+                                    "u-example1"
+                                ],
+                                "used": [
+                                    {
+                                        "itemId": "i-example1",
+                                        "at": 754
+                                    }
+                                ],
+                                "ratingAvg": 5,
+                                "suggested": [
+                                    {
+                                        "itemId": "i-example1",
+                                        "at": 754
+                                    }
+                                ]
+                            }
+                        ],
+                        "items": [],
+                        "campaigns": [
+                            {
+                                "id": "c-65e2ee9a178bd2",
+                                "showId": "acquired",
+                                "template": "guestVote",
+                                "primitive": "vote",
+                                "title": "Guests fans asked for",
+                                "blurb": "",
+                                "status": "ended",
+                                "createdAt": "2025-09-29T21:09:35.473Z",
+                                "endsAt": "2026-12-01T07:34:12.000Z",
+                                "options": [
+                                    {
+                                        "id": "o-65e2ee9ab139f4",
+                                        "label": "Chamath Palihapitiya",
+                                        "photo": "https://api.bringnoise.com/v1/img/759741c7a35333fd43639f1b/512.webp",
+                                        "credit": {
+                                            "id": "ph-mxr6ag5t3xre4",
+                                            "source": "frame",
+                                            "author": "All-In with Chamath, Jason, Sacks & Friedberg episode \"Anthropic Goes Public, Nvidia in Crisis, Markets Tank, Open Source Crackdown?\"",
+                                            "sourceUrl": "https://bringnoise.com/s/all-in-with-chamath-jason-sacks-friedber/e/all-in-with-chamath-jason-sacks-friedber-50?t=2434",
+                                            "cropped": true,
+                                            "text": "Photo: frame from All-In with Chamath, Jason, Sacks & Friedberg episode \"Anthropic Goes Public, Nvidia in Crisis, Markets Tank, Open Source Crackdown?\", cropped."
+                                        },
+                                        "interested": true,
+                                        "createdAt": "2025-09-29T21:09:35.473Z",
+                                        "personSlug": "chamath-palihapitiya"
+                                    }
+                                ],
+                                "scoring": "noise",
+                                "votes": {
+                                    "o-65e2ee9ab139f4": [
+                                        "x-example1"
+                                    ]
+                                },
+                                "standings": [
+                                    {
+                                        "optionId": "o-65e2ee9ab139f4",
+                                        "votes": 1,
+                                        "votePts": 0.25,
+                                        "listeners": 0,
+                                        "score": 1,
+                                        "share": 1
+                                    }
+                                ],
+                                "winnerId": "o-65e2ee9ab139f4"
+                            }
+                        ],
+                        "shares": [],
+                        "memberships": [
+                            {
+                                "userId": "u-example1",
+                                "showId": "acquired",
+                                "joinedAt": "2026-01-01T00:00:00.000Z"
+                            }
+                        ],
+                        "notifications": [],
+                        "seenAt": {},
+                        "moments": [],
+                        "clips": [],
+                        "threads": [],
+                        "progress": {},
+                        "watched": {},
+                        "history": {},
+                        "queue": []
+                    },
+                    "message": null,
+                    "error": null
+                }
+            }
+        }
+    ]
+}

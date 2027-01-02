@@ -1,0 +1,132 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-18 with deno task record (GET /v1/trends/jensen-huang); trimmed and PII-scrubbed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.bringnoise.com/v1/trends/jensen-huang"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "slug": "jensen-huang",
+                        "name": "Jensen Huang",
+                        "label": "Rising",
+                        "state": "live",
+                        "listed": true,
+                        "lift": 3.36,
+                        "showWeeks": 132,
+                        "terms": [
+                            "Jensen Huang"
+                        ],
+                        "weeks": [
+                            {
+                                "week": "2026-06-15",
+                                "shows": 2,
+                                "episodes": 0,
+                                "active": 0
+                            },
+                            {
+                                "week": "2026-06-22",
+                                "shows": 1,
+                                "episodes": 0,
+                                "active": 0
+                            }
+                        ],
+                        "surgeStart": "2026-08-24",
+                        "earliest": {
+                            "episodeId": "acquired-4-4",
+                            "showId": "acquired",
+                            "showName": "Acquired",
+                            "episodeTitle": "Microsoft Volume I",
+                            "releasedAt": "2024-04-22",
+                            "at": 3983,
+                            "speaker": "Ben Gilbert",
+                            "role": "host",
+                            "quote": "… He's only seven years older than Jensen Huang. but they feel an entire generation apart. Since Microsoft was started almost 20 years before NVIDIA. when you start bending your mind around like, oh, Bill Gates is still pretty young. Considering What an institution Microsoft has become in the world.",
+                            "link": "https://bringnoise.com/s/acquired/e/acquired-4-4#t=3983",
+                            "cite": "Ben Gilbert on Acquired, Microsoft Volume I, at 1:06:23"
+                        },
+                        "firstInSurge": {
+                            "episodeId": "pod-save-the-world-535",
+                            "showId": "pod-save-the-world",
+                            "showName": "Pod Save the World",
+                            "episodeTitle": "Trump & Carney’s Heated Rivalry",
+                            "releasedAt": "2026-08-26",
+                            "at": 2239,
+                            "speaker": "Tommy Vietor",
+                            "role": "host",
+                            "quote": "Ukraine thinks the drone was trained with AI to strike fuel tanks, to recognize and strike fuel tanks. The targeting decisions were made by an onboard MIDI computer produced by NVIDIA, the big graphics company, chip company in the U.S. So congrats to Jensen Huang for his new business model. Mostly kidding, but only",
+                            "link": "https://bringnoise.com/s/pod-save-the-world/e/pod-save-the-world-535#t=2239",
+                            "cite": "Tommy Vietor on Pod Save the World, Trump & Carney’s Heated Rivalry, at 37:19"
+                        },
+                        "spread": [
+                            {
+                                "showId": "pod-save-the-world",
+                                "showName": "Pod Save the World",
+                                "date": "2026-08-26",
+                                "days": 0,
+                                "link": "https://bringnoise.com/s/pod-save-the-world/e/pod-save-the-world-535#t=2239"
+                            },
+                            {
+                                "showId": "pbd-podcast",
+                                "showName": "PBD Podcast",
+                                "date": "2026-08-26",
+                                "days": 0,
+                                "link": "https://bringnoise.com/s/pbd-podcast/e/pbd-podcast-19#t=311"
+                            }
+                        ],
+                        "moments": [
+                            {
+                                "episodeId": "the-bulwark-daily-54",
+                                "showId": "the-bulwark-daily",
+                                "showName": "The Bulwark Daily",
+                                "episodeTitle": "Jon Favreau: Are They the Epstein Files or the Trump Files?",
+                                "releasedAt": "2026-12-18",
+                                "at": 301,
+                                "speaker": "Jon Favreau",
+                                "role": "guest",
+                                "quote": "… His his horny buddy Jensen Huang. So he doesn't want to be a Herbert Hoover and have the stock market crash.",
+                                "link": "https://bringnoise.com/s/the-bulwark-daily/e/the-bulwark-daily-54#t=301",
+                                "cite": "Jon Favreau on The Bulwark Daily, Jon Favreau: Are They the Epstein Files or the Trump Files?, at 5:01"
+                            },
+                            {
+                                "episodeId": "pbd-podcast-66",
+                                "showId": "pbd-podcast",
+                                "showName": "PBD Podcast",
+                                "episodeTitle": "Congress Defies Trump On Epstein, Lutnick Under Fire & OpenAI's AI Revolution | PBD Podcast #909",
+                                "releasedAt": "2026-12-18",
+                                "at": 2259,
+                                "speaker": "Patrick Bet-David",
+                                "role": "host",
+                                "quote": "Alice Huang should be indicted. He says, uh uh d what's his name, um Uh Jensen Huang is You know, he made a mistake, but nothing more. I think Tom showed us a stock yesterday, went up 12%. NVIDIA did after what Tom was showing us, but Yeah.",
+                                "link": "https://bringnoise.com/s/pbd-podcast/e/pbd-podcast-66#t=2259",
+                                "cite": "Patrick Bet-David on PBD Podcast, Congress Defies Trump On Epstein, Lutnick Under Fire & OpenAI's AI Revolution | PBD Podcast #909, at 37:39"
+                            }
+                        ],
+                        "topics": [
+                            {
+                                "kind": "topic",
+                                "slug": "chips-and-compute",
+                                "name": "Chips and compute"
+                            },
+                            {
+                                "kind": "topic",
+                                "slug": "artificial-intelligence",
+                                "name": "Artificial intelligence"
+                            }
+                        ],
+                        "link": "https://bringnoise.com/trends/jensen-huang",
+                        "firstSeen": "2026-12-17",
+                        "updatedAt": "2026-12-18"
+                    },
+                    "message": null,
+                    "error": null
+                }
+            }
+        }
+    ]
+}

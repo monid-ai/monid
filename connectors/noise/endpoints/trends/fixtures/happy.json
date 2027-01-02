@@ -1,0 +1,136 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-18 with deno task record (GET /v1/trends); trimmed and PII-scrubbed by the recorder.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.bringnoise.com/v1/trends"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "rising": [
+                            {
+                                "slug": "jensen-huang",
+                                "name": "Jensen Huang",
+                                "label": "Rising",
+                                "state": "live",
+                                "lift": 3.36,
+                                "showWeeks": 132,
+                                "spark": [
+                                    7,
+                                    8
+                                ],
+                                "firstSaid": {
+                                    "episodeId": "acquired-4-4",
+                                    "showId": "acquired",
+                                    "showName": "Acquired",
+                                    "episodeTitle": "Microsoft Volume I",
+                                    "releasedAt": "2024-04-22",
+                                    "at": 3983,
+                                    "speaker": "Ben Gilbert",
+                                    "role": "host",
+                                    "quote": "… He's only seven years older than Jensen Huang. but they feel an entire generation apart. Since Microsoft was started almost 20 years before NVIDIA. when you start bending your mind around like, oh, Bill Gates is still pretty young. Considering What an institution Microsoft has become in the world.",
+                                    "link": "https://bringnoise.com/s/acquired/e/acquired-4-4#t=3983",
+                                    "cite": "Ben Gilbert on Acquired, Microsoft Volume I, at 1:06:23"
+                                },
+                                "link": "https://bringnoise.com/trends/jensen-huang",
+                                "updatedAt": "2026-12-18"
+                            },
+                            {
+                                "slug": "export-controls",
+                                "name": "Export controls",
+                                "label": "Rising",
+                                "state": "live",
+                                "lift": 3.76,
+                                "showWeeks": 62,
+                                "spark": [
+                                    1,
+                                    3
+                                ],
+                                "firstSaid": {
+                                    "episodeId": "acquired-3-3",
+                                    "showId": "acquired",
+                                    "showName": "Acquired",
+                                    "episodeTitle": "Nvidia Part III: The Dawn of the AI Era (2022-2023)",
+                                    "releasedAt": "2023-09-06",
+                                    "at": 6607,
+                                    "speaker": "Ben Gilbert",
+                                    "role": "host",
+                                    "quote": "And there's been a even a more recent spike of them because A lot of Chinese companies are reading the tea leaves and saying, ooh, export controls might get even more severe, so I should get them while I still can, these 800s.",
+                                    "link": "https://bringnoise.com/s/acquired/e/acquired-3-3#t=6607",
+                                    "cite": "Ben Gilbert on Acquired, Nvidia Part III: The Dawn of the AI Era (2022-2023), at 1:50:07"
+                                },
+                                "link": "https://bringnoise.com/trends/export-controls",
+                                "updatedAt": "2026-12-18"
+                            }
+                        ],
+                        "earlier": [
+                            {
+                                "slug": "dario-amodei",
+                                "name": "Dario Amodei",
+                                "label": "Earlier",
+                                "state": "past",
+                                "lift": 3.7,
+                                "showWeeks": 29,
+                                "spark": [
+                                    1,
+                                    2
+                                ],
+                                "firstSaid": {
+                                    "episodeId": "acquired-1-7",
+                                    "showId": "acquired",
+                                    "showName": "Acquired",
+                                    "episodeTitle": "Google Part III: The AI Company",
+                                    "releasedAt": "2025-10-06",
+                                    "at": 370,
+                                    "speaker": "David Rosenthal",
+                                    "role": "host",
+                                    "quote": "… As was Dario Amodei. Day. founder of Anthropic. Andrej Karpathy, chief scientist at Tesla until recently. Andrew Ng, Sebastian Thrun. Noam Shazeer, all the deep mind folks, Demis Hassabis, Shane Legg, Mustafa Suleyman, Mustafa.",
+                                    "link": "https://bringnoise.com/s/acquired/e/acquired-1-7#t=370",
+                                    "cite": "David Rosenthal on Acquired, Google Part III: The AI Company, at 6:10"
+                                },
+                                "link": "https://bringnoise.com/trends/dario-amodei",
+                                "updatedAt": "2026-12-17"
+                            },
+                            {
+                                "slug": "howard-luttnick",
+                                "name": "Howard Luttnick",
+                                "label": "Earlier",
+                                "state": "past",
+                                "lift": 3.94,
+                                "showWeeks": 15,
+                                "spark": [
+                                    0,
+                                    0
+                                ],
+                                "firstSaid": {
+                                    "episodeId": "bg2pod-with-brad-gerstner-and-bill-gurle-27",
+                                    "showId": "bg2pod-with-brad-gerstner-and-bill-gurle",
+                                    "showName": "BG2Pod with Brad Gerstner and Bill Gurley",
+                                    "episodeTitle": "Grok 3, AI Memory & Voice, China, DOGE, Public Market Pull Back | BG2 w/ Bill Gurley & Brad Gerstner",
+                                    "releasedAt": "2025-03-01",
+                                    "at": 2228,
+                                    "speaker": "Brad Gerstner",
+                                    "role": "host",
+                                    "quote": "By the Biden administration, but totally backfires. And hopefully, Howard Luttnick and this administration will. I don't know. We'll throw that out and see what's going on.",
+                                    "link": "https://bringnoise.com/s/bg2pod-with-brad-gerstner-and-bill-gurle/e/bg2pod-with-brad-gerstner-and-bill-gurle-27#t=2228",
+                                    "cite": "Brad Gerstner on BG2Pod with Brad Gerstner and Bill Gurley, Grok 3, AI Memory & Voice, China, DOGE, Public Market Pull Back | BG2 w/ Bill Gurley & Brad Gerstner, at 37:08"
+                                },
+                                "link": "https://bringnoise.com/trends/howard-luttnick",
+                                "updatedAt": "2026-12-17"
+                            }
+                        ],
+                        "updatedAt": "2026-12-18T21:44:00.5090590Z",
+                        "method": "Share of podcasts with a transcribed episode that week that said it, last 4 complete weeks against the 8 before. A show counts once a week."
+                    },
+                    "message": null,
+                    "error": null
+                }
+            }
+        }
+    ]
+}

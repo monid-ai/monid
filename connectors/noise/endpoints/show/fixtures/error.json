@@ -1,0 +1,21 @@
+{
+    "name": "error",
+    "description": "Recorded live 2026-12-18 with deno task record (GET /v1/shows/no-such-show): HTTP 404 show.not_found in Noise's error envelope, body unchanged.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.bringnoise.com/v1/shows/no-such-show"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "success": false,
+                    "data": null,
+                    "message": "That show isn't on Noise.",
+                    "error": "show.not_found"
+                }
+            }
+        }
+    ]
+}
