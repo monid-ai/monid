@@ -1,0 +1,254 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v1/facebook/pages/{profile_id}/posts, recorded 2026-12-08 (trimmed; people's names and text redacted).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/facebook/pages/100044561550831/posts"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "posts": [
+                        {
+                            "id": "1712706026891433",
+                            "story_id": "UzpfSTEwMDA0NDU2MTU1MDgzMToxNzEyNzA2MDI2ODkxNDMzOjE3MTI3MDYwMjY4OTE0MzM=",
+                            "feedback_id": "ZmVlZGJhY2s6cGZiaWQwUEd5MmN6azZQWExZeHpaTUtWTnU3Z21rd0QzR1RrV2dHc0V5RkI3TXFqYnlH…",
+                            "group_id": null,
+                            "title": null,
+                            "text": "redacted",
+                            "rich_text": [],
+                            "url": "redacted",
+                            "status": {
+                                "has_comments_disabled": false,
+                                "publish_state": {
+                                    "code": "PUBLISHED",
+                                    "label": "Published"
+                                },
+                                "default_comment_order": "RANKED_THREADED",
+                                "is_text_only": false
+                            },
+                            "created_at": "2026-12-08T21:34:24Z",
+                            "message_entities": [
+                                {
+                                    "id": "100064368862583",
+                                    "url": "https://www.facebook.com/NASARoman",
+                                    "external_url": null,
+                                    "offset": 8,
+                                    "length": 33,
+                                    "type": "User"
+                                }
+                            ],
+                            "author": {
+                                "id": "1000000001",
+                                "pfbid": null,
+                                "username": "redacted",
+                                "name": "redacted",
+                                "url": "redacted",
+                                "is_verified": null,
+                                "short_name": "redacted",
+                                "account_type": {
+                                    "code": "User",
+                                    "label": "Profile (a person, or a page shown as a profile)"
+                                },
+                                "gender": null,
+                                "profile_picture_url": "redacted"
+                            },
+                            "actors": [
+                                {
+                                    "id": "1000000001",
+                                    "pfbid": null,
+                                    "username": "redacted",
+                                    "name": "redacted",
+                                    "url": "redacted",
+                                    "is_verified": null,
+                                    "short_name": "redacted",
+                                    "account_type": {
+                                        "code": "User",
+                                        "label": "Profile (a person, or a page shown as a profile)"
+                                    },
+                                    "gender": null,
+                                    "profile_picture_url": "redacted"
+                                }
+                            ],
+                            "collaborators": [],
+                            "owner": {
+                                "id": "1000000001",
+                                "pfbid": null,
+                                "username": null,
+                                "name": "redacted",
+                                "url": null,
+                                "is_verified": null,
+                                "short_name": "redacted",
+                                "account_type": {
+                                    "code": "User",
+                                    "label": "Profile (a person, or a page shown as a profile)"
+                                },
+                                "gender": null,
+                                "profile_picture_url": null
+                            },
+                            "top_comments": [
+                                {
+                                    "id": "1097884793302209",
+                                    "parent_comment_id": null,
+                                    "feedback_id": "ZmVlZGJhY2s6cGZiaWQwbmpvQ1lKTG81NUphSHczTFBaSGpOM2o1bUNhQ2Z3dFBiWTEya21WV2RjUUJE…",
+                                    "node_id": "Y29tbWVudDoxNzEyNzA2MDI2ODkxNDMzXzEwOTc4ODQ3OTMzMDIyMDk=",
+                                    "text": "redacted",
+                                    "url": "redacted",
+                                    "status": {
+                                        "is_disabled": false,
+                                        "is_live_video_comment": false,
+                                        "is_subreply_parent_deleted": null,
+                                        "is_self_disclosed_as_ai_generated": false,
+                                        "has_only_low_quality_replies": null,
+                                        "replies_hidden_notice": null,
+                                        "written_while_video_was_live": false
+                                    },
+                                    "created_at": "2026-12-08T22:42:06Z",
+                                    "timestamp_in_video_seconds": null,
+                                    "author": {
+                                        "id": "1000000001",
+                                        "pfbid": null,
+                                        "username": "redacted",
+                                        "name": "redacted",
+                                        "url": "redacted",
+                                        "is_verified": false,
+                                        "short_name": "redacted",
+                                        "account_type": {
+                                            "code": "User",
+                                            "label": "Profile (a person, or a page shown as a profile)"
+                                        },
+                                        "gender": "redacted",
+                                        "profile_picture_url": "redacted"
+                                    },
+                                    "post": {
+                                        "post_id": "1712706026891433",
+                                        "story_id": "UzpfSTEwMDA0NDU2MTU1MDgzMToxNzEyNzA2MDI2ODkxNDMzOjE3MTI3MDYwMjY4OTE0MzM=",
+                                        "feedback_id": "ZmVlZGJhY2s6cGZiaWQwUEd5MmN6azZQWExZeHpaTUtWTnU3Z21rd0QzR1RrV2dHc0V5RkI3TXFqYnlH…",
+                                        "owner": {
+                                            "id": "1000000001",
+                                            "pfbid": null,
+                                            "username": null,
+                                            "name": "redacted",
+                                            "url": null,
+                                            "is_verified": null,
+                                            "short_name": null,
+                                            "account_type": {
+                                                "code": "User",
+                                                "label": "Profile (a person, or a page shown as a profile)"
+                                            },
+                                            "gender": null,
+                                            "profile_picture_url": null
+                                        }
+                                    },
+                                    "translation": {
+                                        "is_available": false,
+                                        "source_dialect": "en_XX",
+                                        "translation_type": {
+                                            "code": "ORIGINAL",
+                                            "label": "Original text"
+                                        }
+                                    },
+                                    "attachments": [],
+                                    "engagement": {
+                                        "reaction_count": 2,
+                                        "reaction_count_text": "2",
+                                        "reply_count": 0,
+                                        "reply_total_count": null,
+                                        "reactions": [
+                                            {
+                                                "reaction_id": "1635855486666999",
+                                                "count": 1,
+                                                "count_text": null,
+                                                "label": "Like"
+                                            }
+                                        ]
+                                    },
+                                    "replies_cursor": null,
+                                    "depth": 0,
+                                    "legacy_token": "1712706026891433_1097884793302209"
+                                }
+                            ],
+                            "music": null,
+                            "attached_post": null,
+                            "engagement": {
+                                "reaction_count": 2888,
+                                "reaction_count_text": "2.8K",
+                                "comment_count": 63,
+                                "share_count": 316,
+                                "share_count_text": "316",
+                                "view_count": null,
+                                "view_count_text": null,
+                                "play_count": null,
+                                "post_play_count": null,
+                                "reactions": [
+                                    {
+                                        "reaction_id": "1635855486666999",
+                                        "count": 1819,
+                                        "count_text": "1.8K",
+                                        "label": "Like"
+                                    }
+                                ]
+                            },
+                            "attachments": [
+                                {
+                                    "title": null,
+                                    "subtitle": null,
+                                    "url": "https://www.facebook.com/NASA/posts/pfbid0PGy2czk6PXLYxzZMKVNu7gmkwD3GTkWgGsEyFB…",
+                                    "external_url": null,
+                                    "target": {
+                                        "id": "bWVkaWFzZXQ6cGNiLjE3MTI3MDYwMjY4OTE0MzM=",
+                                        "type": "MediaContainerMediaSet"
+                                    },
+                                    "items": [
+                                        {
+                                            "id": "1712705943558108",
+                                            "owner_id": "100044561550831",
+                                            "feedback_id": null,
+                                            "creation_story_id": null,
+                                            "accessibility_caption": "A Roman image of the Carina Nebula Complex reveals a celestial scene covered in …",
+                                            "url": null,
+                                            "focus": {
+                                                "x": 0.5,
+                                                "y": 0.33
+                                            },
+                                            "type": "Photo",
+                                            "is_playable": false,
+                                            "image": {
+                                                "url": "https://example.com/redacted",
+                                                "width": 720,
+                                                "height": 1280
+                                            },
+                                            "thumbnail_url": "https://example.com/redacted"
+                                        }
+                                    ],
+                                    "source": null,
+                                    "article_author": null,
+                                    "kind": {
+                                        "code": "StoryAttachmentAlbumStyleRenderer",
+                                        "label": "album"
+                                    },
+                                    "media": null
+                                }
+                            ],
+                            "place_name": null,
+                            "ai_disclosure": {
+                                "was_detected_as_ai_generated": null,
+                                "was_self_disclosed_as_ai_generated": null,
+                                "transparency_type": {
+                                    "code": null,
+                                    "label": null
+                                }
+                            }
+                        }
+                    ],
+                    "pagination": {
+                        "next_cursor": "eyJ2IjoxLCJyIjoicGFnZV9wb3N0cyIsImIiOiIwZGY2MmQ3ZDcyYTE3Y2E3IiwiYSI6IkNnOE9iM0pu…",
+                        "has_more": true
+                    }
+                }
+            }
+        }
+    ]
+}

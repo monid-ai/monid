@@ -1,0 +1,142 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v2/pinterest/search, recorded 2026-12-08 (trimmed; people's names and text redacted).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v2/pinterest/search?query=Italian+Pot+Roast"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "pins": [
+                        {
+                            "id": "e1_AfqPShy8-2FLI47YhvVPElQfKgqKeoNjOXzvkx0j2rhaYSKp2uyL",
+                            "node_id": "UGluOmUxX0FmcVBTaHk4LTJGTEk0N1lodlZQRWxRZktncUtlb05qT1h6dmt4MGoycmhhWVNLcDJ1eUw=",
+                            "title": "",
+                            "description": "Italian Pot Roast (Stracotto) and Oven-Baked Gorgonzola Polenta",
+                            "alt_text": "a white bowl filled with meat and sauce",
+                            "auto_alt_text": "a white bowl filled with meat and sauce",
+                            "text_variants": {
+                                "grid_title": ""
+                            },
+                            "url": "https://www.pinterest.com/pin/e1_AfqPShy8-2FLI47YhvVPElQfKgqKeoNjOXzvkx0j2rhaYSKp2uyL/",
+                            "link": "https://www.fromachefskitchen.com/italian-pot-roast-straccato-gorgonzola-polenta/",
+                            "metrics": {
+                                "aggregated_pin_node_id": "QWdncmVnYXRlZFBpbkRhdGE6NTM5MzQwMjExMzczMjY4OTA2MA==",
+                                "reaction_count": 40,
+                                "reactions": {
+                                    "1": 40
+                                }
+                            },
+                            "product_status": {
+                                "is_out_of_stock": false,
+                                "is_stale": false
+                            },
+                            "created_at": "Thu, 24 Oct 2024 06:01:21 +0000",
+                            "pinner": {
+                                "id": "1000000001",
+                                "username": "redacted",
+                                "node_id": "redacted",
+                                "full_name": "redacted",
+                                "profile_url": "redacted",
+                                "follower_count": 8,
+                                "is_verified_merchant": false,
+                                "is_ads_only": false,
+                                "images": [
+                                    {
+                                        "url": "https://example.com/redacted",
+                                        "variant": "small"
+                                    }
+                                ]
+                            },
+                            "board": {
+                                "id": "820499694552108308",
+                                "node_id": "Qm9hcmQ6ODIwNDk5Njk0NTUyMTA4MzA4",
+                                "slug": "dinner",
+                                "name": "Dinner",
+                                "url": "https://example.com/redacted",
+                                "pin_count": 354,
+                                "collaborator_count": 0,
+                                "section_count": 0,
+                                "modified_at": "Thu, 05 Dec 2024 09:23:28 +0000",
+                                "owner": {
+                                    "id": "1000000001",
+                                    "username": "redacted",
+                                    "node_id": "redacted",
+                                    "full_name": "redacted",
+                                    "profile_url": "redacted",
+                                    "follower_count": 8,
+                                    "is_verified_merchant": false,
+                                    "is_ads_only": false,
+                                    "images": [
+                                        {
+                                            "url": "https://example.com/redacted",
+                                            "variant": "small"
+                                        }
+                                    ]
+                                },
+                                "is_collaborative": false,
+                                "cover_images": [
+                                    {
+                                        "url": "https://example.com/redacted",
+                                        "variant": "236x",
+                                        "width": 236
+                                    }
+                                ],
+                                "images": [
+                                    {
+                                        "url": "https://example.com/redacted",
+                                        "variant": "236x",
+                                        "width": 236,
+                                        "height": 472,
+                                        "dominant_color": "#744126"
+                                    }
+                                ]
+                            },
+                            "promotion": {
+                                "is_promoted": false,
+                                "is_downstream_promotion": false
+                            },
+                            "annotations": [
+                                {
+                                    "name": "Comfort Food Dinner Ideas"
+                                }
+                            ],
+                            "domain": "fromachefskitchen.com",
+                            "dominant_color": "#613313",
+                            "media_type": "image",
+                            "images": [
+                                {
+                                    "url": "https://example.com/redacted",
+                                    "variant": "170x",
+                                    "width": 236,
+                                    "height": 472
+                                }
+                            ],
+                            "image_signature": "777c2e0365028e78d759eac8edfe990f"
+                        }
+                    ],
+                    "metadata": {
+                        "vertical_ids": [
+                            "918530398158"
+                        ],
+                        "query_shopping_intent_score": 0.48258553547333294
+                    },
+                    "guides": [
+                        {
+                            "term": "italian pot roast crock pot",
+                            "display": "Crock pot",
+                            "dominant_color": "#808080",
+                            "source": 9,
+                            "guide_type": 0,
+                            "score": 6.122646679341727
+                        }
+                    ],
+                    "cursor": "Y2JVSG81V2sxcmNHRlpWM1J5VFVad1ZsWlVWbFJXTVVreVZrZHpOV0pIUlhsa00zQlhVbTFTTTFaSGN6RldhelZWVjIxb1RrMXVhRkZYVm1Rd1kyMVdSMVZZYUZaaWEzQlBWbXhvVTJWV1pISlhhM1JYVm10V05sVldVbE5XVjBwVlVtczVZVkpGV2pOV01GcGhWMWRP…"
+                }
+            }
+        }
+    ]
+}

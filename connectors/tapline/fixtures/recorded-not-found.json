@@ -1,0 +1,21 @@
+{
+    "name": "recorded-not-found",
+    "description": "Tapline 404 not_found for a TikTok handle that does not exist, recorded 2026-12-28. Zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/tiktok/profile?handle=zxqv.no.such.7f3k9"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "code": "not_found",
+                    "message": "The requested resource was not found.",
+                    "request_id": "acf2540b40a649ce8f5743916ff73da9",
+                    "domain": "tiktok"
+                }
+            }
+        }
+    ]
+}

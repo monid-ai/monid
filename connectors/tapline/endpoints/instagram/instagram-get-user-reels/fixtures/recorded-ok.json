@@ -1,0 +1,284 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v1/instagram/user/reels, recorded 2026-12-08 (trimmed; people's names and text redacted).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/instagram/user/reels?handle=nike"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "posts": [
+                        {
+                            "id": "1000000001",
+                            "shortcode": "redacted",
+                            "facebook_id": "18099214142146570",
+                            "title": null,
+                            "caption": {
+                                "id": "18099214217146570",
+                                "author_id": "1000000001",
+                                "media_id": "1000000001",
+                                "text": "redacted",
+                                "translated_text": "2027. Formula 1 x Nike. \n\n There’s more fast out there.",
+                                "status": "Active",
+                                "created_at": "2026-11-19T23:58:04.000Z",
+                                "hashtags": [],
+                                "mentions": [],
+                                "content_type": "comment",
+                                "is_edited": false,
+                                "has_translation": null
+                            },
+                            "accessibility_text": null,
+                            "language": null,
+                            "url": "redacted",
+                            "metrics": {
+                                "like_count": 543909,
+                                "comment_count": 2487,
+                                "play_count": 11630551,
+                                "instagram_play_count": 11630551,
+                                "facebook_play_count": null,
+                                "facebook_like_count": null,
+                                "facebook_comment_count": null,
+                                "view_count": null,
+                                "repost_count": null,
+                                "remix_count": 1,
+                                "premium_reaction_count": 0,
+                                "counts_hidden": false
+                            },
+                            "restrictions": {
+                                "comments_disabled": false,
+                                "sharing_restricted": false,
+                                "media_unavailable_reason": null,
+                                "deleted_reason": 0,
+                                "integrity_review_decision": "pending"
+                            },
+                            "is_live": false,
+                            "taken_at": "2026-11-19T23:58:05.000Z",
+                            "author": {
+                                "id": "1000000001",
+                                "handle": "redacted",
+                                "facebook_id": "1000000001",
+                                "messaging_facebook_id": null,
+                                "name": "redacted",
+                                "subscriber_count": null,
+                                "is_verified": true,
+                                "is_private": false,
+                                "is_embeds_disabled": null,
+                                "is_unpublished": false,
+                                "badges": [],
+                                "account_type": 2,
+                                "profile_image_url": "redacted",
+                                "profile_image_id": "redacted",
+                                "profile_images": [
+                                    {
+                                        "url": "https://example.com/redacted",
+                                        "width": null,
+                                        "height": null
+                                    }
+                                ]
+                            },
+                            "collaborators": [
+                                {
+                                    "id": "1000000001",
+                                    "handle": "redacted",
+                                    "facebook_id": null,
+                                    "messaging_facebook_id": null,
+                                    "name": "redacted",
+                                    "subscriber_count": null,
+                                    "is_verified": true,
+                                    "is_private": false,
+                                    "is_embeds_disabled": null,
+                                    "is_unpublished": null,
+                                    "badges": null,
+                                    "account_type": null,
+                                    "profile_image_url": "redacted",
+                                    "profile_image_id": "redacted",
+                                    "profile_images": [
+                                        {
+                                            "url": "https://example.com/redacted",
+                                            "width": null,
+                                            "height": null
+                                        }
+                                    ]
+                                }
+                            ],
+                            "location": null,
+                            "audio": {
+                                "id": "1000000001",
+                                "canonical_id": "1000000001",
+                                "original_media_id": "1000000001",
+                                "cluster_id": "1000000001",
+                                "title": "redacted",
+                                "url": "https://example.com/redacted",
+                                "can_rename": true,
+                                "is_muted": false,
+                                "mute_reason": "",
+                                "is_reuse_disabled": false,
+                                "created_at": "2026-11-19T23:58:07.000Z",
+                                "artist": {
+                                    "id": "1000000001",
+                                    "handle": "redacted",
+                                    "facebook_id": null,
+                                    "messaging_facebook_id": null,
+                                    "name": "redacted",
+                                    "subscriber_count": null,
+                                    "is_verified": true,
+                                    "is_private": false,
+                                    "is_embeds_disabled": null,
+                                    "is_unpublished": null,
+                                    "badges": null,
+                                    "account_type": null,
+                                    "profile_image_url": "redacted",
+                                    "profile_image_id": "redacted",
+                                    "profile_images": [
+                                        {
+                                            "url": "https://example.com/redacted",
+                                            "width": null,
+                                            "height": null
+                                        }
+                                    ]
+                                },
+                                "artist_name": "nike",
+                                "duration_seconds": 15,
+                                "subtype": "default",
+                                "start_time_seconds": null,
+                                "overlap_duration_seconds": null,
+                                "labels": null,
+                                "is_original": true,
+                                "is_explicit": false,
+                                "is_download_eligible": false,
+                                "is_trending": false,
+                                "trend_rank": null,
+                                "previous_trend_rank": null,
+                                "is_automatically_attributed": false,
+                                "artist_is_music_artist": false,
+                                "artwork_urls": null,
+                                "download_urls": [
+                                    "https://example.com/redacted"
+                                ]
+                            },
+                            "topics": null,
+                            "tagged_users": [
+                                {
+                                    "user": {
+                                        "id": "1000000001",
+                                        "handle": "redacted",
+                                        "facebook_id": null,
+                                        "messaging_facebook_id": null,
+                                        "name": "redacted",
+                                        "subscriber_count": null,
+                                        "is_verified": true,
+                                        "is_private": false,
+                                        "is_embeds_disabled": null,
+                                        "is_unpublished": null,
+                                        "badges": null,
+                                        "account_type": null,
+                                        "profile_image_url": "redacted",
+                                        "profile_image_id": "redacted",
+                                        "profile_images": [
+                                            {
+                                                "url": "https://example.com/redacted",
+                                                "width": null,
+                                                "height": null
+                                            }
+                                        ]
+                                    },
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            ],
+                            "facebook_tagged_users": [],
+                            "attributions": [],
+                            "type": "video",
+                            "product_type": "redacted",
+                            "subtype": "redacted",
+                            "available_autodub_languages": [],
+                            "sponsorship": {
+                                "sponsors": [],
+                                "is_ad": null,
+                                "is_paid_partnership": false
+                            },
+                            "ai_label": null,
+                            "ai_detection_method": "redacted",
+                            "is_pinned": false,
+                            "is_quiet": false,
+                            "media": [
+                                {
+                                    "id": "1000000001",
+                                    "shortcode": "Df8Tj7uNwUe",
+                                    "alt_text": null,
+                                    "commerciality_status": null,
+                                    "tagged_users": [
+                                        {
+                                            "user": {
+                                                "id": "1000000001",
+                                                "handle": "redacted",
+                                                "facebook_id": null,
+                                                "messaging_facebook_id": null,
+                                                "name": "redacted",
+                                                "subscriber_count": null,
+                                                "is_verified": true,
+                                                "is_private": false,
+                                                "is_embeds_disabled": null,
+                                                "is_unpublished": null,
+                                                "badges": null,
+                                                "account_type": null,
+                                                "profile_image_url": "redacted",
+                                                "profile_image_id": "redacted",
+                                                "profile_images": [
+                                                    {
+                                                        "url": "https://example.com/redacted",
+                                                        "width": null,
+                                                        "height": null
+                                                    }
+                                                ]
+                                            },
+                                            "x": 0,
+                                            "y": 0
+                                        }
+                                    ],
+                                    "type": "video",
+                                    "width": 1080,
+                                    "height": 1920,
+                                    "duration_seconds": 15,
+                                    "has_audio": true,
+                                    "is_download_eligible": false,
+                                    "preview_placeholder": null,
+                                    "images": [
+                                        {
+                                            "url": "https://example.com/redacted",
+                                            "width": 1080,
+                                            "height": 1920,
+                                            "is_spatial": null,
+                                            "estimated_scan_sizes": null,
+                                            "scan_profile": null
+                                        }
+                                    ],
+                                    "videos": [
+                                        {
+                                            "url": "https://example.com/redacted",
+                                            "expires_at": null,
+                                            "width": 720,
+                                            "height": 1280,
+                                            "bandwidth": 483465,
+                                            "content_type": null,
+                                            "codec": "vp09.00.21.08.00.01.01.01.00",
+                                            "quality_code": 101
+                                        }
+                                    ],
+                                    "audio_url": "https://example.com/redacted"
+                                }
+                            ]
+                        }
+                    ],
+                    "pagination": {
+                        "next_cursor": "QVFBN0gzZ1h6MDJIdFZPemtaQlNMRFU0RFFmZGxsWE8xU0ZUVXJkQVFpc3ZBaEQxT29xNC1xbVkxS2gt…",
+                        "has_more": true
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,220 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v1/twitter/tweet, recorded 2026-12-08 (trimmed; people's names and text redacted).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/twitter/tweet?url=https%3A%2F%2Fx.com%2FSeahawks%2Fstatus%2F2106870968048386134"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "2106870968048386134",
+                    "conversation_id": "2106870968048386134",
+                    "edit_history_ids": [
+                        "2106870968048386134"
+                    ],
+                    "text": "Put the league on notice. \n\nHalftime MVP: BANANA 🐾 https://t.co/ioCs9OhVE0",
+                    "language": "en",
+                    "url": "https://x.com/Seahawks/status/2106870968048386134",
+                    "favorite_count": 26705,
+                    "quote_count": 832,
+                    "reply_count": 267,
+                    "retweet_count": 2028,
+                    "bookmark_count": 2370,
+                    "view_count": 11392575,
+                    "possibly_sensitive": false,
+                    "created_at": "2026-10-04T22:15:57Z",
+                    "author": {
+                        "id": "1000000001",
+                        "handle": "redacted",
+                        "name": "redacted",
+                        "bio": "redacted",
+                        "bio_language": "en",
+                        "url": "redacted",
+                        "website_urls": [
+                            {
+                                "display_url": "redacted",
+                                "expanded_url": "https://www.redacted",
+                                "url": "https://t.co/t9I5gDbDVj"
+                            }
+                        ],
+                        "follower_count": 2422083,
+                        "following_count": 1021,
+                        "post_count": 104774,
+                        "media_count": 36267,
+                        "subscriber_count": 0,
+                        "creator_subscription_count": 0,
+                        "highlighted_post_count": 40,
+                        "user_seed_post_count": 0,
+                        "business_affiliate_count": 10,
+                        "is_unavailable": false,
+                        "is_protected": false,
+                        "possibly_sensitive": false,
+                        "is_blue_verified": true,
+                        "verification_reason": "redacted",
+                        "has_hidden_subscriptions": false,
+                        "can_highlight_posts": true,
+                        "created_at": "2009-03-10T19:53:53Z",
+                        "verified_at": "2011-01-03T17:36:08Z",
+                        "birth_date": {
+                            "visibility": "Public",
+                            "year_visibility": "Public",
+                            "day": 4,
+                            "month": 6,
+                            "year": 1974
+                        },
+                        "location": "redacted",
+                        "identity_label": {
+                            "description": "redacted",
+                            "url": "https://twitter.com/NFL",
+                            "label_type": "BusinessLabel",
+                            "badge_url": "https://example.com/redacted"
+                        },
+                        "is_automated": false,
+                        "verified_type": "redacted",
+                        "professional_categories": [
+                            "Professional Sports Team"
+                        ],
+                        "is_super_follow_eligible": false,
+                        "parody_commentary_fan_label": "redacted",
+                        "is_profile_translatable": false,
+                        "profile_interstitial_type": "redacted",
+                        "has_default_profile_image": false,
+                        "profile_image_shape": "redacted",
+                        "profile_image_url": "redacted",
+                        "banner_url": "redacted"
+                    },
+                    "entities": {},
+                    "quoted_post": {
+                        "id": "2106868669636854169",
+                        "post": {
+                            "id": "2106868669636854169",
+                            "conversation_id": "2106868669636854169",
+                            "edit_history_ids": [
+                                "2106868669636854169"
+                            ],
+                            "text": "redacted",
+                            "language": "en",
+                            "url": "redacted",
+                            "favorite_count": 430,
+                            "quote_count": 7,
+                            "reply_count": 13,
+                            "retweet_count": 20,
+                            "view_count": 536605,
+                            "created_at": "2026-10-04T22:06:49Z",
+                            "author": {
+                                "id": "1000000001",
+                                "handle": "redacted",
+                                "name": "redacted",
+                                "bio": "redacted",
+                                "bio_language": "en",
+                                "url": "redacted",
+                                "website_urls": [
+                                    {
+                                        "display_url": "redacted",
+                                        "expanded_url": "https://example.com/redacted",
+                                        "url": "https://example.com/redacted"
+                                    }
+                                ],
+                                "follower_count": 2422083,
+                                "following_count": 1021,
+                                "post_count": 104774,
+                                "media_count": 36267,
+                                "subscriber_count": 0,
+                                "creator_subscription_count": 0,
+                                "highlighted_post_count": 40,
+                                "user_seed_post_count": 0,
+                                "business_affiliate_count": 10,
+                                "is_unavailable": false,
+                                "is_protected": false,
+                                "possibly_sensitive": false,
+                                "is_blue_verified": true,
+                                "verification_reason": "redacted",
+                                "has_hidden_subscriptions": false,
+                                "can_highlight_posts": true,
+                                "created_at": "2009-03-10T19:53:53Z",
+                                "verified_at": "2011-01-03T17:36:08Z",
+                                "birth_date": {
+                                    "visibility": "Public",
+                                    "year_visibility": "Public",
+                                    "day": 4,
+                                    "month": 6,
+                                    "year": 1974
+                                },
+                                "location": "redacted",
+                                "identity_label": {
+                                    "description": "redacted",
+                                    "url": "https://example.com/redacted",
+                                    "label_type": "BusinessLabel",
+                                    "badge_url": "https://example.com/redacted"
+                                },
+                                "is_automated": false,
+                                "verified_type": "redacted",
+                                "professional_categories": [
+                                    "Professional Sports Team"
+                                ],
+                                "is_super_follow_eligible": false,
+                                "parody_commentary_fan_label": "redacted",
+                                "is_profile_translatable": false,
+                                "profile_interstitial_type": "redacted",
+                                "has_default_profile_image": false,
+                                "profile_image_shape": "redacted",
+                                "profile_image_url": "redacted",
+                                "banner_url": "redacted"
+                            },
+                            "entities": {},
+                            "display_text_range": [
+                                0
+                            ],
+                            "post_type": "redacted",
+                            "is_reply": false,
+                            "is_quote": false,
+                            "is_repost": false,
+                            "is_note_post": false,
+                            "is_edited": false,
+                            "has_video": false
+                        }
+                    },
+                    "display_text_range": [
+                        0
+                    ],
+                    "post_type": "quote",
+                    "is_reply": false,
+                    "is_quote": true,
+                    "is_repost": false,
+                    "is_note_post": false,
+                    "is_edited": false,
+                    "is_translatable": false,
+                    "has_video": true,
+                    "media": [
+                        {
+                            "id": "2106870839073554432",
+                            "title": null,
+                            "description": null,
+                            "expanded_url": "https://x.com/Seahawks/status/2106870968048386134/video/1",
+                            "tco_url": "https://t.co/ioCs9OhVE0",
+                            "availability": "Available",
+                            "type": "video",
+                            "indices": [
+                                51
+                            ],
+                            "width": 1920,
+                            "height": 1080,
+                            "monetizable": false,
+                            "duration_millis": 28745,
+                            "media_url": "https://example.com/redacted",
+                            "variants": [
+                                {
+                                    "url": "https://example.com/redacted",
+                                    "content_type": "application/x-mpegURL"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

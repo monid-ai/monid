@@ -1,0 +1,457 @@
+[
+    {
+        "id": "tapline#facebook/posts/{story_id}",
+        "fixture": "endpoints/facebook/facebook-get-post/fixtures/recorded-ok.json",
+        "input": {
+            "pathParams": {
+                "story_id": "UzpfSTEwMDA0NDU2MTU1MDgzMToxNjY1MjI0NjE4MzA2MjQxOjE2NjUyMjQ2MTgzMDYyNDE="
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 4
+            },
+            "evidence": {
+                "CALL": 1
+            }
+        },
+        "shape": "post"
+    },
+    {
+        "id": "tapline#facebook/pages/{profile_id}/posts",
+        "fixture": "endpoints/facebook/facebook-list-page-posts/fixtures/recorded-ok.json",
+        "input": {
+            "pathParams": {
+                "profile_id": "100044561550831"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 6
+            },
+            "evidence": {
+                "RESULT": 1
+            }
+        },
+        "shape": "posts"
+    },
+    {
+        "id": "tapline#facebook/groups/{group_id}/posts",
+        "fixture": "endpoints/facebook/facebook-list-group-posts/fixtures/recorded-ok.json",
+        "input": {
+            "pathParams": {
+                "group_id": "352314512800364"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 5
+            },
+            "evidence": {
+                "RESULT": 1
+            }
+        },
+        "shape": "posts"
+    },
+    {
+        "id": "tapline#facebook/comments",
+        "fixture": "endpoints/facebook/facebook-list-comments/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "feedback_id": "ZmVlZGJhY2s6cGZiaWQwanpoVnU4S2J1S1A2QXRSYUhLZXhnbTVaV3V6MlNZc1RtU0VyRUIxUG1wUGFNOXpUTkR5WUI3SmtqdXhKOGZvZWw="
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 3
+            },
+            "evidence": {
+                "RESULT": 1
+            }
+        },
+        "shape": "comments"
+    },
+    {
+        "id": "tapline#facebook/ad-library/ads",
+        "fixture": "endpoints/facebook-ad-library/facebook-ad-library-search-ads/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "query": "nike"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 3
+            },
+            "evidence": {
+                "RESULT": 1
+            }
+        },
+        "shape": "ads"
+    },
+    {
+        "id": "tapline#facebook/marketplace/listings",
+        "fixture": "endpoints/facebook-marketplace/facebook-marketplace-search-marketplace/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "query": "nike",
+                "latitude": 30.2672,
+                "longitude": -97.7431
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 3
+            },
+            "evidence": {
+                "RESULT": 1
+            }
+        },
+        "shape": "listings"
+    },
+    {
+        "id": "tapline#instagram/profile",
+        "fixture": "endpoints/instagram/instagram-get-profile/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "handle": "nike"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 3
+            },
+            "evidence": {
+                "CALL": 1
+            }
+        },
+        "shape": "profile"
+    },
+    {
+        "id": "tapline#instagram/user/posts",
+        "fixture": "endpoints/instagram/instagram-get-user-posts/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "handle": "nike"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 3
+            },
+            "evidence": {
+                "RESULT": 1
+            }
+        },
+        "shape": "posts"
+    },
+    {
+        "id": "tapline#instagram/user/reels",
+        "fixture": "endpoints/instagram/instagram-get-user-reels/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "handle": "nike"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 5
+            },
+            "evidence": {
+                "RESULT": 1
+            }
+        },
+        "shape": "posts"
+    },
+    {
+        "id": "tapline#instagram/post",
+        "fixture": "endpoints/instagram/instagram-get-post/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "url": "https://www.instagram.com/reel/Dd9Etk7R91I/"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 1
+            },
+            "evidence": {
+                "CALL": 1
+            }
+        },
+        "shape": "post"
+    },
+    {
+        "id": "tapline#instagram/post/comments",
+        "fixture": "endpoints/instagram/instagram-get-post-comments/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "url": "https://www.instagram.com/reel/Dd9Etk7R91I/"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 2
+            },
+            "evidence": {
+                "RESULT": 1
+            }
+        },
+        "shape": "comments"
+    },
+    {
+        "id": "tapline#tiktok/profile",
+        "fixture": "endpoints/tiktok/tiktok-get-profile/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "handle": "stoolpresidente"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 1
+            },
+            "evidence": {
+                "CALL": 1
+            }
+        },
+        "shape": "user"
+    },
+    {
+        "id": "tapline#tiktok/profile/videos",
+        "fixture": "endpoints/tiktok/tiktok-get-profile-videos/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "handle": "stoolpresidente"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 1
+            },
+            "evidence": {
+                "call": 1,
+                "exact_stats": 0
+            }
+        },
+        "shape": "videos"
+    },
+    {
+        "id": "tapline#tiktok/video",
+        "fixture": "endpoints/tiktok/tiktok-get-video/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "url": "https://www.tiktok.com/@stoolpresidente/video/7517114944362499342"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 1
+            },
+            "evidence": {
+                "CALL": 1
+            }
+        },
+        "shape": "video"
+    },
+    {
+        "id": "tapline#tiktok/video/comments",
+        "fixture": "endpoints/tiktok/tiktok-get-comments/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "url": "https://www.tiktok.com/@stoolpresidente/video/7517114944362499342"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 1
+            },
+            "evidence": {
+                "call": 1,
+                "author_region": 0
+            }
+        },
+        "shape": "comments"
+    },
+    {
+        "id": "tapline#tiktok/video/transcript",
+        "fixture": "endpoints/tiktok/tiktok-get-transcript/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "url": "https://www.tiktok.com/@stoolpresidente/video/7517114944362499342"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 1
+            },
+            "evidence": {
+                "CALL": 1
+            }
+        },
+        "shape": "transcript"
+    },
+    {
+        "id": "tapline#twitter/profile",
+        "fixture": "endpoints/twitter/twitter-get-profile/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "handle": "NASA"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 1
+            },
+            "evidence": {
+                "CALL": 1
+            }
+        },
+        "shape": "handle"
+    },
+    {
+        "id": "tapline#twitter/tweet",
+        "fixture": "endpoints/twitter/twitter-get-tweet/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "url": "https://x.com/Seahawks/status/2106870968048386134"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 1
+            },
+            "evidence": {
+                "CALL": 1
+            }
+        },
+        "shape": "text"
+    },
+    {
+        "id": "tapline#linkedin/profile",
+        "fixture": "endpoints/linkedin/linkedin-get-profile/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "url": "https://www.linkedin.com/in/williamhgates/"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 2
+            },
+            "evidence": {
+                "CALL": 1
+            }
+        },
+        "shape": "publicIdentifier"
+    },
+    {
+        "id": "tapline#youtube/videos/{video_id}/subtitles",
+        "fixture": "endpoints/youtube/youtube-get-subtitles/fixtures/recorded-ok.json",
+        "input": {
+            "pathParams": {
+                "video_id": "dQw4w9WgXcQ"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 2
+            },
+            "evidence": {
+                "CALL": 1
+            }
+        },
+        "shape": "transcript"
+    },
+    {
+        "id": "tapline#indeed/jobs/search",
+        "fixture": "endpoints/indeed/indeed-search-jobs/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "query": "registered nurse"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 10
+            },
+            "evidence": {
+                "RESULT": 1
+            }
+        },
+        "shape": "results"
+    },
+    {
+        "id": "tapline#zillow/properties/{zpid}",
+        "fixture": "endpoints/zillow/zillow-get-property/fixtures/recorded-ok.json",
+        "input": {
+            "pathParams": {
+                "zpid": "15067360"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 3
+            },
+            "evidence": {
+                "CALL": 1
+            }
+        },
+        "shape": "zpid"
+    },
+    {
+        "id": "tapline#pinterest/search",
+        "fixture": "endpoints/pinterest/pinterest-search-pins/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "query": "Italian Pot Roast"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 1
+            },
+            "evidence": {
+                "RESULT": 1
+            }
+        },
+        "shape": "pins"
+    },
+    {
+        "id": "tapline#instagram/search/users",
+        "fixture": "endpoints/instagram/instagram-search-users/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "query": "sportswear brand"
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 7
+            },
+            "evidence": {
+                "RESULT": 1
+            }
+        },
+        "shape": "users"
+    },
+    {
+        "id": "tapline#shopify/products",
+        "fixture": "endpoints/shopify/shopify-list-products/fixtures/recorded-ok.json",
+        "input": {
+            "queryParams": {
+                "store": "allbirds.com",
+                "limit": 2
+            }
+        },
+        "usage": {
+            "credits": {
+                "default": 1
+            },
+            "evidence": {
+                "RESULT": 1
+            }
+        },
+        "shape": "products"
+    }
+]

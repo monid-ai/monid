@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-empty",
+    "description": "Synthetic: a Pinterest search page with no pins. Not billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v2/pinterest/search?query=zxqv+no+such+pin+7f3k"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "pins": [],
+                    "metadata": {},
+                    "guides": [],
+                    "cursor": null
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,56 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v1/tiktok/video/transcript, recorded 2026-12-08 (trimmed; people's names and text redacted).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/tiktok/video/transcript?url=https%3A%2F%2Fwww.tiktok.com%2F%40stoolpresidente%2Fvideo%2F7517114944362499342"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "7517114944362499342",
+                    "language": "eng-US",
+                    "url": "https://www.tiktok.com/@stoolpresidente/video/7517114944362499342",
+                    "transcript": "WEBVTT\n\n\n00:00:00.340 --> 00:00:01.860\nredacted\n\n00:00:01.861 --> 00:00:02.741\nredacted\n\n00:00:02.742 --> 00:00:03.261\nredacted\n\n00:00:03.262 --> 00:00:04.941\nredacted\n\n00:00:04.942 --> 00:00:06.781\nredacted\n\n00:00:06.782 --> 00:00:08.061\nredacted\n\n00:00:08.062 --> 00:00:10.121\nredacted\n\n00:00:10.580 --> 00:00:12.300\nredacted\n\n00:00:12.301 --> 00:00:",
+                    "language_code": "en",
+                    "format": "webvtt",
+                    "segments": [
+                        {
+                            "text": "redacted",
+                            "start_ms": 340,
+                            "end_ms": 1860
+                        },
+                        {
+                            "text": "redacted",
+                            "start_ms": 1861,
+                            "end_ms": 2741
+                        }
+                    ],
+                    "captions": [
+                        {
+                            "language_id": "2",
+                            "sub_id": "1894379372",
+                            "subtitle_id": "7517115695181433655",
+                            "language": "eng-US",
+                            "url": "https://example.com/redacted",
+                            "expires_at": 1799364599,
+                            "language_code": "en",
+                            "url_list": [
+                                "https://example.com/redacted",
+                                "https://example.com/redacted"
+                            ],
+                            "format": "webvtt",
+                            "is_auto_generated": true,
+                            "is_original": true,
+                            "subtitle_type": null,
+                            "translation_type": null,
+                            "version": "1"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

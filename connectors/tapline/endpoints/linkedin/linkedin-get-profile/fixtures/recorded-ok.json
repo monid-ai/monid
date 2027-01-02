@@ -1,0 +1,186 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v1/linkedin/profile, recorded 2026-12-08 (trimmed; people's names and text redacted).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v1/linkedin/profile?url=https%3A%2F%2Fwww.linkedin.com%2Fin%2Fwilliamhgates%2F"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "memberId": "redacted",
+                    "url": "https://www.linkedin.com/in/williamhgates",
+                    "publicIdentifier": "williamhgates",
+                    "name": "redacted",
+                    "headline": "redacted",
+                    "firstName": "redacted",
+                    "lastName": "redacted",
+                    "image": "https://example.com/redacted",
+                    "location": "redacted",
+                    "followers": 40909291,
+                    "connections": "redacted",
+                    "recommendationCount": null,
+                    "about": "redacted",
+                    "badges": [
+                        "redacted"
+                    ],
+                    "recentPosts": [
+                        {
+                            "id": "redacted",
+                            "title": "redacted",
+                            "activityType": "redacted",
+                            "link": "redacted",
+                            "likeCount": 170,
+                            "commentCount": 42,
+                            "reactionTypes": [
+                                "redacted"
+                            ],
+                            "datePublished": "redacted",
+                            "author": {
+                                "name": "redacted",
+                                "url": "https://example.com/redacted",
+                                "followers": null,
+                                "image": "https://example.com/redacted"
+                            },
+                            "mentions": [],
+                            "hashtags": [],
+                            "links": [],
+                            "resharedPost": {
+                                "id": null,
+                                "text": "redacted",
+                                "url": null,
+                                "author": {
+                                    "name": "redacted",
+                                    "url": "https://example.com/redacted",
+                                    "followers": null,
+                                    "image": "https://example.com/redacted"
+                                }
+                            },
+                            "linkPreview": null,
+                            "job": null,
+                            "document": {
+                                "title": "redacted",
+                                "pageCount": 3,
+                                "pageImages": [
+                                    "https://example.com/redacted"
+                                ]
+                            },
+                            "repostedBy": null,
+                            "image": null,
+                            "videoPoster": null
+                        }
+                    ],
+                    "experience": [
+                        {
+                            "@type": "redacted",
+                            "name": "redacted",
+                            "url": "https://example.com/redacted",
+                            "location": null,
+                            "member": {
+                                "@type": "redacted",
+                                "title": "redacted",
+                                "degree": null,
+                                "fieldOfStudy": null,
+                                "activities": null,
+                                "description": null,
+                                "startDate": 2000,
+                                "endDate": null
+                            },
+                            "logo": "https://example.com/redacted"
+                        }
+                    ],
+                    "articles": [
+                        {
+                            "id": "redacted",
+                            "headline": "redacted",
+                            "link": "redacted",
+                            "author": "redacted",
+                            "datePublished": "redacted",
+                            "image": null,
+                            "articleBody": "redacted",
+                            "likeCount": 5153
+                        }
+                    ],
+                    "activity": [
+                        {
+                            "id": "redacted",
+                            "title": "redacted",
+                            "activityType": "redacted",
+                            "link": "redacted",
+                            "likeCount": 73,
+                            "commentCount": 6,
+                            "reactionTypes": [
+                                "redacted"
+                            ],
+                            "datePublished": "redacted",
+                            "author": {
+                                "name": "redacted",
+                                "url": "https://example.com/redacted",
+                                "followers": null,
+                                "image": "https://example.com/redacted"
+                            },
+                            "mentions": [],
+                            "hashtags": [],
+                            "links": [
+                                "https://example.com/redacted"
+                            ],
+                            "resharedPost": null,
+                            "linkPreview": null,
+                            "job": null,
+                            "document": null,
+                            "repostedBy": null,
+                            "image": "redacted",
+                            "videoPoster": null
+                        }
+                    ],
+                    "education": [
+                        {
+                            "@type": "redacted",
+                            "name": "redacted",
+                            "url": "https://example.com/redacted",
+                            "location": null,
+                            "member": {
+                                "@type": "redacted",
+                                "title": null,
+                                "degree": null,
+                                "fieldOfStudy": null,
+                                "activities": null,
+                                "description": null,
+                                "startDate": 1973,
+                                "endDate": 1975
+                            },
+                            "logo": "https://example.com/redacted"
+                        }
+                    ],
+                    "publications": [],
+                    "projects": [],
+                    "recommendations": [],
+                    "similarProfiles": [
+                        {
+                            "link": "https://example.com/redacted",
+                            "name": "redacted",
+                            "subtitle": "redacted",
+                            "location": "redacted",
+                            "image": "https://example.com/redacted"
+                        }
+                    ],
+                    "websites": [
+                        {
+                            "label": "redacted",
+                            "url": "https://example.com/redacted"
+                        }
+                    ],
+                    "languages": [],
+                    "certifications": [],
+                    "honors": [],
+                    "skills": [],
+                    "courses": [],
+                    "volunteering": [],
+                    "coverImage": "https://example.com/redacted"
+                }
+            }
+        }
+    ]
+}

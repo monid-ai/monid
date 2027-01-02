@@ -1,0 +1,207 @@
+{
+    "name": "recorded-ok",
+    "description": "Tapline GET /v2/zillow/properties/{zpid}, recorded 2026-12-19 (trimmed; people's names and contact details redacted).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v2/zillow/properties/15067360"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "zpid": "15067360",
+                    "pals_id": "127007_426161177",
+                    "malone_id": "2083089697",
+                    "building_id": "1013889021",
+                    "city_id": "20330",
+                    "county_id": "3227",
+                    "state_id": "9",
+                    "listing_account_user_id": "redacted",
+                    "source_system_id": "127",
+                    "description": "Welcome home to 1426 Taylor Street #2!  Tucked back on a serene tree-lined block…",
+                    "hdp_url": "https://www.zillow.com/homedetails/1426-Taylor-St-APT-2-San-Francisco-CA-94133/1…",
+                    "city_search_url": {
+                        "url": "https://www.zillow.com/san-francisco-ca/"
+                    },
+                    "price": 1150000,
+                    "zestimate": 1145500,
+                    "zestimate_low_pct": 8,
+                    "zestimate_high_pct": 5,
+                    "rent_zestimate": 5624,
+                    "last_sold_price": 1150000,
+                    "photo_count": 1,
+                    "tour_view_count": 0,
+                    "home_status": "RECENTLY_SOLD",
+                    "keystone_home_status": "RecentlySold",
+                    "listing_restrictions": {
+                        "can_commingle_comparables": true,
+                        "can_show_automated_valuation": true,
+                        "can_show_comparables": true,
+                        "can_show_cropped_photos": true,
+                        "can_show_non_idx_media": true,
+                        "can_show_price_history": true,
+                        "can_show_tax_history": true,
+                        "can_show_user_generated_content": true,
+                        "prefer_mls_photos": false,
+                        "show_agent_email": false,
+                        "show_agent_phone": true,
+                        "show_attribution_above_facts": false,
+                        "show_auction_status_as_sold": false,
+                        "show_disclaimer_below_attribution": false,
+                        "show_feed_logo_in_contact_box": false,
+                        "show_listing_office_phone": true,
+                        "watermark_photo_bottom_left": false,
+                        "watermark_photo_bottom_right": false,
+                        "attribute_listing_contact": false,
+                        "commingling_rules_apply": true,
+                        "commingling_category": true,
+                        "listing_agent_must_be_contactable": false,
+                        "office_name_precedes_agent_name": false,
+                        "password_required_for_market_analysis": false
+                    },
+                    "attribution_info": {
+                        "mls_id": "426161177",
+                        "mls_name": "SFAR",
+                        "agent_name": "redacted",
+                        "agent_phone_number": "redacted",
+                        "buyer_brokerage_name": "City Real Estate",
+                        "broker_name": "Compass",
+                        "broker_phone_number": "redacted",
+                        "not_mls_sourced_listing": false,
+                        "provider_logo": "https://photos.zillowstatic.com/fp/dfe8af10e49656833b8f889de6d4a93b-zillow_web_9…"
+                    },
+                    "reso_facts": {
+                        "hoa_fee_total": "$1,147 monthly",
+                        "price_per_sqft": 1168,
+                        "bathrooms": 1,
+                        "bathrooms_full": 1,
+                        "bathrooms_half": 0,
+                        "bathrooms_one_quarter": 0,
+                        "bathrooms_three_quarter": 0,
+                        "bedrooms": 2,
+                        "carport_parking_capacity": 0,
+                        "covered_parking_capacity": 0,
+                        "garage_parking_capacity": 0,
+                        "has_carport": false,
+                        "has_garage": true,
+                        "has_open_parking": true,
+                        "home_type": "Condo",
+                        "lot_area_sqft": 4072,
+                        "open_parking_capacity": 1,
+                        "other_facts": [],
+                        "parking_capacity": 1,
+                        "parking_features": [
+                            "Driveway"
+                        ],
+                        "property_sub_type": [
+                            "Condominium"
+                        ],
+                        "year_built": 1961
+                    },
+                    "pals": [],
+                    "street_view_metadata_url_map_lightbox_address": "https://maps.googleapis.com/maps/api/streetview/metadata?location=1426+Taylor+St…",
+                    "tax_assessed_value": 826632,
+                    "monthly_hoa_fee": 1147,
+                    "property_tax_rate_pct": 1.17,
+                    "days_on_zillow": 64,
+                    "listed_by": [
+                        {
+                            "role": "LISTING_AGENT",
+                            "values": [
+                                {
+                                    "type": "NAME",
+                                    "value": "redacted"
+                                }
+                            ]
+                        }
+                    ],
+                    "address": {
+                        "street_address": "1426 Taylor St APT 2",
+                        "city": "San Francisco",
+                        "state": "CA",
+                        "zipcode": "94133",
+                        "is_undisclosed_address": false
+                    },
+                    "county": "San Francisco County",
+                    "country": "USA",
+                    "latitude": 37.795654,
+                    "longitude": -122.41294,
+                    "time_zone": "America/Los_Angeles",
+                    "home_type": "CONDO",
+                    "currency": "USD",
+                    "bedrooms": 2,
+                    "bathrooms": 1,
+                    "year_built": 1961,
+                    "living_area_sqft": 985,
+                    "lot_area_sqft": 4073,
+                    "listing_sub_type": {
+                        "is_pending": false,
+                        "is_fsba": false,
+                        "is_fsbo": false,
+                        "is_bank_owned": false,
+                        "is_coming_soon": false,
+                        "is_for_auction": false,
+                        "is_foreclosure": false,
+                        "is_new_home": false,
+                        "is_open_house": false
+                    },
+                    "brokerage_name": "Compass",
+                    "marketing_type": "forSale",
+                    "mortgage_zhl_rates": {
+                        "thirty_year_fixed_bucket": {
+                            "last_updated_at": "2026-12-19T11:11:32Z",
+                            "rate_pct": 7.132,
+                            "rate_source": "ZGMI"
+                        }
+                    },
+                    "foreclosure_types": {
+                        "is_bank_owned": false,
+                        "was_non_retail_auction": false
+                    },
+                    "rental_applications_accepted_type": "REQUEST_TO_APPLY",
+                    "is_premier_builder": false,
+                    "is_zillow_owned": false,
+                    "has_public_video": false,
+                    "is_recent_status_change": false,
+                    "is_non_owner_occupied": false,
+                    "is_preforeclosure_auction": false,
+                    "is_featured": false,
+                    "is_showcase_listing": false,
+                    "is_rentals_lead_cap_met": false,
+                    "is_paid_multi_family_broker_id": false,
+                    "is_housing_connector": false,
+                    "property_has_las_violation": false,
+                    "static_map": {
+                        "sources": [
+                            {
+                                "url": "https://maps.googleapis.com/maps/api/staticmap?center=37.795654,-122.41294&zoom=…",
+                                "width": 192
+                            }
+                        ]
+                    },
+                    "thumb_url": "https://photos.zillowstatic.com/fp/2380a9560dc0e05b41f969280dddaf2b-p_a.jpg",
+                    "photos": [
+                        {
+                            "url": "https://photos.zillowstatic.com/fp/2380a9560dc0e05b41f969280dddaf2b-p_d.jpg",
+                            "cropped_sizes": [
+                                {
+                                    "url": "https://photos.zillowstatic.com/fp/2380a9560dc0e05b41f969280dddaf2b-cc_ft_192.jp…",
+                                    "width": 192
+                                }
+                            ],
+                            "cropped_webp_sizes": [
+                                {
+                                    "url": "https://photos.zillowstatic.com/fp/2380a9560dc0e05b41f969280dddaf2b-cc_ft_192.we…",
+                                    "width": 192
+                                }
+                            ]
+                        }
+                    ],
+                    "street_view_tile_image_url_medium_lat_long": "https://maps.googleapis.com/maps/api/streetview?location=37.795654,-122.412940&s…",
+                    "street_view_tile_image_url_medium_address": "https://maps.googleapis.com/maps/api/streetview?location=1426+Taylor+St%2C+San+F…"
+                }
+            }
+        }
+    ]
+}

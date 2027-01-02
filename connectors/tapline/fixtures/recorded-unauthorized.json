@@ -1,0 +1,20 @@
+{
+    "name": "recorded-unauthorized",
+    "description": "Tapline 401 envelope, recorded 2026-12-07 with an invalid key: {code, message, request_id}, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.tapline.sh/v2/pinterest/search?query=italian+pot+roast"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "code": "unauthenticated",
+                    "message": "API key is invalid.",
+                    "request_id": "3c0636d410214e52afd95ac5aa4642d6"
+                }
+            }
+        }
+    ]
+}

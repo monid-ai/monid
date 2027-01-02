@@ -204,6 +204,22 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description: "Job listings and hiring data.",
     },
     {
+        id: "pinterest",
+        displayName: "Pinterest",
+        description: "Pinterest data: pins and searches.",
+    },
+    {
+        id: "real-estate",
+        displayName: "Real Estate",
+        description:
+            "Property data: homes for sale or rent, listings, price history, and comparables.",
+    },
+    {
+        id: "shopify",
+        displayName: "Shopify",
+        description: "Shopify store data: products, prices, and collections.",
+    },
+    {
         id: "reddit",
         displayName: "Reddit",
         description: "Reddit data: posts, comments, and communities.",
