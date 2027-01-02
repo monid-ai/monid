@@ -1,0 +1,18 @@
+{
+    "name": "invalid-key",
+    "description": "Recorded live 2026-12-15: an unknown API key is refused with 401.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "Missing or invalid API key."
+                }
+            }
+        }
+    ]
+}

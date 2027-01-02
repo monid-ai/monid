@@ -1,0 +1,18 @@
+{
+    "name": "invalid-schema",
+    "description": "Recorded live 2026-12-15: a schema whose top-level type is not object or array is refused at create with 400.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "error": "schema.type must be \"object\" or \"array\""
+                }
+            }
+        }
+    ]
+}

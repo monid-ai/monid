@@ -1,0 +1,193 @@
+{
+    "name": "run-failed-billed",
+    "description": "Recorded live 2026-12-15 (example.com, with a schema), trimmed: session cut to status/endReason/usage/cost, run id replaced. Create 201, queued, running, then FAILED: the agent stopped with result.status blocked and an outputError from the worker's extraction model. ClearCote billed it (costEur.total 0.00013), so it settles as a 200.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "id": "bs_RECORDED_RUN_SCHEMA_01",
+                    "status": "queued",
+                    "worker": "w03",
+                    "createdAt": "2026-12-15T10:23:37.743Z",
+                    "expiresAt": "2026-12-15T10:28:37.743Z",
+                    "pricing": {
+                        "eurPerGb": 1,
+                        "eurPerHour": 0,
+                        "eurPerMTok": 0.05,
+                        "eurPerMTokTextIn": 0.3,
+                        "eurPerMTokTextOut": 1.2
+                    },
+                    "limits": {
+                        "maxSeconds": 900,
+                        "idleSeconds": 300,
+                        "maxBytes": 20000000
+                    },
+                    "engine": {
+                        "version": "159.0.8154.59",
+                        "revision": "r74",
+                        "pinned": true
+                    },
+                    "warnings": []
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/bs_RECORDED_RUN_SCHEMA_01"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "bs_RECORDED_RUN_SCHEMA_01",
+                    "status": "queued",
+                    "task": "Return the main heading of this page and the text of its only link.",
+                    "url": "https://example.com/",
+                    "hasSchema": true,
+                    "createdAt": "2026-12-15T10:23:37.743Z",
+                    "startedAt": null,
+                    "endedAt": null,
+                    "result": null,
+                    "handoff": null,
+                    "session": {
+                        "id": "bs_RECORDED_RUN_SCHEMA_01",
+                        "status": "pending",
+                        "endReason": null,
+                        "worker": "w03",
+                        "proxy": "managed",
+                        "usage": {
+                            "bytesUp": 0,
+                            "bytesDown": 0,
+                            "gb": 0,
+                            "seconds": 0
+                        },
+                        "costEur": 0
+                    },
+                    "costEur": {
+                        "browser": 0,
+                        "agent": 0,
+                        "total": 0
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/bs_RECORDED_RUN_SCHEMA_01"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "bs_RECORDED_RUN_SCHEMA_01",
+                    "status": "running",
+                    "task": "Return the main heading of this page and the text of its only link.",
+                    "url": "https://example.com/",
+                    "hasSchema": true,
+                    "createdAt": "2026-12-15T10:23:37.743Z",
+                    "startedAt": "2026-12-15T10:23:39.242Z",
+                    "endedAt": null,
+                    "result": null,
+                    "handoff": null,
+                    "session": {
+                        "id": "bs_RECORDED_RUN_SCHEMA_01",
+                        "status": "active",
+                        "endReason": null,
+                        "worker": "w03",
+                        "proxy": "managed",
+                        "usage": {
+                            "bytesUp": 0,
+                            "bytesDown": 0,
+                            "gb": 0,
+                            "seconds": 0
+                        },
+                        "costEur": 0
+                    },
+                    "costEur": {
+                        "browser": 0,
+                        "agent": 0,
+                        "total": 0
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/bs_RECORDED_RUN_SCHEMA_01"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "bs_RECORDED_RUN_SCHEMA_01",
+                    "status": "failed",
+                    "task": "Return the main heading of this page and the text of its only link.",
+                    "url": "https://example.com/",
+                    "hasSchema": true,
+                    "createdAt": "2026-12-15T10:23:37.743Z",
+                    "startedAt": "2026-12-15T10:23:39.242Z",
+                    "endedAt": "2026-12-15T10:24:02.869Z",
+                    "result": {
+                        "status": "blocked",
+                        "outputError": "extraction failed: extraction model returned HTTP 401: {\"error\":{\"message\":\"User not found.\",\"code\":401}}",
+                        "detail": null,
+                        "url": "https://example.com/",
+                        "title": "Example Domain",
+                        "output": null,
+                        "markdown": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\n\nهذا النطاق مُخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. هذه ليست خدمة، يُرجى تجنب الاعتماد عليها لأغراض الاختبار والمراقبة.\n\n该域名仅用于文档示例，无需获得许可。这并非一项服务，请勿将其用于测试和监控目的。\n\nL’usage de ce domaine est réservé à des exemples de documentation, sans autorisation préalable. Il ne s’agit pas d’un service ; son utilisation à des fins de test ou de surveillance est à éviter.\n\nДанный домен предназначен для использования в примерах документации без необходимости получения предварительного разрешения. Это не сервис; не рекомендуется его использование для тестирования и мониторинга.\n\nEste dominio está destinado al uso en ejemplos de documentación sin necesidad de permiso. Esto no es un servicio; evitar utilizarlo para realizar pruebas o monitoreos.\n[Learn more](https://iana.org/help/example-domains)",
+                        "steps": [],
+                        "usage": {
+                            "decision": {
+                                "inputTokens": 1873,
+                                "outputTokens": 71,
+                                "requests": 1
+                            },
+                            "text": {
+                                "inputTokens": 0,
+                                "outputTokens": 0,
+                                "requests": 0
+                            },
+                            "extract": {
+                                "inputTokens": 0,
+                                "outputTokens": 0,
+                                "requests": 0
+                            },
+                            "estimatedUsd": 7.9e-05
+                        },
+                        "handoffs": 0,
+                        "elapsedMs": 6958,
+                        "jet": {
+                            "version": "0.5.1",
+                            "commit": "a4995bf64b2ba5c4939b3a813e163e8d71236b17"
+                        }
+                    },
+                    "handoff": null,
+                    "session": {
+                        "id": "bs_RECORDED_RUN_SCHEMA_01",
+                        "status": "ended",
+                        "endReason": "run_finished",
+                        "worker": "w03",
+                        "proxy": "managed",
+                        "usage": {
+                            "bytesUp": 16323,
+                            "bytesDown": 19100,
+                            "gb": 3.5423e-05,
+                            "seconds": 18
+                        },
+                        "costEur": 0.00013
+                    },
+                    "costEur": {
+                        "browser": 3.6e-05,
+                        "agent": 9.4e-05,
+                        "total": 0.00013
+                    }
+                }
+            }
+        }
+    ]
+}

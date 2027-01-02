@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-no-capacity",
+    "description": "SYNTHETIC (the documented NO_CAPACITY shape): every worker is full. 503 with code NO_CAPACITY and retryAfterSec.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 503,
+                "body": {
+                    "error": "All browsers are busy right now; try again shortly.",
+                    "code": "NO_CAPACITY",
+                    "retryAfterSec": 12,
+                    "queue": {
+                        "waiting": 3
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,53 @@
+{
+    "name": "run-not-found",
+    "description": "The create succeeds, then the status lookup answers 404 (body recorded live 2026-12-15 for an unknown id). Relayed as a 404 provider error.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "id": "bs_RECORDED_RUN_GONE00001",
+                    "status": "queued",
+                    "worker": "w03",
+                    "createdAt": "2026-12-15T10:23:37.743Z",
+                    "expiresAt": "2026-12-15T10:28:37.743Z",
+                    "pricing": {
+                        "eurPerGb": 1,
+                        "eurPerHour": 0,
+                        "eurPerMTok": 0.05,
+                        "eurPerMTokTextIn": 0.3,
+                        "eurPerMTokTextOut": 1.2
+                    },
+                    "limits": {
+                        "maxSeconds": 900,
+                        "idleSeconds": 300,
+                        "maxBytes": 20000000
+                    },
+                    "engine": {
+                        "version": "159.0.8154.59",
+                        "revision": "r74",
+                        "pinned": true
+                    },
+                    "warnings": []
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/bs_RECORDED_RUN_GONE00001"
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "error": "No such run.",
+                    "code": "NOT_FOUND"
+                }
+            }
+        }
+    ]
+}

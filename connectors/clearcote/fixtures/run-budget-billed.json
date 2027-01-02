@@ -1,0 +1,214 @@
+{
+    "name": "run-budget-billed",
+    "description": "Recorded live 2026-12-15 (example.com, no schema, maxSteps 5), trimmed like run-failed-billed; the intermediate running polls are collapsed to one. The agent clicked back and forth until maxSteps: status failed, result.status budget, billed 0.002317 EUR, so a 200.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 201,
+                "body": {
+                    "id": "bs_RECORDED_RUN_BUDGET_01",
+                    "status": "queued",
+                    "worker": "w03",
+                    "createdAt": "2026-12-15T10:24:22.934Z",
+                    "expiresAt": "2026-12-15T10:29:22.934Z",
+                    "pricing": {
+                        "eurPerGb": 1,
+                        "eurPerHour": 0,
+                        "eurPerMTok": 0.05,
+                        "eurPerMTokTextIn": 0.3,
+                        "eurPerMTokTextOut": 1.2
+                    },
+                    "limits": {
+                        "maxSeconds": 900,
+                        "idleSeconds": 300,
+                        "maxBytes": 20000000
+                    },
+                    "engine": {
+                        "version": "159.0.8154.59",
+                        "revision": "r74",
+                        "pinned": true
+                    },
+                    "warnings": []
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/bs_RECORDED_RUN_BUDGET_01"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "bs_RECORDED_RUN_BUDGET_01",
+                    "status": "running",
+                    "task": "Click the link on this page and tell me the title of the page it opens.",
+                    "url": "https://example.com/",
+                    "hasSchema": false,
+                    "createdAt": "2026-12-15T10:24:22.934Z",
+                    "startedAt": "2026-12-15T10:24:23.984Z",
+                    "endedAt": null,
+                    "result": null,
+                    "handoff": null,
+                    "session": {
+                        "id": "bs_RECORDED_RUN_BUDGET_01",
+                        "status": "active",
+                        "endReason": null,
+                        "worker": "w03",
+                        "proxy": "managed",
+                        "usage": {
+                            "bytesUp": 0,
+                            "bytesDown": 0,
+                            "gb": 0,
+                            "seconds": 0
+                        },
+                        "costEur": 0
+                    },
+                    "costEur": {
+                        "browser": 0,
+                        "agent": 0,
+                        "total": 0
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}/bs_RECORDED_RUN_BUDGET_01"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": "bs_RECORDED_RUN_BUDGET_01",
+                    "status": "failed",
+                    "task": "Click the link on this page and tell me the title of the page it opens.",
+                    "url": "https://example.com/",
+                    "hasSchema": false,
+                    "createdAt": "2026-12-15T10:24:22.934Z",
+                    "startedAt": "2026-12-15T10:24:23.984Z",
+                    "endedAt": "2026-12-15T10:24:58.283Z",
+                    "result": {
+                        "status": "budget",
+                        "outputError": null,
+                        "detail": "5 actions / 5 decisions",
+                        "url": "https://www.iana.org/about",
+                        "title": "About us",
+                        "output": null,
+                        "markdown": "- [Domains](https://www.iana.org/domains)\n- [Protocols](https://www.iana.org/protocols)\n- [Numbers](https://www.iana.org/numbers)\n- About\n\n# About IANA\n\nFor the Internet to work as a single seamless network, technical identifiers must mean the same thing everywhere: network identifiers like domain names and IP addresses must be assigned to a single party and have the same meaning globally, and communication protocols must use codes that have the same interpretation by every software implementation. The Internet Assigned Numbers Authority (IANA) maintains the authoritative public registries that record these allocations and definitions, providing a common global point of reference.\n\nAlthough the Internet is decentralized by design, a limited set of its technical elements require this globally coordinated administration. The IANA role is a public service. The registries we maintain are openly published, our services are provided without charge, and we act as a neutral steward implementing policies developed by the communities we serve. Much of our work involves processing requests for identifiers arising from technical standardization processes or submitted directly by users of IANA services. We assess each request carefully against the established policies governing the identifier’s allocation and use.\n\nOur responsibilities extend beyond maintaining the registries themselves. We also operate the systems used to publish the registries and their associated data, together with supporting operational services. These include infrastructure and events involved in producing, securing, and distributing key aspects of the DNS.\n\nThe need for the IANA functions dates to the record-keeping activities that accompanied the earliest experiments leading to today’s Internet, and their origins can be traced to the 1970s. Today, the functions are performed by [Public Technical Identifiers](https://pti.icann.org/), a purpose-built affiliate of [ICANN](https://www.icann.org/) dedicated exclusively to delivering the IANA services.",
+                        "steps": [
+                            {
+                                "step": 1,
+                                "kind": "click",
+                                "action": "Learn more",
+                                "text": null,
+                                "probability": 1,
+                                "decideMs": 1119,
+                                "atMs": 3023,
+                                "url": "https://example.com/",
+                                "ledTo": "https://www.iana.org/help/example-domains",
+                                "pageChanged": true
+                            },
+                            {
+                                "step": 2,
+                                "kind": "click",
+                                "action": "Homepage",
+                                "text": null,
+                                "probability": 0.36,
+                                "decideMs": 168,
+                                "atMs": 9934,
+                                "url": "https://www.iana.org/help/example-domains",
+                                "ledTo": "https://www.iana.org/",
+                                "pageChanged": true
+                            },
+                            {
+                                "step": 3,
+                                "kind": "click",
+                                "action": "Learn more.",
+                                "text": null,
+                                "probability": 0.207,
+                                "decideMs": 149,
+                                "atMs": 15600,
+                                "url": "https://www.iana.org/",
+                                "ledTo": "https://www.iana.org/about",
+                                "pageChanged": true
+                            },
+                            {
+                                "step": 4,
+                                "kind": "click",
+                                "action": "Homepage",
+                                "text": null,
+                                "probability": 0.26,
+                                "decideMs": 136,
+                                "atMs": 19390,
+                                "url": "https://www.iana.org/about",
+                                "ledTo": "https://www.iana.org/",
+                                "pageChanged": true
+                            },
+                            {
+                                "step": 5,
+                                "kind": "click",
+                                "action": "Learn more.",
+                                "text": null,
+                                "probability": 0.47,
+                                "decideMs": 159,
+                                "atMs": 22736,
+                                "url": "https://www.iana.org/",
+                                "ledTo": "https://www.iana.org/about",
+                                "pageChanged": true
+                            }
+                        ],
+                        "usage": {
+                            "decision": {
+                                "inputTokens": 13786,
+                                "outputTokens": 1328,
+                                "requests": 5
+                            },
+                            "text": {
+                                "inputTokens": 0,
+                                "outputTokens": 0,
+                                "requests": 0
+                            },
+                            "extract": {
+                                "inputTokens": 0,
+                                "outputTokens": 0,
+                                "requests": 0
+                            },
+                            "estimatedUsd": 0.000579
+                        },
+                        "handoffs": 0,
+                        "elapsedMs": 22944,
+                        "jet": {
+                            "version": "0.5.1",
+                            "commit": "a4995bf64b2ba5c4939b3a813e163e8d71236b17"
+                        }
+                    },
+                    "handoff": null,
+                    "session": {
+                        "id": "bs_RECORDED_RUN_BUDGET_01",
+                        "status": "ended",
+                        "endReason": "run_finished",
+                        "worker": "w03",
+                        "proxy": "managed",
+                        "usage": {
+                            "bytesUp": 52818,
+                            "bytesDown": 1574121,
+                            "gb": 0.001626939,
+                            "seconds": 29
+                        },
+                        "costEur": 0.002317
+                    },
+                    "costEur": {
+                        "browser": 0.001627,
+                        "agent": 0.00069,
+                        "total": 0.002317
+                    }
+                }
+            }
+        }
+    ]
+}
