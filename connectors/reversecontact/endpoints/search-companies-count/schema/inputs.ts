@@ -1,0 +1,8 @@
+import { z } from "zod";
+import { organizationFilterFields } from "../../../schema/organization-filters.ts";
+
+/** POST /v2/search/companies/count body: exactly the Company
+ *  filters, without pagination. */
+export const zSearchOrganizationsCountBody = z.object(
+    organizationFilterFields,
+).strict();
