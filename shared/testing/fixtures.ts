@@ -44,6 +44,7 @@ export const RECORDED_RES_HEADERS = [
     "x-credits-charged",
     "x-charged-usd",
     "x-reused-job",
+    "x-xquik-credits-charged",
 ] as const;
 
 export const zRecordedCall = z.object({
