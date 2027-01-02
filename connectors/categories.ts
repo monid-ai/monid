@@ -242,6 +242,11 @@ export const LEAF_CATEGORIES = defineLeafCategories([
             "Generate production 3D meshes from text prompts and photos.",
     },
     {
+        id: "text-generation",
+        displayName: "Text Generation",
+        description: "Generate text and conversational replies from messages.",
+    },
+    {
         id: "image-generation",
         displayName: "Image Generation",
         description:

@@ -1,0 +1,32 @@
+{
+    "name": "chat-busy",
+    "description": "Synthetic TrueOpen chat response: busy",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": "Say hello."
+                        }
+                    ],
+                    "model": "huihui-ai/huihui-qwen3.8-27b-abliterated",
+                    "max_tokens": 1024,
+                    "stream": false
+                }
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "error": {
+                        "message": "Capacity exceeded",
+                        "code": "capacity_exceeded"
+                    }
+                }
+            }
+        }
+    ]
+}
