@@ -286,48 +286,184 @@ interface TunnelAdaptor {
     stop(): Promise<void>;
 }
 
+interface CloudflaredChild {
+    stderr: ReadableStream<Uint8Array>;
+    kill(signal?: Deno.Signal): void;
+    status: Promise<Deno.CommandStatus>;
+}
+
+const TUNNEL_CLEANUP_TIMEOUT_MS = 100;
+
+async function settlesWithin(
+    promise: Promise<unknown>,
+    timeoutMs: number,
+): Promise<boolean> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+        return await Promise.race([
+            promise.then(() => true),
+            new Promise<boolean>((resolve) => {
+                timer = setTimeout(() => resolve(false), timeoutMs);
+            }),
+        ]);
+    } finally {
+        if (timer !== undefined) clearTimeout(timer);
+    }
+}
+
+async function readBeforeDeadline(
+    reader: ReadableStreamDefaultReader<Uint8Array>,
+    deadline: number,
+): Promise<ReadableStreamReadResult<Uint8Array> | undefined> {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) return undefined;
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+        return await Promise.race([
+            reader.read(),
+            new Promise<undefined>((resolve) => {
+                timer = setTimeout(() => resolve(undefined), remaining);
+            }),
+        ]);
+    } finally {
+        if (timer !== undefined) clearTimeout(timer);
+    }
+}
+
 /** cloudflared quick tunnel — no account needed; the URL is minted per
  *  session and scraped from stderr. */
-function cloudflaredTunnel(): TunnelAdaptor {
-    let child: Deno.ChildProcess | undefined;
+export function cloudflaredTunnel(
+    spawn: (port: number) => CloudflaredChild = (port) =>
+        new Deno.Command("cloudflared", {
+            args: ["tunnel", "--url", `http://localhost:${port}`],
+            stdout: "null",
+            stderr: "piped",
+        }).spawn(),
+    startupTimeoutMs = 30_000,
+): TunnelAdaptor {
+    let child: CloudflaredChild | undefined;
+    let childExited = false;
+    let childStatus!: Promise<void>;
+    let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+
+    async function terminateChild(): Promise<void> {
+        if (!child || childExited) return;
+        try {
+            child.kill("SIGTERM");
+        } catch (error) {
+            if (
+                !await settlesWithin(childStatus, TUNNEL_CLEANUP_TIMEOUT_MS)
+            ) throw error;
+            return;
+        }
+        await settlesWithin(childStatus, TUNNEL_CLEANUP_TIMEOUT_MS);
+    }
+
     return {
         async start(port) {
-            const cmd = new Deno.Command("cloudflared", {
-                args: ["tunnel", "--url", `http://localhost:${port}`],
-                stdout: "null",
-                stderr: "piped",
-            });
-            child = cmd.spawn();
-            const reader = child.stderr.getReader();
-            const decoder = new TextDecoder();
-            let buffer = "";
-            const deadline = Date.now() + 30_000;
-            while (Date.now() < deadline) {
-                const { value, done } = await reader.read();
-                if (done) break;
-                buffer += decoder.decode(value);
-                const match = buffer.match(
-                    /https:\/\/[a-z0-9-]+\.trycloudflare\.com/,
-                );
-                if (match) {
-                    // keep draining in the background so the child never
-                    // blocks on a full stderr pipe
-                    (async () => {
-                        try {
-                            while (!(await reader.read()).done) { /* drain */ }
-                        } catch { /* closed */ }
-                    })();
-                    return { url: match[0] };
-                }
-            }
-            throw new Error(
-                "cloudflared started but printed no trycloudflare.com URL " +
-                    "within 30s",
+            child = spawn(port);
+            childExited = false;
+            childStatus = child.status.then(
+                () => {
+                    childExited = true;
+                },
+                () => {
+                    childExited = true;
+                },
             );
+            try {
+                reader = child.stderr.getReader();
+                const decoder = new TextDecoder();
+                let buffer = "";
+                const deadline = Date.now() + startupTimeoutMs;
+                while (true) {
+                    const result = await readBeforeDeadline(reader, deadline);
+                    if (!result || result.done) break;
+                    buffer += decoder.decode(result.value);
+                    const match = buffer.match(
+                        /https:\/\/[a-z0-9-]+\.trycloudflare\.com/,
+                    );
+                    if (match) {
+                        const activeReader = reader;
+                        reader = undefined;
+                        // keep draining in the background so the child never
+                        (async () => {
+                            try {
+                                while (!(await activeReader.read()).done) {
+                                    /* drain */
+                                }
+                            } catch { /* closed */ }
+                        })();
+                        return { url: match[0] };
+                    }
+                }
+                throw new Error(
+                    "cloudflared started but printed no trycloudflare.com " +
+                        `URL within ${Math.ceil(startupTimeoutMs / 1000)}s`,
+                );
+            } catch (error) {
+                const cleanupErrors: unknown[] = [];
+                let cancellation: Promise<void> | undefined;
+                let cancellationFailed = false;
+                let cancellationError: unknown;
+                let cancellationSettled = false;
+                if (reader) {
+                    try {
+                        cancellation = reader.cancel().catch((cancelError) => {
+                            cancellationFailed = true;
+                            cancellationError = cancelError;
+                        });
+                        cancellationSettled = await settlesWithin(
+                            cancellation,
+                            TUNNEL_CLEANUP_TIMEOUT_MS,
+                        );
+                    } catch (cancelError) {
+                        cleanupErrors.push(cancelError);
+                    }
+                }
+                try {
+                    await terminateChild();
+                } catch (cleanupError) {
+                    cleanupErrors.push(cleanupError);
+                }
+                if (reader) {
+                    if (cancellation && !cancellationSettled) {
+                        cancellationSettled = await settlesWithin(
+                            cancellation,
+                            TUNNEL_CLEANUP_TIMEOUT_MS,
+                        );
+                    }
+                    if (cancellationFailed) {
+                        cleanupErrors.push(cancellationError);
+                    }
+                    if (cancellation && !cancellationSettled) {
+                        cleanupErrors.push(
+                            new Error(
+                                "cloudflared stderr cancellation timed out",
+                            ),
+                        );
+                    }
+                    if (!cancellation || cancellationSettled) {
+                        try {
+                            reader.releaseLock();
+                        } catch (cleanupError) {
+                            cleanupErrors.push(cleanupError);
+                        }
+                    }
+                    reader = undefined;
+                }
+                if (cleanupErrors.length > 0) {
+                    throw new AggregateError(
+                        [error, ...cleanupErrors],
+                        "cloudflared startup failed and cleanup also failed",
+                    );
+                }
+                throw error;
+            }
         },
-        // deno-lint-ignore require-await
         async stop() {
-            child?.kill("SIGTERM");
+            await terminateChild();
         },
     };
 }

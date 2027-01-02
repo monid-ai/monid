@@ -1,5 +1,5 @@
-import { assert, assertEquals } from "@std/assert";
-import { checkDelivery, sign } from "./webhook.ts";
+import { assert, assertEquals, assertRejects } from "@std/assert";
+import { checkDelivery, cloudflaredTunnel, sign } from "./webhook.ts";
 
 /**
  * The verify-descriptor executor's unit pins — the crypto half of the
@@ -27,6 +27,202 @@ const BASE = {
 const PREFIXED = { ...BASE, signaturePrefix: "v1=" };
 
 const RAW = JSON.stringify({ eventType: "demo.event", payload: { id: "1" } });
+
+Deno.test("cloudflared startup: stalled stderr times out and cleans up", async () => {
+    let cancelled = false;
+    let killed = false;
+    const stderr = new ReadableStream<Uint8Array>({
+        start(controller) {
+            controller.enqueue(
+                new TextEncoder().encode("INF Starting tunnel\n"),
+            );
+        },
+        cancel() {
+            cancelled = true;
+        },
+    });
+    const tunnel = cloudflaredTunnel(
+        () => ({
+            stderr,
+            status: new Promise<Deno.CommandStatus>(() => {}),
+            kill() {
+                killed = true;
+            },
+        }),
+        25,
+    );
+
+    await assertRejects(
+        () => tunnel.start(8080),
+        Error,
+        "printed no trycloudflare.com URL",
+    );
+    assert(cancelled);
+    assert(killed);
+    stderr.getReader().releaseLock();
+});
+
+Deno.test("cloudflared startup: EOF without a URL terminates the child", async () => {
+    let killed = false;
+    const stderr = new ReadableStream<Uint8Array>({
+        start(controller) {
+            controller.enqueue(
+                new TextEncoder().encode("INF Starting tunnel\n"),
+            );
+            controller.close();
+        },
+    });
+    const tunnel = cloudflaredTunnel(() => ({
+        stderr,
+        status: new Promise<Deno.CommandStatus>(() => {}),
+        kill() {
+            killed = true;
+        },
+    }));
+
+    await assertRejects(
+        () => tunnel.start(8080),
+        Error,
+        "printed no trycloudflare.com URL",
+    );
+    assert(killed);
+    stderr.getReader().releaseLock();
+});
+
+Deno.test("cloudflared startup: waits for child exit after successful termination", async () => {
+    let resolveStatus!: (status: Deno.CommandStatus) => void;
+    let statusResolved = false;
+    const status = new Promise<Deno.CommandStatus>((resolve) => {
+        resolveStatus = resolve;
+    }).then((result) => {
+        statusResolved = true;
+        return result;
+    });
+    const stderr = new ReadableStream<Uint8Array>({
+        start(controller) {
+            controller.close();
+        },
+    });
+    const tunnel = cloudflaredTunnel(() => ({
+        stderr,
+        status,
+        kill() {
+            setTimeout(() => {
+                resolveStatus({
+                    success: true,
+                    code: 0,
+                    signal: null,
+                });
+            }, 5);
+        },
+    }));
+
+    await assertRejects(
+        () => tunnel.start(8080),
+        Error,
+        "printed no trycloudflare.com URL",
+    );
+    assert(statusResolved);
+    stderr.getReader().releaseLock();
+});
+
+Deno.test("cloudflared startup: continues child cleanup when reader cancellation stalls", async () => {
+    let resolveCancellation!: () => void;
+    let resolveStatus!: (status: Deno.CommandStatus) => void;
+    let killed = false;
+    const stderr = new ReadableStream<Uint8Array>({
+        start(controller) {
+            controller.enqueue(
+                new TextEncoder().encode("INF Starting tunnel\n"),
+            );
+        },
+        cancel() {
+            return new Promise<void>((resolve) => {
+                resolveCancellation = resolve;
+            });
+        },
+    });
+    const tunnel = cloudflaredTunnel(
+        () => ({
+            stderr,
+            status: new Promise<Deno.CommandStatus>((resolve) => {
+                resolveStatus = resolve;
+            }),
+            kill() {
+                killed = true;
+                resolveStatus({
+                    success: true,
+                    code: 0,
+                    signal: null,
+                });
+            },
+        }),
+        10,
+    );
+
+    await assertRejects(
+        () => tunnel.start(8080),
+        AggregateError,
+        "cleanup also failed",
+    );
+    assert(killed);
+    resolveCancellation();
+});
+
+Deno.test("cloudflared startup: accepts child exit racing with termination", async () => {
+    let resolveStatus!: (status: Deno.CommandStatus) => void;
+    const status = new Promise<Deno.CommandStatus>((resolve) => {
+        resolveStatus = resolve;
+    });
+    const stderr = new ReadableStream<Uint8Array>({
+        start(controller) {
+            controller.close();
+        },
+    });
+    const tunnel = cloudflaredTunnel(() => ({
+        stderr,
+        status,
+        kill() {
+            setTimeout(() => {
+                resolveStatus({
+                    success: true,
+                    code: 0,
+                    signal: null,
+                });
+            }, 5);
+            throw new TypeError("Child process has already terminated");
+        },
+    }));
+
+    await assertRejects(
+        () => tunnel.start(8080),
+        Error,
+        "printed no trycloudflare.com URL",
+    );
+    stderr.getReader().releaseLock();
+});
+
+Deno.test("cloudflared startup: reports kill errors while the child is active", async () => {
+    const stderr = new ReadableStream<Uint8Array>({
+        start(controller) {
+            controller.close();
+        },
+    });
+    const tunnel = cloudflaredTunnel(() => ({
+        stderr,
+        status: new Promise<Deno.CommandStatus>(() => {}),
+        kill() {
+            throw new Error("kill failed");
+        },
+    }));
+
+    await assertRejects(
+        () => tunnel.start(8080),
+        AggregateError,
+        "cleanup also failed",
+    );
+    stderr.getReader().releaseLock();
+});
 
 Deno.test("webhook verify: round-trip WITH a declared prefix verifies", async () => {
     const at = new Date("2026-09-17T12:00:00Z");
