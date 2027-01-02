@@ -1,0 +1,16 @@
+{
+    "name": "web-extract-ok",
+    "description": "Desearch GET /web/extract happy path (recorded 2026-12-08): a text/markdown body, decoded as a string; no cost in the body.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.desearch.ai/web/extract?url=https%3A%2F%2Fexample.com&format=markdown"
+            },
+            "res": {
+                "status": 200,
+                "body": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes."
+            }
+        }
+    ]
+}

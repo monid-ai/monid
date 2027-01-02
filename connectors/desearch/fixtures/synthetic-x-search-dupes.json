@@ -1,0 +1,77 @@
+{
+    "name": "synthetic-x-search-dupes",
+    "description": "Synthetic GET /twitter page of 12 posts where one id repeats: 11 unique posts bill 11 (above the 10-post minimum).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.desearch.ai/twitter?query=bittensor"
+            },
+            "res": {
+                "status": 200,
+                "body": [
+                    {
+                        "id": "1900000000000000000",
+                        "text": "synthetic post 0 about bittensor",
+                        "url": "https://x.com/i/status/1900000000000000000"
+                    },
+                    {
+                        "id": "1900000000000000001",
+                        "text": "synthetic post 1 about bittensor",
+                        "url": "https://x.com/i/status/1900000000000000001"
+                    },
+                    {
+                        "id": "1900000000000000002",
+                        "text": "synthetic post 2 about bittensor",
+                        "url": "https://x.com/i/status/1900000000000000002"
+                    },
+                    {
+                        "id": "1900000000000000003",
+                        "text": "synthetic post 3 about bittensor",
+                        "url": "https://x.com/i/status/1900000000000000003"
+                    },
+                    {
+                        "id": "1900000000000000004",
+                        "text": "synthetic post 4 about bittensor",
+                        "url": "https://x.com/i/status/1900000000000000004"
+                    },
+                    {
+                        "id": "1900000000000000005",
+                        "text": "synthetic post 5 about bittensor",
+                        "url": "https://x.com/i/status/1900000000000000005"
+                    },
+                    {
+                        "id": "1900000000000000006",
+                        "text": "synthetic post 6 about bittensor",
+                        "url": "https://x.com/i/status/1900000000000000006"
+                    },
+                    {
+                        "id": "1900000000000000007",
+                        "text": "synthetic post 7 about bittensor",
+                        "url": "https://x.com/i/status/1900000000000000007"
+                    },
+                    {
+                        "id": "1900000000000000008",
+                        "text": "synthetic post 8 about bittensor",
+                        "url": "https://x.com/i/status/1900000000000000008"
+                    },
+                    {
+                        "id": "1900000000000000009",
+                        "text": "synthetic post 9 about bittensor",
+                        "url": "https://x.com/i/status/1900000000000000009"
+                    },
+                    {
+                        "id": "1900000000000000010",
+                        "text": "synthetic post 10 about bittensor",
+                        "url": "https://x.com/i/status/1900000000000000010"
+                    },
+                    {
+                        "id": "1900000000000000000",
+                        "text": "synthetic post 0 about bittensor",
+                        "url": "https://x.com/i/status/1900000000000000000"
+                    }
+                ]
+            }
+        }
+    ]
+}

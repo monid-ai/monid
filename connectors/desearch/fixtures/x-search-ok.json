@@ -1,0 +1,304 @@
+{
+    "name": "x-search-ok",
+    "description": "Desearch GET /twitter happy path (recorded 2026-12-08, array trimmed by record): a bare JSON array of posts, no cost field in the body, so the derived fold is the bill.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.desearch.ai/twitter?query=bittensor&sort=Latest"
+            },
+            "res": {
+                "status": 200,
+                "body": [
+                    {
+                        "user": {
+                            "id": "1218281742198607875",
+                            "url": "https://x.com/CryptoLiveLeak_",
+                            "name": "CryptoLiveLeak",
+                            "username": "CryptoLiveLeak_",
+                            "created_at": "Fri Jan 17 21:19:42 +0000 2020",
+                            "description": "#Crypto Asset Data Intelligence platform built around #blogs, #videos, #podcasts, a Token #Launchpad and Native #DEX.\n\nhttps://magiceden.us/marketplace/solgodz",
+                            "favourites_count": 914,
+                            "followers_count": 295,
+                            "followings_count": 532,
+                            "listed_count": null,
+                            "media_count": 791,
+                            "profile_image_url": "https://pbs.twimg.com/profile_images/1949309816062476288/WGmRGq79_normal.jpg",
+                            "profile_banner_url": "https://pbs.twimg.com/profile_banners/1218281742198607875/1743553087/1500x500",
+                            "statuses_count": 4033,
+                            "verified": false,
+                            "is_blue_verified": false,
+                            "entities": {
+                                "description": {
+                                    "urls": [
+                                        {
+                                            "display_url": "magiceden.us/marketplace/so…",
+                                            "expanded_url": "https://magiceden.us/marketplace/solgodz",
+                                            "url": "https://t.co/isXAFm3raC",
+                                            "indices": []
+                                        }
+                                    ]
+                                },
+                                "url": {
+                                    "urls": []
+                                }
+                            },
+                            "can_dm": null,
+                            "can_media_tag": true,
+                            "location": "Boston, MA",
+                            "pinned_tweet_ids": [
+                                "2107263376455848001"
+                            ],
+                            "professional": null,
+                            "website": "http://www.cryptoliveleak.org"
+                        },
+                        "id": "2130226227000627602",
+                        "text": "Bittensor: Decentralizing AI with TAO in a Centralized World\n\nDiscover how Bittensor uses blockchain to create a decentralized AI marketplace, countering the centralization of tech giants.\n\n#Bittensor #Decentralized #Artificialintelligence\n\nhttps://t.co/Qobl5fxbcE https://t.co/1YzPsbZdCL",
+                        "reply_count": 1,
+                        "view_count": 1,
+                        "retweet_count": 0,
+                        "like_count": 0,
+                        "quote_count": 0,
+                        "bookmark_count": 0,
+                        "url": "https://x.com/CryptoLiveLeak_/status/2130226227000627602",
+                        "created_at": "Tue Dec 08 09:01:24 +0000 2026",
+                        "media": [
+                            {
+                                "media_url": "https://pbs.twimg.com/media/HZAVdvOXQAAomGN.jpg",
+                                "type": "photo"
+                            }
+                        ],
+                        "is_quote_tweet": false,
+                        "is_retweet": false,
+                        "lang": "en",
+                        "conversation_id": "2130226227000627602",
+                        "in_reply_to_screen_name": null,
+                        "in_reply_to_status_id": null,
+                        "in_reply_to_user_id": null,
+                        "quoted_status_id": null,
+                        "quote": null,
+                        "replies": null,
+                        "display_text_range": [
+                            0,
+                            264
+                        ],
+                        "entities": {
+                            "hashtags": [
+                                {
+                                    "indices": [
+                                        190,
+                                        200
+                                    ],
+                                    "text": "Bittensor"
+                                },
+                                {
+                                    "indices": [
+                                        201,
+                                        215
+                                    ],
+                                    "text": "Decentralized"
+                                }
+                            ],
+                            "media": [
+                                {
+                                    "display_url": "pic.x.com/1YzPsbZdCL",
+                                    "expanded_url": "https://x.com/CryptoLiveLeak_/status/2130226227000627602/photo/1",
+                                    "id_str": "2130226224383344640",
+                                    "indices": [
+                                        265,
+                                        288
+                                    ],
+                                    "media_key": "3_2130226224383344640",
+                                    "media_url_https": "https://pbs.twimg.com/media/HZAVdvOXQAAomGN.jpg",
+                                    "type": "photo",
+                                    "url": "https://t.co/1YzPsbZdCL",
+                                    "additional_media_info": null,
+                                    "ext_media_availability": {
+                                        "status": "Available"
+                                    },
+                                    "features": {
+                                        "large": {
+                                            "faces": []
+                                        },
+                                        "medium": {
+                                            "faces": []
+                                        },
+                                        "small": {
+                                            "faces": []
+                                        },
+                                        "orig": {
+                                            "faces": []
+                                        }
+                                    },
+                                    "sizes": {
+                                        "large": {
+                                            "w": 1536,
+                                            "h": 1024,
+                                            "resize": "fit"
+                                        },
+                                        "medium": {
+                                            "w": 1200,
+                                            "h": 800,
+                                            "resize": "fit"
+                                        },
+                                        "small": {
+                                            "w": 680,
+                                            "h": 453,
+                                            "resize": "fit"
+                                        },
+                                        "thumb": {
+                                            "w": 150,
+                                            "h": 150,
+                                            "resize": "crop"
+                                        }
+                                    },
+                                    "original_info": {
+                                        "height": 1024,
+                                        "width": 1536,
+                                        "focus_rects": [
+                                            {
+                                                "x": 0,
+                                                "y": 0,
+                                                "w": 1536,
+                                                "h": 860
+                                            },
+                                            {
+                                                "x": 0,
+                                                "y": 0,
+                                                "w": 1024,
+                                                "h": 1024
+                                            }
+                                        ]
+                                    },
+                                    "allow_download_status": {
+                                        "allow_download": true
+                                    },
+                                    "video_info": null,
+                                    "media_results": {
+                                        "result": {
+                                            "media_key": "3_2130226224383344640"
+                                        }
+                                    }
+                                }
+                            ],
+                            "symbols": [],
+                            "timestamps": [],
+                            "urls": [
+                                {
+                                    "display_url": "cryptoliveleak.org/bittensor-dece…",
+                                    "expanded_url": "https://www.cryptoliveleak.org/bittensor-decentralizing-ai-with-tao-in-a-centralized-world/",
+                                    "url": "https://t.co/Qobl5fxbcE",
+                                    "indices": [
+                                        241,
+                                        264
+                                    ]
+                                }
+                            ],
+                            "user_mentions": []
+                        },
+                        "extended_entities": null,
+                        "retweet": null,
+                        "edit_control": {
+                            "edit_tweet_ids": [
+                                "2130226227000627602"
+                            ],
+                            "editable_until_msecs": "1796724084000",
+                            "edits_remaining": "5",
+                            "is_edit_eligible": false
+                        },
+                        "possibly_sensitive": false
+                    },
+                    {
+                        "user": {
+                            "id": "2033190459196256256",
+                            "url": "https://x.com/bukhari_tao",
+                            "name": "Bukhari Bittensor Tao",
+                            "username": "bukhari_tao",
+                            "created_at": "Sun Mar 15 14:36:22 +0000 2026",
+                            "description": "the target 50 Tao 🎯",
+                            "favourites_count": 2792,
+                            "followers_count": 189,
+                            "followings_count": 110,
+                            "listed_count": null,
+                            "media_count": 81,
+                            "profile_image_url": "https://pbs.twimg.com/profile_images/2033200500712050689/GKRxsxUC_normal.jpg",
+                            "profile_banner_url": "https://pbs.twimg.com/profile_banners/2033190459196256256/1773662957/1500x500",
+                            "statuses_count": 1072,
+                            "verified": false,
+                            "is_blue_verified": false,
+                            "entities": {
+                                "description": {
+                                    "urls": []
+                                },
+                                "url": {
+                                    "urls": []
+                                }
+                            },
+                            "can_dm": null,
+                            "can_media_tag": true,
+                            "location": null,
+                            "pinned_tweet_ids": [
+                                "2081465804608917577"
+                            ],
+                            "professional": null
+                        },
+                        "id": "2130225638808154509",
+                        "text": "@gandreou007 My be 1K",
+                        "reply_count": 0,
+                        "view_count": 1,
+                        "retweet_count": 0,
+                        "like_count": 0,
+                        "quote_count": 0,
+                        "bookmark_count": 0,
+                        "url": "https://x.com/bukhari_tao/status/2130225638808154509",
+                        "created_at": "Tue Dec 08 08:59:04 +0000 2026",
+                        "media": [],
+                        "is_quote_tweet": false,
+                        "is_retweet": false,
+                        "lang": "en",
+                        "conversation_id": "2130147857810202704",
+                        "in_reply_to_screen_name": "gandreou007",
+                        "in_reply_to_status_id": "2130147857810202704",
+                        "in_reply_to_user_id": "4113584205",
+                        "quoted_status_id": null,
+                        "quote": null,
+                        "replies": null,
+                        "display_text_range": [
+                            13,
+                            21
+                        ],
+                        "entities": {
+                            "hashtags": [],
+                            "media": [],
+                            "symbols": [],
+                            "timestamps": [],
+                            "urls": [],
+                            "user_mentions": [
+                                {
+                                    "id_str": "4113584205",
+                                    "name": "Giannis Andreou",
+                                    "screen_name": "gandreou007",
+                                    "indices": [
+                                        0,
+                                        12
+                                    ]
+                                }
+                            ]
+                        },
+                        "extended_entities": null,
+                        "retweet": null,
+                        "edit_control": {
+                            "edit_tweet_ids": [
+                                "2130225638808154509"
+                            ],
+                            "editable_until_msecs": "1796723944000",
+                            "edits_remaining": "5",
+                            "is_edit_eligible": false
+                        },
+                        "possibly_sensitive": false
+                    }
+                ]
+            }
+        }
+    ]
+}
