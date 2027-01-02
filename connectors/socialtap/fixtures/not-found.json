@@ -1,0 +1,32 @@
+{
+    "name": "not-found",
+    "description": "Recorded live 2026-12-08 with deno task record. GET /v1/tiktok/profile?handle=no_such_user_0x9q7z: 404 not_found, charged false. Free at the vendor and zero-billed by the engine.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/tiktok/profile?handle=no_such_user_0x9q7z"
+            },
+            "res": {
+                "status": 404,
+                "headers": {
+                    "x-credits-charged": "0"
+                },
+                "body": {
+                    "error": {
+                        "code": "not_found",
+                        "message": "TikTok user not found or banned",
+                        "request_id": "req_01a2559d203470c991d3df6053259f00",
+                        "status": 404,
+                        "retryable": false,
+                        "param": null,
+                        "remediation": "Check the link or ID. Do not retry.",
+                        "doc_url": "https://socialtap.dev/docs/errors/#not_found",
+                        "details": {},
+                        "charged": false
+                    }
+                }
+            }
+        }
+    ]
+}

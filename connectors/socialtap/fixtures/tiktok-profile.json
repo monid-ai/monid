@@ -1,0 +1,89 @@
+{
+    "name": "tiktok-profile",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/tiktok/profile?handle=nasa: 200, source page; credits_charged 1.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/tiktok/profile?handle=nasa"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": {
+                        "platform": "tiktok",
+                        "id": "7664638705177150477",
+                        "username": "nasa",
+                        "display_name": "NASA",
+                        "url": "https://www.tiktok.com/@nasa",
+                        "type": "organization",
+                        "bio": "Making the seemingly impossible, possible.✨",
+                        "avatar_url": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/e5143212a59c09a008bf50f487d54d1f~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=3a7fec87&x-expires=1796904000&x-signature=MGdxVxwsWWxPEWZXElc9DpCSIWc%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                        "banner_url": null,
+                        "is_verified": true,
+                        "is_private": false,
+                        "category": null,
+                        "external_links": [
+                            {
+                                "url": "https://go.nasa.gov/RomanPixels",
+                                "title": null
+                            }
+                        ],
+                        "location": null,
+                        "country_code": null,
+                        "created_at": "2026-07-20T15:55:49Z",
+                        "metrics": {
+                            "follower_count": 2441463,
+                            "following_count": 23,
+                            "post_count": 72,
+                            "total_like_count": 12416901,
+                            "total_view_count": null
+                        },
+                        "platform_specific": {
+                            "tiktok": {
+                                "sec_uid": "MS4wLjABAAAAU9BRVzC8oCaegVnia8IbqWhPb_-dbU7s00Y3wS1_Nx8g5RUaYvyXrpejgjdxTwd6",
+                                "friend_count": 17,
+                                "liked_post_count": null,
+                                "language": "en",
+                                "is_business_account": false,
+                                "is_shop_seller": false,
+                                "display_name_changed_at": "2026-07-20T15:58:00Z"
+                            }
+                        },
+                        "approximate_fields": [],
+                        "unknown_fields": []
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559a5eab77a5968f9e2903928db6",
+                        "platform": "tiktok",
+                        "source": "page",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 560,
+                        "fetched_at": "2026-12-08T12:21:49Z",
+                        "input": {
+                            "kind": "profile",
+                            "id": "7664638705177150477",
+                            "url": "https://www.tiktok.com/@nasa"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": [
+                            {
+                                "code": "partial_data",
+                                "message": "Part of the data could not be fetched this time: country_code is null or empty although the platform has it. Repeat the request to try again: a retry may fill it.",
+                                "doc_url": "https://socialtap.dev/apis/tiktok/profile/",
+                                "fields": [
+                                    "country_code"
+                                ]
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

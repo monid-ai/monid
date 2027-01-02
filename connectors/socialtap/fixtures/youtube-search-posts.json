@@ -1,0 +1,203 @@
+{
+    "name": "youtube-search-posts",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/youtube/search_posts?query=marathon+training&limit=2: 200, source api; credits_charged 1; 2 items.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/youtube/search_posts?query=marathon+training&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "platform": "youtube",
+                            "id": "-3UZFqdKC3Y",
+                            "url": "https://www.youtube.com/watch?v=-3UZFqdKC3Y",
+                            "type": "video",
+                            "platform_type": "video",
+                            "title": "The Science Behind Modern Marathon Training",
+                            "text": "The marathon has changed. Has your training kept up? In this lecture, we uncover the science behind the modern approach to ...",
+                            "link_url": null,
+                            "language": null,
+                            "published_at": "2026-06-08T00:00:00Z",
+                            "author": {
+                                "id": "UCcUTYjKdas3K7sF8FnrnfKA",
+                                "username": "RunningWritings",
+                                "display_name": "RunningWritings",
+                                "url": "https://www.youtube.com/channel/UCcUTYjKdas3K7sF8FnrnfKA",
+                                "avatar_url": "https://yt3.ggpht.com/ytc/AIdro_kvN5Qk1k6yrY-nl0udagc0yjwJ1fSrj8zDi53v4GRRSQ=s68-c-k-c0x00ffffff-no-rj",
+                                "is_verified": false
+                            },
+                            "coauthors": [],
+                            "duration_ms": 4457000,
+                            "thumbnail_url": "https://i.ytimg.com/vi/-3UZFqdKC3Y/hqdefault.jpg",
+                            "media": [
+                                {
+                                    "type": "video",
+                                    "url": null,
+                                    "expires_at": null,
+                                    "thumbnail_url": "https://i.ytimg.com/vi/-3UZFqdKC3Y/hqdefault.jpg",
+                                    "width": 480,
+                                    "height": 360,
+                                    "duration_ms": 4457000,
+                                    "alt_text": null
+                                }
+                            ],
+                            "hashtags": [],
+                            "mentions": [],
+                            "sound": null,
+                            "is_pinned": null,
+                            "is_sponsored": null,
+                            "is_nsfw": null,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": 17116,
+                                "like_count": null,
+                                "comment_count": null,
+                                "share_count": null,
+                                "repost_count": null,
+                                "quote_count": null,
+                                "save_count": null
+                            },
+                            "platform_specific": {
+                                "youtube": {
+                                    "category": null,
+                                    "keywords": [],
+                                    "chapters": [],
+                                    "description_links": [],
+                                    "is_unlisted": null,
+                                    "is_age_restricted": null,
+                                    "is_paywalled": null,
+                                    "is_live_now": false,
+                                    "live_started_at": null,
+                                    "live_ended_at": null,
+                                    "scheduled_start_at": null,
+                                    "author_subscriber_count": null,
+                                    "audio_language": null,
+                                    "is_edited": null,
+                                    "poll": null,
+                                    "attached_video": null,
+                                    "attached_playlist": null,
+                                    "shared_post": null
+                                }
+                            },
+                            "approximate_fields": [
+                                "published_at",
+                                "text"
+                            ],
+                            "unknown_fields": [
+                                "platform_specific.youtube.keywords",
+                                "platform_specific.youtube.chapters"
+                            ]
+                        },
+                        {
+                            "platform": "youtube",
+                            "id": "8n6HXhyqca0",
+                            "url": "https://www.youtube.com/watch?v=8n6HXhyqca0",
+                            "type": "video",
+                            "platform_type": "video",
+                            "title": "How to Train for Your First Marathon With Jeff Cunningham | The Nick Bare Podcast 110",
+                            "text": "CHAPTERS: 00:00 The Reality of Marathon Training 01:44 How to Train for Your First Marathon 06:31 The Importance of Easy ...",
+                            "link_url": null,
+                            "language": null,
+                            "published_at": "2025-12-08T00:00:00Z",
+                            "author": {
+                                "id": "UCF494AxFwZl2BG3ySp9ehsQ",
+                                "username": "thenickbarepodcast",
+                                "display_name": "The Nick Bare Podcast",
+                                "url": "https://www.youtube.com/channel/UCF494AxFwZl2BG3ySp9ehsQ",
+                                "avatar_url": "https://yt3.ggpht.com/wBNP6YaLE-VSyCR2lZTZVCG0gnxs4a6_wKPizzhnSu74bzGKMQYICgeQjPcb8Jc8XpjPucdMjA=s68-c-k-c0x00ffffff-no-rj",
+                                "is_verified": false
+                            },
+                            "coauthors": [],
+                            "duration_ms": 6290000,
+                            "thumbnail_url": "https://i.ytimg.com/vi/8n6HXhyqca0/hqdefault.jpg",
+                            "media": [
+                                {
+                                    "type": "video",
+                                    "url": null,
+                                    "expires_at": null,
+                                    "thumbnail_url": "https://i.ytimg.com/vi/8n6HXhyqca0/hqdefault.jpg",
+                                    "width": 480,
+                                    "height": 360,
+                                    "duration_ms": 6290000,
+                                    "alt_text": null
+                                }
+                            ],
+                            "hashtags": [],
+                            "mentions": [],
+                            "sound": null,
+                            "is_pinned": null,
+                            "is_sponsored": null,
+                            "is_nsfw": null,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": 321201,
+                                "like_count": null,
+                                "comment_count": null,
+                                "share_count": null,
+                                "repost_count": null,
+                                "quote_count": null,
+                                "save_count": null
+                            },
+                            "platform_specific": {
+                                "youtube": {
+                                    "category": null,
+                                    "keywords": [],
+                                    "chapters": [],
+                                    "description_links": [],
+                                    "is_unlisted": null,
+                                    "is_age_restricted": null,
+                                    "is_paywalled": null,
+                                    "is_live_now": false,
+                                    "live_started_at": null,
+                                    "live_ended_at": null,
+                                    "scheduled_start_at": null,
+                                    "author_subscriber_count": null,
+                                    "audio_language": null,
+                                    "is_edited": null,
+                                    "poll": null,
+                                    "attached_video": null,
+                                    "attached_playlist": null,
+                                    "shared_post": null
+                                }
+                            },
+                            "approximate_fields": [
+                                "published_at",
+                                "text"
+                            ],
+                            "unknown_fields": [
+                                "platform_specific.youtube.keywords",
+                                "platform_specific.youtube.chapters"
+                            ]
+                        }
+                    ],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.AJYPbQINpTW3_LrH0S3Xxz0qwW06J9uQBCyEA3IXzLKCdMkUZt1Usfjyvr7TFVGOXpVs4_VaCe91T0jouakb5WIsJFf4LqZzm5i8yvz-4N8U_J4WNWCsRb2L1KJLTPnxyMm6jELgOlcIz6wdIMhuGT2S7gFJurs",
+                        "next_cursor_expires_at": "2026-12-08T13:22:48Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559b44057702991bc8db7dfb1e08",
+                        "platform": "youtube",
+                        "source": "api",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 728,
+                        "fetched_at": "2026-12-08T12:22:48Z",
+                        "input": null,
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

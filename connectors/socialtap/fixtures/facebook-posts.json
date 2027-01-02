@@ -1,0 +1,224 @@
+{
+    "name": "facebook-posts",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/facebook/posts?handle=NASA&limit=2: 200, source api; credits_charged 1; 2 items.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/facebook/posts?handle=NASA&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "platform": "facebook",
+                            "id": "1711647800330589",
+                            "url": "https://www.facebook.com/NASA/posts/1710900097327231:1710900097327231",
+                            "type": "image",
+                            "platform_type": "post",
+                            "title": null,
+                            "text": "This view of the Carina Nebula was one of the first publicly-released images from our Nancy Grace Roman Space Telescope. Roman launched into space on Aug. 30, 2026 to unravel the mysteries of dark energy and look for planets beyond our solar system.\n\nLearn more about Roman's first images: https://nasa.gov/RomanFirstImages/",
+                            "link_url": null,
+                            "language": null,
+                            "published_at": "2026-12-07T22:25:13Z",
+                            "author": {
+                                "id": "100044561550831",
+                                "username": "NASA",
+                                "display_name": "NASA - National Aeronautics and Space Administration",
+                                "url": "https://www.facebook.com/NASA",
+                                "avatar_url": "https://scontent-atl3-2.xx.fbcdn.net/v/t39.30808-1/243095782_416661036495945_3843362260429099279_n.png?stp=cp0_dst-png&cstp=mx800x800&ctp=s80x80&_nc_cat=1&ccb=1-7&_nc_sid=2d3e12&_nc_ohc=mjiV-ImQgigQ7kNvwGjlwfo&_nc_oc=AdpSUH2SBweUfLNshl0nbM8WdvCaDWdMtdac2Ns2iy8h2VTcooWa2RCrTW-5ndJ7F-M&_nc_zt=24&_nc_ht=scontent-atl3-2.xx&_nc_gid=_R2KZSvdPIqzYsa_MPKqbQ&_nc_ss=7b389&oh=00_AQXI1-o5lq7UVMIwYbQndQAT7fk3G5uIg53OpDacAlidrQ&oe=6B1DBAD5",
+                                "is_verified": true
+                            },
+                            "coauthors": [],
+                            "duration_ms": null,
+                            "thumbnail_url": "https://scontent-atl3-1.xx.fbcdn.net/v/t39.99422-6/932091840_1945406129963075_7972917374333365418_n.png?stp=dst-jpg_tt6&cstp=mx2000x1414&ctp=s2000x1414&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=cc71e4&_nc_ohc=SViOFZOONe8Q7kNvwEp1or-&_nc_oc=Adpa3gGbqBwkrhbFOmr9XkwNvoT8lwNmXhxr8TkOK0pJfNbFPGIAbSMqpaedFIqQQwg&_nc_zt=14&_nc_ht=scontent-atl3-1.xx&_nc_gid=_R2KZSvdPIqzYsa_MPKqbQ&_nc_ss=7b389&oh=00_AQV2E0D3NTz_50N24MFJPyDPThFU1jjIHsHI-acovwqg4A&oe=6B1DCB90",
+                            "media": [
+                                {
+                                    "type": "image",
+                                    "url": "https://scontent-atl3-1.xx.fbcdn.net/v/t39.99422-6/932091840_1945406129963075_7972917374333365418_n.png?stp=dst-jpg_tt6&cstp=mx2000x1414&ctp=s2000x1414&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=cc71e4&_nc_ohc=SViOFZOONe8Q7kNvwEp1or-&_nc_oc=Adpa3gGbqBwkrhbFOmr9XkwNvoT8lwNmXhxr8TkOK0pJfNbFPGIAbSMqpaedFIqQQwg&_nc_zt=14&_nc_ht=scontent-atl3-1.xx&_nc_gid=_R2KZSvdPIqzYsa_MPKqbQ&_nc_ss=7b389&oh=00_AQV2E0D3NTz_50N24MFJPyDPThFU1jjIHsHI-acovwqg4A&oe=6B1DCB90",
+                                    "expires_at": "2026-12-12T22:32:48Z",
+                                    "thumbnail_url": null,
+                                    "width": 2000,
+                                    "height": 1414,
+                                    "duration_ms": null,
+                                    "alt_text": null
+                                }
+                            ],
+                            "hashtags": [],
+                            "mentions": [
+                                "NASARoman"
+                            ],
+                            "sound": null,
+                            "is_pinned": null,
+                            "is_sponsored": null,
+                            "is_nsfw": null,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": null,
+                                "like_count": 2766,
+                                "comment_count": 109,
+                                "share_count": 518,
+                                "repost_count": null,
+                                "quote_count": null,
+                                "save_count": null
+                            },
+                            "platform_specific": {
+                                "facebook": {
+                                    "feedback_id": "ZmVlZGJhY2s6cGZiaWQwMnM1RVk0WE1lZHo0S2FzUEx1MjhZVmdvMnk5V0hWclZOQjF4ZFA4Tm1tUEo0YzR3Ymp1YzVSV0YxYVZQOGlaQzJs",
+                                    "video_id": null,
+                                    "reactions": [
+                                        {
+                                            "type": "like",
+                                            "count": 1715
+                                        },
+                                        {
+                                            "type": "love",
+                                            "count": 941
+                                        }
+                                    ],
+                                    "shared_post": null,
+                                    "link": null,
+                                    "group": null,
+                                    "listing": null,
+                                    "is_attachment_unavailable": false
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": []
+                        },
+                        {
+                            "platform": "facebook",
+                            "id": "1711555837006452",
+                            "url": "https://www.facebook.com/NASA/posts/1711555837006452",
+                            "type": "carousel",
+                            "platform_type": "post",
+                            "title": null,
+                            "text": "Seven images. Hundreds of thousands of light-years in view. Take it all in.\n\nThis is our first look at the Nancy Grace Roman Space Telescope's view of the cosmos. Dive in further: http://www.nasa.gov/RomanFirstImages",
+                            "link_url": null,
+                            "language": null,
+                            "published_at": "2026-12-07T20:30:44Z",
+                            "author": {
+                                "id": "100044561550831",
+                                "username": "NASA",
+                                "display_name": "NASA - National Aeronautics and Space Administration",
+                                "url": "https://www.facebook.com/NASA",
+                                "avatar_url": "https://scontent-atl3-2.xx.fbcdn.net/v/t39.30808-1/243095782_416661036495945_3843362260429099279_n.png?stp=cp0_dst-png&cstp=mx800x800&ctp=s80x80&_nc_cat=1&ccb=1-7&_nc_sid=2d3e12&_nc_ohc=mjiV-ImQgigQ7kNvwGjlwfo&_nc_oc=AdpSUH2SBweUfLNshl0nbM8WdvCaDWdMtdac2Ns2iy8h2VTcooWa2RCrTW-5ndJ7F-M&_nc_zt=24&_nc_ht=scontent-atl3-2.xx&_nc_gid=_R2KZSvdPIqzYsa_MPKqbQ&_nc_ss=7b389&oh=00_AQXI1-o5lq7UVMIwYbQndQAT7fk3G5uIg53OpDacAlidrQ&oe=6B1DBAD5",
+                                "is_verified": true
+                            },
+                            "coauthors": [
+                                {
+                                    "id": "100064368862583",
+                                    "username": "NASARoman",
+                                    "display_name": "Nancy Grace Roman Space Telescope",
+                                    "url": "https://www.facebook.com/NASARoman",
+                                    "avatar_url": null,
+                                    "is_verified": null
+                                },
+                                {
+                                    "id": "100064751494208",
+                                    "username": "NASAUniverse",
+                                    "display_name": "NASA Universe",
+                                    "url": "https://www.facebook.com/NASAUniverse",
+                                    "avatar_url": null,
+                                    "is_verified": null
+                                }
+                            ],
+                            "duration_ms": null,
+                            "thumbnail_url": "https://scontent-atl3-1.xx.fbcdn.net/v/t39.99422-6/934423505_1192640456611635_7301641737301951464_n.png?stp=dst-jpg_tt6&cstp=mx1080x1350&ctp=s1080x1350&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=OdzRh9Mlg5sQ7kNvwETLMGt&_nc_oc=AdqmUi-P5MqUXuA_46rpiJTjGzwAgAbwHRJrLOWnSlHWmGVZJTdIw1Qp-Z2O1I2bZU8&_nc_zt=14&_nc_ht=scontent-atl3-1.xx&_nc_gid=_R2KZSvdPIqzYsa_MPKqbQ&_nc_ss=7b389&oh=00_AQUfYVoUfgQHPQo0QRzqzDhVGu1OyiD68s6ndUygM2A7Cw&oe=6B1DB708",
+                            "media": [
+                                {
+                                    "type": "image",
+                                    "url": "https://scontent-atl3-1.xx.fbcdn.net/v/t39.99422-6/934423505_1192640456611635_7301641737301951464_n.png?stp=dst-jpg_tt6&cstp=mx1080x1350&ctp=s1080x1350&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=OdzRh9Mlg5sQ7kNvwETLMGt&_nc_oc=AdqmUi-P5MqUXuA_46rpiJTjGzwAgAbwHRJrLOWnSlHWmGVZJTdIw1Qp-Z2O1I2bZU8&_nc_zt=14&_nc_ht=scontent-atl3-1.xx&_nc_gid=_R2KZSvdPIqzYsa_MPKqbQ&_nc_ss=7b389&oh=00_AQUfYVoUfgQHPQo0QRzqzDhVGu1OyiD68s6ndUygM2A7Cw&oe=6B1DB708",
+                                    "expires_at": "2026-12-12T21:05:12Z",
+                                    "thumbnail_url": null,
+                                    "width": 1080,
+                                    "height": 1350,
+                                    "duration_ms": null,
+                                    "alt_text": "A Roman image of the Carina Nebula Complex reveals a celestial scene covered in patches of primary colors. It’s blanketed by millions of stars, giving the background a sandpapery appearance. Most of the stars are little pinpoints, but a handful are quite large, appearing as colorful sparklers. Their hues range from cool-toned blue and frosty white to coppery orange and fiery scarlet, and each has 12 diffraction spikes extending outward, making them resemble cosmic sea urchins. Just upper left of"
+                                },
+                                {
+                                    "type": "image",
+                                    "url": "https://scontent-atl3-1.xx.fbcdn.net/v/t39.99422-6/933003923_2352634711977303_2851530888492056972_n.png?stp=dst-jpg_tt6&cstp=mx1080x1350&ctp=s1080x1350&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=9ShPTGBNuOgQ7kNvwFoir5t&_nc_oc=AdoepXBdHLiEEHUhO6tC-tJFRRo8dy2RvU-UhZ93mmU0m3EpFHCntapTVnVVWFmYYoI&_nc_zt=14&_nc_ht=scontent-atl3-1.xx&_nc_gid=_R2KZSvdPIqzYsa_MPKqbQ&_nc_ss=7b389&oh=00_AQUdrEtXryRpQlEfDqTp5Q2tgGucfgmORHD9CgbZhJvAdw&oe=6B1DADEF",
+                                    "expires_at": "2026-12-12T20:26:23Z",
+                                    "thumbnail_url": null,
+                                    "width": 1080,
+                                    "height": 1350,
+                                    "duration_ms": null,
+                                    "alt_text": "Millions of tiny, mustard-hued stars cover a faded charcoal colored background. Zooming in reveals even more miniscule white dots, which are mostly very distant stars, packed between spiky tangerine stars, like holes pinpricked in the heavens. Panning around reveals several points of interest. Nebulous splotches glow more brightly than their surroundings, and several balls of tightly bound stars appear like celestial snow globes or glitter bombs. In the upper right, a faint S-shape has a vaporou"
+                                }
+                            ],
+                            "hashtags": [],
+                            "mentions": [
+                                "NASARoman"
+                            ],
+                            "sound": null,
+                            "is_pinned": null,
+                            "is_sponsored": null,
+                            "is_nsfw": null,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": null,
+                                "like_count": 12179,
+                                "comment_count": 403,
+                                "share_count": 4190,
+                                "repost_count": null,
+                                "quote_count": null,
+                                "save_count": null
+                            },
+                            "platform_specific": {
+                                "facebook": {
+                                    "feedback_id": "ZmVlZGJhY2s6cGZiaWQwVnJlejY1dUtDbXZFblNLM25nY242UXRWOTYybjc1SExTbllNdHBSWFptYTNkcXlpcVlrc0xjSzFzYmcyYVY4bWw=",
+                                    "video_id": null,
+                                    "reactions": [
+                                        {
+                                            "type": "like",
+                                            "count": 7414
+                                        },
+                                        {
+                                            "type": "love",
+                                            "count": 4217
+                                        }
+                                    ],
+                                    "shared_post": null,
+                                    "link": null,
+                                    "group": null,
+                                    "listing": null,
+                                    "is_attachment_unavailable": false
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": []
+                        }
+                    ],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.AO32P2g7C_MRbrY6J7eSFb9_kGQ4HWQpLrDofZHnWr3OLZI85PA_NxZykW4F63R5hPaJZ2fAMZBRSVQZVP3V_NpZ2L9p1DMcF-7jWzhrER1zW-ggHctijxA66iZ7ahL-iggcx1AfawuO_FCjPtYxthvnSJaUQWQ",
+                        "next_cursor_expires_at": "2026-12-08T13:23:31Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559be8967fe8b61c8530483f7320",
+                        "platform": "facebook",
+                        "source": "api",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 1008,
+                        "fetched_at": "2026-12-08T12:23:31Z",
+                        "input": {
+                            "kind": "profile",
+                            "id": "100044561550831",
+                            "url": "https://www.facebook.com/nasa"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

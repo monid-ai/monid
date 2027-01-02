@@ -1,0 +1,56 @@
+{
+    "name": "instagram-transcript",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/instagram/transcript?url=https://www.instagram.com/reel/De1S3KpCXf0/: 200, source asr; credits_charged 4.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/instagram/transcript?url=https%3A%2F%2Fwww.instagram.com%2Freel%2FDe1S3KpCXf0%2F"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "4"
+                },
+                "body": {
+                    "data": {
+                        "platform": "instagram",
+                        "id": "De1S3KpCXf0",
+                        "url": "https://www.instagram.com/reel/De1S3KpCXf0/",
+                        "language": "en",
+                        "source": "asr",
+                        "is_auto_generated": true,
+                        "available_languages": [],
+                        "duration_ms": 23739,
+                        "segments": [
+                            {
+                                "start_ms": 0,
+                                "end_ms": 23744,
+                                "text": "You are looking at nudibranchs. You ever seen anything that crazy looking? Every color in the rainbow. These are marine snails, basically, that have lost their shells over time and developed these elaborate colors. Usually brightly colored animals are toxic. Some of these are, some of these aren't, but they are fabulous, and they move as if they're in slow motion, this dance that they do. It's hard to take your eyes off of them, isn't it? That's why I love nudibranchs."
+                            }
+                        ],
+                        "text": "You are looking at nudibranchs. You ever seen anything that crazy looking? Every color in the rainbow. These are marine snails, basically, that have lost their shells over time and developed these elaborate colors. Usually brightly colored animals are toxic. Some of these are, some of these aren't, but they are fabulous, and they move as if they're in slow motion, this dance that they do. It's hard to take your eyes off of them, isn't it? That's why I love nudibranchs.",
+                        "platform_specific": {}
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559aee557fe989a71ff24d959e62",
+                        "platform": "instagram",
+                        "source": "asr",
+                        "is_cached": false,
+                        "credits_charged": 4,
+                        "latency_ms": 2305,
+                        "fetched_at": "2026-12-08T12:22:28Z",
+                        "input": {
+                            "kind": "video",
+                            "id": "De1S3KpCXf0",
+                            "url": "https://www.instagram.com/reel/De1S3KpCXf0/"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

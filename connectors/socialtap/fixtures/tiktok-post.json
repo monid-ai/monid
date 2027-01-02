@@ -1,0 +1,133 @@
+{
+    "name": "tiktok-post",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/tiktok/post?url=https://www.tiktok.com/@scout2015/video/6718335390845095173: 200, source page; credits_charged 1.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/tiktok/post?url=https%3A%2F%2Fwww.tiktok.com%2F%40scout2015%2Fvideo%2F6718335390845095173"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": {
+                        "platform": "tiktok",
+                        "id": "6718335390845095173",
+                        "url": "https://www.tiktok.com/@scout2015/video/6718335390845095173",
+                        "type": "video",
+                        "platform_type": "video",
+                        "title": null,
+                        "text": "Scramble up ur name & I’ll try to guess it😍❤️ #foryoupage #petsoftiktok #aesthetic",
+                        "link_url": null,
+                        "language": "en",
+                        "published_at": "2019-07-27T13:32:38Z",
+                        "author": {
+                            "id": "53279706535428096",
+                            "username": "scout2015",
+                            "display_name": "Scout, Suki & Stella",
+                            "url": "https://www.tiktok.com/@scout2015",
+                            "avatar_url": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-avt-0068-tx2/4cbe05e194623e3f19aef975d9fdf26c~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=6a67ff2b&x-expires=1796904000&x-signature=sJmRUTtcbzycN5laNpP3oeYdShY%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                            "is_verified": true
+                        },
+                        "coauthors": [],
+                        "duration_ms": 10000,
+                        "thumbnail_url": "https://p16-common-sign.tiktokcdn-us.com/tos-maliva-p-0068/2367c7d45cf54a1397abd0e72bf22eac~tplv-tiktokx-origin.image?dr=9636&x-expires=1796904000&x-signature=5v2DgytIFW4eJ6Gvunoet6E%2FDBI%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=43f4a2f9&idc=useast8",
+                        "media": [
+                            {
+                                "type": "video",
+                                "url": "https://www.tiktok.com/aweme/v1/play/?faid=1988&file_id=6a93ef99b2c04b498b0024abe2c32749&is_play_url=1&item_id=6718335390845095173&line=0&ply_type=2&pt=dGlrdG9rLndlYmFyY2guZ2F0ZXdheSYvQC92aWRlby82NzE4MzM1MzkwODQ1MDk1MTczJjIwMjYxMjA4MTIyMTU2MzNEREE1MEM5NzJEMEUwNUZDNkMmMTc5NjczMjUxNiYyNGNkOGU3YTFkNWQ&signaturev3=dmlkZW9faWQ7ZmlsZV9pZDtpdGVtX2lkLjQ4ZWE1YTA1ZDYyMTBhYTMzMjNhYmRhM2QxNTg2NmQ0&tk=tt_chain_token&video_id=v090448d0000bku54rjdjlsecfr6vk60",
+                                "expires_at": null,
+                                "thumbnail_url": "https://p16-common-sign.tiktokcdn-us.com/tos-maliva-p-0068/2367c7d45cf54a1397abd0e72bf22eac~tplv-tiktokx-origin.image?dr=9636&x-expires=1796904000&x-signature=5v2DgytIFW4eJ6Gvunoet6E%2FDBI%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=43f4a2f9&idc=useast8",
+                                "width": 576,
+                                "height": 1024,
+                                "duration_ms": 10000,
+                                "alt_text": null
+                            }
+                        ],
+                        "hashtags": [
+                            "foryoupage",
+                            "petsoftiktok"
+                        ],
+                        "mentions": [],
+                        "sound": {
+                            "id": "6689804660171082501",
+                            "url": "https://www.tiktok.com/music/-6689804660171082501",
+                            "title": "original sound",
+                            "author_name": "tiff",
+                            "authors": [],
+                            "is_original": true,
+                            "duration_ms": 10000,
+                            "cover_url": "https://p16-common-sign.tiktokcdn-us.com/tos-maliva-avt-0068/62c59c8c91226b51c36d2338519eb63e~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=a3bc5b46&x-expires=1796904000&x-signature=6uRNr4fJgBKk5vcgHAZVORuujak%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                            "play_url": "https://v16m.tiktokcdn-us.com/d022af70fdf13da7614c86ff75e2fdcd/6b184ace/video/tos/useast5/tos-useast5-v-27dcd7-tx/fdec9588d6684e7d97da29739b9d0abf/?a=1233&bti=ODszNWYuMDE6&&bt=125&ft=GSDrKInz7ThUtUUVXq8Zmo&mime_type=audio_mpeg&rc=am48ZmQ6ZnFxNzMzNzU8M0Bpam48ZmQ6ZnFxNzMzNzU8M0BpNWRhcjRfaGBgLS1kMTZzYSNpNWRhcjRfaGBgLS1kMTZzcw%3D%3D&vvpl=1&l=2026120812215633DDA50C972D0E05FC6C&btag=e00070000",
+                            "metrics": {
+                                "post_count": null
+                            }
+                        },
+                        "is_pinned": null,
+                        "is_sponsored": true,
+                        "is_nsfw": false,
+                        "rank": null,
+                        "metrics": {
+                            "view_count": 161200,
+                            "like_count": 35300,
+                            "comment_count": 5833,
+                            "share_count": 1548,
+                            "repost_count": null,
+                            "quote_count": null,
+                            "save_count": 654
+                        },
+                        "platform_specific": {
+                            "tiktok": {
+                                "author_sec_uid": "MS4wLjABAAAAPZWNdkF_cmVSPCvV0Y6MCsH29mlAOlMOX3ikzGvlfMm3K6OMZv-JrRImpEHxdIMI",
+                                "country_code": "US",
+                                "is_ad": true,
+                                "is_ai_generated": false,
+                                "location": null,
+                                "music": {
+                                    "id": "6689804660171082501",
+                                    "title": "original sound",
+                                    "author_name": "tiff",
+                                    "is_original": true,
+                                    "duration_ms": 10000,
+                                    "cover_url": "https://p16-common-sign.tiktokcdn-us.com/tos-maliva-avt-0068/62c59c8c91226b51c36d2338519eb63e~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=a3bc5b46&x-expires=1796904000&x-signature=6uRNr4fJgBKk5vcgHAZVORuujak%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                                    "play_url": "https://v16m.tiktokcdn-us.com/d022af70fdf13da7614c86ff75e2fdcd/6b184ace/video/tos/useast5/tos-useast5-v-27dcd7-tx/fdec9588d6684e7d97da29739b9d0abf/?a=1233&bti=ODszNWYuMDE6&&bt=125&ft=GSDrKInz7ThUtUUVXq8Zmo&mime_type=audio_mpeg&rc=am48ZmQ6ZnFxNzMzNzU8M0Bpam48ZmQ6ZnFxNzMzNzU8M0BpNWRhcjRfaGBgLS1kMTZzYSNpNWRhcjRfaGBgLS1kMTZzcw%3D%3D&vvpl=1&l=2026120812215633DDA50C972D0E05FC6C&btag=e00070000"
+                                },
+                                "author_follower_count": null,
+                                "board": null,
+                                "story_expires_at": null
+                            }
+                        },
+                        "approximate_fields": [
+                            "duration_ms",
+                            "media[].duration_ms"
+                        ],
+                        "unknown_fields": [
+                            "coauthors",
+                            "sound.authors"
+                        ]
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559a7766738890d48fdb41da1439",
+                        "platform": "tiktok",
+                        "source": "page",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 487,
+                        "fetched_at": "2026-12-08T12:21:56Z",
+                        "input": {
+                            "kind": "video",
+                            "id": "6718335390845095173",
+                            "url": "https://www.tiktok.com/@scout2015/video/6718335390845095173"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

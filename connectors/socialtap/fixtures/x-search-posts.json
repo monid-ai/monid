@@ -1,0 +1,129 @@
+{
+    "name": "x-search-posts",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/x/search_posts?query=coffee+roaster&limit=2: 200, source web_search; credits_charged 1; 2 items.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/x/search_posts?query=coffee+roaster&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "platform": "x",
+                            "type": "post",
+                            "position": 0,
+                            "url": "https://x.com/iZCOFFEEROASTER/status/1782623113945272772",
+                            "matched_url": "https://x.com/iZCOFFEEROASTER/status/1782623113945272772",
+                            "title": "iZ COFFEE ROASTER",
+                            "snippet": "ロースタリー/カフェ 2023年11月9日オープン☕️営業時間 平日10〜18時 土曜12〜18時 月曜定休 日曜不定休",
+                            "profile": null,
+                            "post": {
+                                "id": "1782623113945272772",
+                                "url": "https://x.com/iZCOFFEEROASTER/status/1782623113945272772",
+                                "title": null,
+                                "text": null,
+                                "published_at": "2024-04-23T04:10:44Z",
+                                "author": {
+                                    "id": null,
+                                    "username": "iZCOFFEEROASTER",
+                                    "display_name": null,
+                                    "url": "https://x.com/iZCOFFEEROASTER",
+                                    "avatar_url": null,
+                                    "is_verified": null
+                                },
+                                "thumbnail_url": null,
+                                "metrics": {
+                                    "view_count": null,
+                                    "like_count": null,
+                                    "comment_count": null,
+                                    "share_count": null,
+                                    "repost_count": null,
+                                    "quote_count": null,
+                                    "save_count": null
+                                }
+                            },
+                            "hashtag": null,
+                            "sound": null,
+                            "place": null,
+                            "community": null,
+                            "details": null,
+                            "platform_specific": {},
+                            "approximate_fields": [],
+                            "unknown_fields": []
+                        },
+                        {
+                            "platform": "x",
+                            "type": "post",
+                            "position": 1,
+                            "url": "https://x.com/iZCOFFEEROASTER/status/1917471093310513324",
+                            "matched_url": "https://x.com/iZCOFFEEROASTER/status/1917471093310513324",
+                            "title": "iZ COFFEE ROASTER (@iZCOFFEEROASTER) on X",
+                            "snippet": "iZ COFFEE ROASTER@iZCOFFEEROASTERFollow · ロースタリー/カフェ 2023年11月9日オープン☕️営業時間 平日10〜18時 土曜12〜18時 月曜定休 日曜不定休 · Show more · iZ COFFEE…",
+                            "profile": null,
+                            "post": {
+                                "id": "1917471093310513324",
+                                "url": "https://x.com/iZCOFFEEROASTER/status/1917471093310513324",
+                                "title": null,
+                                "text": null,
+                                "published_at": "2025-04-30T06:48:28Z",
+                                "author": {
+                                    "id": null,
+                                    "username": "iZCOFFEEROASTER",
+                                    "display_name": "iZ COFFEE ROASTER",
+                                    "url": "https://x.com/iZCOFFEEROASTER",
+                                    "avatar_url": null,
+                                    "is_verified": null
+                                },
+                                "thumbnail_url": null,
+                                "metrics": {
+                                    "view_count": null,
+                                    "like_count": null,
+                                    "comment_count": null,
+                                    "share_count": null,
+                                    "repost_count": null,
+                                    "quote_count": null,
+                                    "save_count": null
+                                }
+                            },
+                            "hashtag": null,
+                            "sound": null,
+                            "place": null,
+                            "community": null,
+                            "details": null,
+                            "platform_specific": {},
+                            "approximate_fields": [
+                                "post.author.display_name"
+                            ],
+                            "unknown_fields": []
+                        }
+                    ],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.APDv1IiPJTzsZiGKQNusRe6p6g-ZBayREAsFlJxW2w69SCkveD8Ja3E6mRfmWLxkGaXa8TEXxn47wTN22Hk-j0o76icrfvWNKeDgu_9kMDv3ZJTEq5j7c2vHiA",
+                        "next_cursor_expires_at": "2026-12-09T12:23:01Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559b7574711d97e84b6152ebd58b",
+                        "platform": "x",
+                        "source": "web_search",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 976,
+                        "fetched_at": "2026-12-08T12:23:01Z",
+                        "input": null,
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

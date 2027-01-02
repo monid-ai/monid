@@ -1,0 +1,253 @@
+{
+    "name": "googlemaps-place-reviews",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/googlemaps/place_reviews?url=https://maps.google.com/?cid=3545819340560108778&limit=2: 200, source api; credits_charged 1; 2 items.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/googlemaps/place_reviews?url=https%3A%2F%2Fmaps.google.com%2F%3Fcid%3D3545819340560108778&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "platform": "googlemaps",
+                            "id": "Ci9DQUlRQUNvZENodHljRjlvT25rM2FFOW1iM281WkU1eloyRk5hMnhWV0ZoTllsRRAB",
+                            "product_id": null,
+                            "place": {
+                                "id": "ChIJCar0f49ZwokR6ozLV-dHNTE",
+                                "name": null,
+                                "url": "https://www.google.com/maps?cid=3545819340560108778",
+                                "address": null,
+                                "city": null,
+                                "country_code": null,
+                                "latitude": null,
+                                "longitude": null
+                            },
+                            "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25rM2FFOW1iM281WkU1eloyRk5hMnhWV0ZoTllsRRAB!2m1!1s0x0:0x313547e757cb8cea!3m1!1s2@1:CAIQACodChtycF9oOnk3aE9mb3o5ZE5zZ2FNa2xVWFhNYlE%7C%7C?hl=en-US",
+                            "rating": 5,
+                            "title": null,
+                            "text": "I was honestly skeptical at first because Katz’s is so popular, and I thought it might be overrated. But the moment I tried the pastrami sample, I completely changed my mind. The flavor was absolutely incredible!\n\nThe pastrami sandwich with cheese and mustard was an amazing combination, especially with a pickle on the side. The prices are definitely high for a sandwich, but the portions are massive, so I genuinely think you get your money’s worth.\n\nWe waited around 25 minutes outside and another",
+                            "language": "en",
+                            "author": {
+                                "id": "103582353305368112798",
+                                "username": null,
+                                "display_name": "Mert E. Zurnalı",
+                                "url": "https://www.google.com/maps/contrib/103582353305368112798",
+                                "avatar_url": "https://lh3.googleusercontent.com/a-/ALV-UjV3LwcfY5_QIehwLIcpF-qRqtkEv6Y5xScQOBMtjpgoAdnDsemTIg=s120-c-rp-mo-ba12-br100",
+                                "is_verified": null
+                            },
+                            "variant_id": null,
+                            "variant_title": null,
+                            "media": [
+                                {
+                                    "type": "video",
+                                    "url": "https://lh3.googleusercontent.com/gpms-cs-s/AM4Q-U9pX56zraNZ1jbRmfbNCHV6XwVIUEL79y7bcTSxLhI1I12Odi_OimC6wQfc3UMRi0NIGo80tlgCLjqbx7E7MA90sjf61qfMQD26Y_mjzHeo8XTcDk2vklUNPL5g0fwikMdyArkGy_Hr5MU=m37",
+                                    "expires_at": null,
+                                    "thumbnail_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe8j5NmL2wN-OoDMf-wZEHWYXt6XMsVDXneSS5g2sUM1_enMF8RAGw5zJIV55CafbmnvzYKc7oAM4VPZZGuIHdWwp5uxt6afyGH0vt0QbF1YyDcKxZGwTq_p4qctQN0bZFBXG0aZYa5os8=w1080-h1920-k-no",
+                                    "width": 1080,
+                                    "height": 1920,
+                                    "duration_ms": 4702,
+                                    "alt_text": null
+                                },
+                                {
+                                    "type": "image",
+                                    "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcO2cr5I-N_y0FEbb-gG79sTUIfQSi2JUpF3TvR_SyaSLGiI5Ln23N1dLIM18qlI-iKRdjss0J0eJ0TAj4T07uG889-_R7o2BRhB5jpzHz_7DUTCyQOxDD4PAGG-RndECo1ks_HjwmMZwcu=w3024-h4032-k-no",
+                                    "expires_at": null,
+                                    "thumbnail_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcO2cr5I-N_y0FEbb-gG79sTUIfQSi2JUpF3TvR_SyaSLGiI5Ln23N1dLIM18qlI-iKRdjss0J0eJ0TAj4T07uG889-_R7o2BRhB5jpzHz_7DUTCyQOxDD4PAGG-RndECo1ks_HjwmMZwcu=k-no",
+                                    "width": 3024,
+                                    "height": 4032,
+                                    "duration_ms": null,
+                                    "alt_text": null
+                                }
+                            ],
+                            "country_code": null,
+                            "is_verified_purchase": null,
+                            "is_incentivized": null,
+                            "published_at": "2026-10-08T16:36:49Z",
+                            "replies": [],
+                            "metrics": {
+                                "helpful_count": 1
+                            },
+                            "platform_specific": {
+                                "googlemaps": {
+                                    "author": {
+                                        "is_local_guide": true,
+                                        "local_guide_level": 7,
+                                        "review_count": 102,
+                                        "photo_count": 356
+                                    },
+                                    "edited_at": null,
+                                    "translated_text": null,
+                                    "translated_reply_text": null,
+                                    "origin": "Google",
+                                    "aspect_ratings": [
+                                        {
+                                            "key": "GUIDED_DINING_FOOD_ASPECT",
+                                            "name": "Food",
+                                            "rating": 5
+                                        },
+                                        {
+                                            "key": "GUIDED_DINING_SERVICE_ASPECT",
+                                            "name": "Service",
+                                            "rating": 5
+                                        }
+                                    ],
+                                    "visit_details": [
+                                        {
+                                            "key": "GUIDED_DINING_MODE",
+                                            "name": "Order type",
+                                            "values": [
+                                                "Dine in"
+                                            ]
+                                        },
+                                        {
+                                            "key": "GUIDED_DINING_MEAL_TYPE",
+                                            "name": "Meal type",
+                                            "values": [
+                                                "Lunch"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": []
+                        },
+                        {
+                            "platform": "googlemaps",
+                            "id": "Ci9DQUlRQUNvZENodHljRjlvT20xcVduUkRjbUphVVRSTWVtbE1hakIyUjFob2JrRRAB",
+                            "product_id": null,
+                            "place": {
+                                "id": "ChIJCar0f49ZwokR6ozLV-dHNTE",
+                                "name": null,
+                                "url": "https://www.google.com/maps?cid=3545819340560108778",
+                                "address": null,
+                                "city": null,
+                                "country_code": null,
+                                "latitude": null,
+                                "longitude": null
+                            },
+                            "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT20xcVduUkRjbUphVVRSTWVtbE1hakIyUjFob2JrRRAB!2m1!1s0x0:0x313547e757cb8cea!3m1!1s2@1:CAIQACodChtycF9oOm1qWnRDcmJaUTRMemlMajB2R1hobkE%7C%7C?hl=en-US",
+                            "rating": 5,
+                            "title": null,
+                            "text": "I’ve heard so much about Katz’s Delicatessen, and it’s been on my list of places to try whenever I visit New York. I finally got the chance to experience it during my NYC trip, and I can honestly say it did not disappoint!\n\nWhen we first arrived, there was quite a long line outside, but hey, I always believe that if a place has a line, there must be a good reason for it! We figured it was worth the wait, and thankfully, it was. Once we finally got inside, we headed straight to order their famous",
+                            "language": "en",
+                            "author": {
+                                "id": "108270676330739047627",
+                                "username": null,
+                                "display_name": "Rolly Uclaray",
+                                "url": "https://www.google.com/maps/contrib/108270676330739047627",
+                                "avatar_url": "https://lh3.googleusercontent.com/a-/ALV-UjWXS7zW-s_9mrrPMPk0XnMjnQhEqlKPzvk7hL8dx411nccvt6A=s120-c-rp-mo-ba12-br100",
+                                "is_verified": null
+                            },
+                            "variant_id": null,
+                            "variant_title": null,
+                            "media": [
+                                {
+                                    "type": "image",
+                                    "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeVu8hzJ3PkCyVD1whW8WYJRn_pfUdk7LAwXYy3CntTp-yDd9-8EmBqgEiOXtQFftC9Qx4ERMmFlrnVYs8c3h8TirD3KlZr8Uc8Olpv84zOUqpvdgCo2gSZ__tdfd0Chh7N18MjKhZLSYw=w2268-h4032-k-no",
+                                    "expires_at": null,
+                                    "thumbnail_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeVu8hzJ3PkCyVD1whW8WYJRn_pfUdk7LAwXYy3CntTp-yDd9-8EmBqgEiOXtQFftC9Qx4ERMmFlrnVYs8c3h8TirD3KlZr8Uc8Olpv84zOUqpvdgCo2gSZ__tdfd0Chh7N18MjKhZLSYw=k-no",
+                                    "width": 2268,
+                                    "height": 4032,
+                                    "duration_ms": null,
+                                    "alt_text": null
+                                },
+                                {
+                                    "type": "image",
+                                    "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcQru5aL-rB4Ng9KH472r9H03f9ii0cmq21XWufa7Q1SJmkA049LQpinjQ-mKLYchf8ZKGMFeAC09GGPWNNNdhbnhbqOtoE62buj4eQBQmC1XPMa0gt4jhLyx0JXpCxUMb-zSMr6Xo25Os=w1290-h2293-k-no",
+                                    "expires_at": null,
+                                    "thumbnail_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcQru5aL-rB4Ng9KH472r9H03f9ii0cmq21XWufa7Q1SJmkA049LQpinjQ-mKLYchf8ZKGMFeAC09GGPWNNNdhbnhbqOtoE62buj4eQBQmC1XPMa0gt4jhLyx0JXpCxUMb-zSMr6Xo25Os=k-no",
+                                    "width": 1290,
+                                    "height": 2293,
+                                    "duration_ms": null,
+                                    "alt_text": null
+                                }
+                            ],
+                            "country_code": null,
+                            "is_verified_purchase": null,
+                            "is_incentivized": null,
+                            "published_at": "2026-11-10T01:19:16Z",
+                            "replies": [],
+                            "metrics": {
+                                "helpful_count": 0
+                            },
+                            "platform_specific": {
+                                "googlemaps": {
+                                    "author": {
+                                        "is_local_guide": true,
+                                        "local_guide_level": 6,
+                                        "review_count": 57,
+                                        "photo_count": 425
+                                    },
+                                    "edited_at": null,
+                                    "translated_text": null,
+                                    "translated_reply_text": null,
+                                    "origin": "Google",
+                                    "aspect_ratings": [
+                                        {
+                                            "key": "GUIDED_DINING_FOOD_ASPECT",
+                                            "name": "Food",
+                                            "rating": 5
+                                        },
+                                        {
+                                            "key": "GUIDED_DINING_SERVICE_ASPECT",
+                                            "name": "Service",
+                                            "rating": 5
+                                        }
+                                    ],
+                                    "visit_details": [
+                                        {
+                                            "key": "GUIDED_DINING_MEAL_TYPE",
+                                            "name": "Meal type",
+                                            "values": [
+                                                "Lunch"
+                                            ]
+                                        },
+                                        {
+                                            "key": "GUIDED_DINING_PRICE_RANGE",
+                                            "name": "Price per person",
+                                            "values": [
+                                                "$30–40"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": []
+                        }
+                    ],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.ACXfD0QaefFhhvc6SZtuXia7ir-OGgJi9eNTXYW3njeOxl9f-zW9PB82P1QD9AQZN81DzMxlPXJtUqNfX7DpkPvDZgfB124ohb5ZwE6WuRrLAcZMnfC6j3PD6OaZqSMX1VCgFsO0n1c2V4B-C868Sa6Fu4khZDk",
+                        "next_cursor_expires_at": "2026-12-09T12:24:23Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559cb7ea7994b157c87994f138e9",
+                        "platform": "googlemaps",
+                        "source": "api",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 384,
+                        "fetched_at": "2026-12-08T12:24:23Z",
+                        "input": {
+                            "kind": "place",
+                            "id": "ChIJCar0f49ZwokR6ozLV-dHNTE",
+                            "url": "https://www.google.com/maps?cid=3545819340560108778"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

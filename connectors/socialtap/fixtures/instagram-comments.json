@@ -1,0 +1,111 @@
+{
+    "name": "instagram-comments",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/instagram/comments?url=https://www.instagram.com/p/DeuOR-CjKE9/&limit=2: 200, source api; credits_charged 1; 2 items.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/instagram/comments?url=https%3A%2F%2Fwww.instagram.com%2Fp%2FDeuOR-CjKE9%2F&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "platform": "instagram",
+                            "id": "18134611207698719",
+                            "post_id": "DeuOR-CjKE9",
+                            "parent_id": null,
+                            "url": "https://www.instagram.com/p/DeuOR-CjKE9/c/18134611207698719/",
+                            "text": "❤️❤️❤️",
+                            "author": {
+                                "id": "46656060648",
+                                "username": "koalabearspam",
+                                "display_name": null,
+                                "url": "https://www.instagram.com/koalabearspam/",
+                                "avatar_url": "https://scontent-phl2-1.cdninstagram.com/v/t51.82787-19/828480580_18096150926556649_4405641198736957876_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=GEScYTHpfcd3WkpAALThigJU_yM9bmNDAQAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy44NTAuQzMifQ%3D%3D&_nc_ohc=Rjv3nj3G5TQQ7kNvwF3fsdl&_nc_oc=Adr_7P5lPHQN8Hk-q7BSLfDjMxFpAt82SyQn7R5dVHLfjeg-D3zZXPzZQPtkkr9mqHE&_nc_zt=24&_nc_ht=scontent-phl2-1.cdninstagram.com&_nc_gid=bwLAldZ-O",
+                                "is_verified": false
+                            },
+                            "published_at": "2026-12-07T22:10:53Z",
+                            "edited_at": null,
+                            "is_edited": null,
+                            "is_pinned": null,
+                            "is_liked_by_author": null,
+                            "is_by_post_author": false,
+                            "metrics": {
+                                "like_count": 0,
+                                "reply_count": null
+                            },
+                            "platform_specific": {
+                                "instagram": {
+                                    "gif_url": null
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": []
+                        },
+                        {
+                            "platform": "instagram",
+                            "id": "18167998537494311",
+                            "post_id": "DeuOR-CjKE9",
+                            "parent_id": null,
+                            "url": "https://www.instagram.com/p/DeuOR-CjKE9/c/18167998537494311/",
+                            "text": "Nat Geo's Best of the World lists have a habit of turning quiet places into bucket-list stars overnight — which of these 2027 picks surprised you most?",
+                            "author": {
+                                "id": "71915514542",
+                                "username": "moose.world162",
+                                "display_name": null,
+                                "url": "https://www.instagram.com/moose.world162/",
+                                "avatar_url": "https://scontent-phl2-1.cdninstagram.com/v/t51.82787-19/883492846_17905615836394543_4521792494736830043_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=GO4HqTQvtGkPEJ0-AFvu0ARRosA_bmNDAQAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=hRqonLOAwzYQ7kNvwEuatBV&_nc_oc=AdqFGGWcymJtCmPmti9MmQrxiiqIr2pp7O6F0XEsID8Nf7ux_iePLUly9nY3VQpAzhE&_nc_zt=24&_nc_ht=scontent-phl2-1.cdninstagram.com&_nc_gid=bwLAldZ-ON_",
+                                "is_verified": false
+                            },
+                            "published_at": "2026-12-06T09:25:35Z",
+                            "edited_at": null,
+                            "is_edited": null,
+                            "is_pinned": null,
+                            "is_liked_by_author": null,
+                            "is_by_post_author": false,
+                            "metrics": {
+                                "like_count": 0,
+                                "reply_count": null
+                            },
+                            "platform_specific": {
+                                "instagram": {
+                                    "gif_url": null
+                                }
+                            },
+                            "approximate_fields": [],
+                            "unknown_fields": []
+                        }
+                    ],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.AETf_658aKlX6LeuD-pQSwTQK-zCjoehHs_1m7C9lLj58HfeXVPzA2s0oOHwCb_IzkqYouuffbY-mJYVlnyPm0a0U2QiLMFk0V5YZtKY6bfcDJUW4XhAZRmE6Ssul4xxezK6ooKk_mymfGdoblbHdHX0ZuyrSdQ",
+                        "next_cursor_expires_at": "2026-12-09T12:22:23Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559adfb17cdfb0ab1af25c094433",
+                        "platform": "instagram",
+                        "source": "api",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 877,
+                        "fetched_at": "2026-12-08T12:22:23Z",
+                        "input": {
+                            "kind": "post",
+                            "id": "DeuOR-CjKE9",
+                            "url": "https://www.instagram.com/p/DeuOR-CjKE9/"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

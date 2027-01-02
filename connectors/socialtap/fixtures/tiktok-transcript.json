@@ -1,0 +1,63 @@
+{
+    "name": "tiktok-transcript",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/tiktok/transcript?url=https://www.tiktok.com/@hankgreen1/video/7047596209028074758: 200, source captions; credits_charged 1.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/tiktok/transcript?url=https%3A%2F%2Fwww.tiktok.com%2F%40hankgreen1%2Fvideo%2F7047596209028074758"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": {
+                        "platform": "tiktok",
+                        "id": "7047596209028074758",
+                        "url": "https://www.tiktok.com/@hankgreen1/video/7047596209028074758",
+                        "language": "en",
+                        "source": "captions",
+                        "is_auto_generated": false,
+                        "available_languages": [
+                            "en"
+                        ],
+                        "duration_ms": 21000,
+                        "segments": [
+                            {
+                                "start_ms": 44,
+                                "end_ms": 704,
+                                "text": "One of the things"
+                            },
+                            {
+                                "start_ms": 704,
+                                "end_ms": 1843,
+                                "text": "I don't love about our society"
+                            }
+                        ],
+                        "text": "One of the things I don't love about our society and don't get me wrong, there's lots of things. One of the things, though, is that you can definitely have a tippity top but as far as I can tell you cannot have a bippity bottom. Who decided this, right? Can we undecide it? I think we need bippity bottoms.",
+                        "platform_specific": {}
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559a90767c5caeaab65757132b87",
+                        "platform": "tiktok",
+                        "source": "captions",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 2467,
+                        "fetched_at": "2026-12-08T12:22:04Z",
+                        "input": {
+                            "kind": "video",
+                            "id": "7047596209028074758",
+                            "url": "https://www.tiktok.com/@hankgreen1/video/7047596209028074758"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

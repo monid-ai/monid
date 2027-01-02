@@ -1,0 +1,114 @@
+{
+    "name": "facebook-post",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/facebook/post?url=https://www.facebook.com/reel/4075684206061398/: 200, source page; credits_charged 1.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/facebook/post?url=https%3A%2F%2Fwww.facebook.com%2Freel%2F4075684206061398%2F"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": {
+                        "platform": "facebook",
+                        "id": "1670768087751894",
+                        "url": "https://www.facebook.com/reel/4075684206061398/",
+                        "type": "video",
+                        "platform_type": "reel",
+                        "title": null,
+                        "text": "NASA astronaut Anil Menon and Canadian Space Agency astronaut Joshua Kutryk are getting ready to head out of the International Space Station!\n \nAt this point, they have donned spacesuits called Extravehicular Mobility Units (EMUs), which contain all the protections and life support systems needed to venture into the vacuum of space. Menon's suit is marked with red stripes, and Kutryk's is unmarked.\n \nTune into today's spacewalk: https://www.youtube.com/live/hv867HnY4j4",
+                        "link_url": null,
+                        "language": null,
+                        "published_at": "2026-10-29T11:48:37Z",
+                        "author": {
+                            "id": "100044561550831",
+                            "username": "NASA",
+                            "display_name": "NASA - National Aeronautics and Space Administration",
+                            "url": "https://www.facebook.com/NASA",
+                            "avatar_url": "https://scontent-atl3-2.xx.fbcdn.net/v/t39.30808-1/243095782_416661036495945_3843362260429099279_n.png?stp=cp0_dst-png&cstp=mx800x800&ctp=s80x80&_nc_cat=1&ccb=1-7&_nc_sid=2d3e12&_nc_ohc=mjiV-ImQgigQ7kNvwGjlwfo&_nc_oc=AdpSUH2SBweUfLNshl0nbM8WdvCaDWdMtdac2Ns2iy8h2VTcooWa2RCrTW-5ndJ7F-M&_nc_zt=24&_nc_ht=scontent-atl3-2.xx&_nc_gid=jEdpo2ZLy2ANjE2Z-RRi8g&_nc_ss=7b389&oh=00_AQXv79rsGT4Er3nK_kSNILAHsRxKD95ZABbWK9L5VValTw&oe=6B1DBAD5",
+                            "is_verified": true
+                        },
+                        "coauthors": [],
+                        "duration_ms": 39381,
+                        "thumbnail_url": "https://scontent-atl3-1.xx.fbcdn.net/v/t15.5256-10/877658791_1832631854542515_4430770165954872904_n.jpg?stp=dst-jpg_tt6&cstp=mx1920x1080&ctp=s960x960&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=50ce42&_nc_ohc=GkoVZu8keTAQ7kNvwGhaxog&_nc_oc=AdoAwoZ9w70FgHTiAg2cvr8uMP_0ZLK6X5DlpjVgZiZWM3E-PTicE5pJ7z2NoWJyOHk&_nc_zt=23&_nc_ht=scontent-atl3-1.xx&_nc_gid=jEdpo2ZLy2ANjE2Z-RRi8g&_nc_ss=7b389&oh=00_AQXPHOGMiNHOCs7VHr8lApO9Nukiy3wujVUJvf3U_wz51Q&oe=6B1DAF7C",
+                        "media": [
+                            {
+                                "type": "video",
+                                "url": "https://video-atl3-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQMS1Kmor5hpvEHAtxe3lVPcxOt4prhHPFgKMLcPxvBSvELFTPbkpMPfDvKx8gg5c4VOCCZrgCV0tzqv9ahLzz1s3O0N2Cdf2DaUFGeUSO0WTA.mp4?_nc_cat=106&_nc_sid=5e9851&_nc_ht=video-atl3-2.xx.fbcdn.net&_nc_ohc=RKBlFAtEwocQ7kNvwEUzQXq&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMTI4MC5kYXNoX2gyNjQtYmFzaWMtZ2VuMl83MjBwIiwieHB2X2Fzc2V0X2lkIjozMDM5OTUzODMzMDYzNzgwLCJhc3NldF9hZ2VfZGF5cyI6NDAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjozOSwid2F0Y2hfdGltZV9",
+                                "expires_at": "2026-12-12T20:42:30Z",
+                                "thumbnail_url": "https://scontent-atl3-1.xx.fbcdn.net/v/t15.5256-10/877658791_1832631854542515_4430770165954872904_n.jpg?stp=dst-jpg_tt6&cstp=mx1920x1080&ctp=s960x960&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=50ce42&_nc_ohc=GkoVZu8keTAQ7kNvwGhaxog&_nc_oc=AdoAwoZ9w70FgHTiAg2cvr8uMP_0ZLK6X5DlpjVgZiZWM3E-PTicE5pJ7z2NoWJyOHk&_nc_zt=23&_nc_ht=scontent-atl3-1.xx&_nc_gid=jEdpo2ZLy2ANjE2Z-RRi8g&_nc_ss=7b389&oh=00_AQXPHOGMiNHOCs7VHr8lApO9Nukiy3wujVUJvf3U_wz51Q&oe=6B1DAF7C",
+                                "width": 3840,
+                                "height": 2160,
+                                "duration_ms": 39381,
+                                "alt_text": null
+                            }
+                        ],
+                        "hashtags": [],
+                        "mentions": [
+                            "CanadianSpaceAgency",
+                            "ISS"
+                        ],
+                        "sound": null,
+                        "is_pinned": null,
+                        "is_sponsored": null,
+                        "is_nsfw": null,
+                        "rank": null,
+                        "metrics": {
+                            "view_count": 336625,
+                            "like_count": 2233,
+                            "comment_count": 130,
+                            "share_count": null,
+                            "repost_count": null,
+                            "quote_count": null,
+                            "save_count": null
+                        },
+                        "platform_specific": {
+                            "facebook": {
+                                "feedback_id": "ZmVlZGJhY2s6cGZiaWQwMmdjbm9NN0s5UUhVQk1RTkRMNWhzQ1J3RmF1OHlZeUJZNnp0OU1IdHRvcVoySlFqdXdZbmtKVG5uWkdhNWhoaEJs",
+                                "video_id": "4075684206061398",
+                                "reactions": [
+                                    {
+                                        "type": "like",
+                                        "count": 1930
+                                    },
+                                    {
+                                        "type": "love",
+                                        "count": 234
+                                    }
+                                ],
+                                "shared_post": null,
+                                "link": null,
+                                "group": null,
+                                "listing": null,
+                                "is_attachment_unavailable": null
+                            }
+                        },
+                        "approximate_fields": [],
+                        "unknown_fields": []
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559bf66073d0a5f82e2c9a470889",
+                        "platform": "facebook",
+                        "source": "page",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 1490,
+                        "fetched_at": "2026-12-08T12:23:35Z",
+                        "input": {
+                            "kind": "video",
+                            "id": "1670768087751894",
+                            "url": "https://www.facebook.com/reel/4075684206061398/"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

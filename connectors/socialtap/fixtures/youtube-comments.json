@@ -1,0 +1,108 @@
+{
+    "name": "youtube-comments",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/youtube/comments?url=https://www.youtube.com/watch?v=jNQXAC9IVRw&limit=2: 200, source api; credits_charged 1; 2 items.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/youtube/comments?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "platform": "youtube",
+                            "id": "UgzuC3zzpRZkjc5Qzsd4AaABAg",
+                            "post_id": "jNQXAC9IVRw",
+                            "parent_id": null,
+                            "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw&lc=UgzuC3zzpRZkjc5Qzsd4AaABAg",
+                            "text": "We're so honored that the first ever YouTube video was filmed here!",
+                            "author": {
+                                "id": "UCC5NfQ6Mf0dq_eEwv4P_hWA",
+                                "username": "SanDiegoZoo",
+                                "display_name": null,
+                                "url": "https://www.youtube.com/channel/UCC5NfQ6Mf0dq_eEwv4P_hWA",
+                                "avatar_url": "https://yt3.ggpht.com/i8RqA9tYqbbnOi4mlnYEY7IR3kXAoDqQbM_5Sfzw7OjTubiGsOaTdlrIZmj-I0q0Vup68eqs=s88-c-k-c0x00ffffff-no-rj",
+                                "is_verified": true
+                            },
+                            "published_at": "2020-12-08T12:22:42Z",
+                            "edited_at": null,
+                            "is_edited": false,
+                            "is_pinned": true,
+                            "is_liked_by_author": true,
+                            "is_by_post_author": false,
+                            "metrics": {
+                                "like_count": 4800000,
+                                "reply_count": 1000
+                            },
+                            "platform_specific": {},
+                            "approximate_fields": [
+                                "published_at",
+                                "metrics.like_count"
+                            ],
+                            "unknown_fields": []
+                        },
+                        {
+                            "platform": "youtube",
+                            "id": "Ugzm8-Fe8Ji5VdSE_TV4AaABAg",
+                            "post_id": "jNQXAC9IVRw",
+                            "parent_id": null,
+                            "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw&lc=Ugzm8-Fe8Ji5VdSE_TV4AaABAg",
+                            "text": "2026 asemble",
+                            "author": {
+                                "id": "UCjroILoF4b5J5eptcETL7pA",
+                                "username": "Ameyamr-f2n",
+                                "display_name": null,
+                                "url": "https://www.youtube.com/channel/UCjroILoF4b5J5eptcETL7pA",
+                                "avatar_url": "https://yt3.ggpht.com/DNyda8XP9u5TpkOR-EHZJnOa3IIl320aB7nHHVgM-qIdZLDu__sZJZMAifB67wjticTLWU-72Q=s88-c-k-c0x00ffffff-no-rj",
+                                "is_verified": false
+                            },
+                            "published_at": "2026-12-08T12:21:42Z",
+                            "edited_at": null,
+                            "is_edited": false,
+                            "is_pinned": false,
+                            "is_liked_by_author": false,
+                            "is_by_post_author": false,
+                            "metrics": {
+                                "like_count": 0,
+                                "reply_count": 0
+                            },
+                            "platform_specific": {},
+                            "approximate_fields": [
+                                "published_at"
+                            ],
+                            "unknown_fields": []
+                        }
+                    ],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.AJ18PNmkiy_0CwlHpG1c8BidR4CjK7CLE0cLm0bvKn9rQgH4XGEYxfuErIBdl-7mIVtciMGz3RTQgXw7IfJ6f3rcr67VXml5GMQ8JSkX9F9T-3xijekNfaRsjRoEkvVQByfMZm1t6LKcD3k_Ryv3_TNf-Zy_NOY",
+                        "next_cursor_expires_at": "2026-12-08T13:22:42Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559b2d5b7852a520bc72674d036f",
+                        "platform": "youtube",
+                        "source": "api",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 268,
+                        "fetched_at": "2026-12-08T12:22:42Z",
+                        "input": {
+                            "kind": "video",
+                            "id": "jNQXAC9IVRw",
+                            "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

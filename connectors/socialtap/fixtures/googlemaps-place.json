@@ -1,0 +1,162 @@
+{
+    "name": "googlemaps-place",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/googlemaps/place?url=ChIJV7QQ6kdZwokRax4615zpSGU: 200, source api; credits_charged 1.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/googlemaps/place?url=ChIJV7QQ6kdZwokRax4615zpSGU"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": {
+                        "platform": "googlemaps",
+                        "id": "ChIJV7QQ6kdZwokRax4615zpSGU",
+                        "name": "Le Bernardin",
+                        "url": "https://www.google.com/maps?cid=7298340055988969067",
+                        "type": "venue",
+                        "category": "French restaurant",
+                        "categories": [
+                            "French restaurant",
+                            "Fine dining restaurant"
+                        ],
+                        "description": "Elite French restaurant offers chef Eric Ripert's refined seafood, expert service & luxurious decor.",
+                        "address": "155 W 51st St, New York, NY 10019",
+                        "city": "New York",
+                        "region": "New York",
+                        "postal_code": "10019",
+                        "country_code": "US",
+                        "latitude": 40.7614218,
+                        "longitude": -73.9817558,
+                        "phone": "(212) 554-1515",
+                        "website_url": "https://www.le-bernardin.com/home",
+                        "price_range": null,
+                        "rating": 4.6,
+                        "is_claimed": false,
+                        "business_status": "operational",
+                        "opening_hours": [
+                            {
+                                "day": "monday",
+                                "hours": "12–2:30 PM, 5–10:30 PM",
+                                "periods": [
+                                    {
+                                        "open": "12:00",
+                                        "close": "14:30"
+                                    },
+                                    {
+                                        "open": "17:00",
+                                        "close": "22:30"
+                                    }
+                                ]
+                            },
+                            {
+                                "day": "tuesday",
+                                "hours": "12–2:30 PM, 5–10:30 PM",
+                                "periods": [
+                                    {
+                                        "open": "12:00",
+                                        "close": "14:30"
+                                    },
+                                    {
+                                        "open": "17:00",
+                                        "close": "22:30"
+                                    }
+                                ]
+                            }
+                        ],
+                        "parent": null,
+                        "images": [
+                            {
+                                "type": "image",
+                                "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLclqrAqljQKTOw5AlP7wkp9O2Pm5NYzqk5urWSfj0DmF49IPQgPY2QzT1FnjNEcpYJ2nIzcdu7VPt-l1rDwx3iuzf7N72mPV7pPWPo8BboVrxde8BWWUjpt44c84i_4ZuJQKYa3TkIv8pZ8=w1448-h1086-k-no",
+                                "expires_at": null,
+                                "thumbnail_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLclqrAqljQKTOw5AlP7wkp9O2Pm5NYzqk5urWSfj0DmF49IPQgPY2QzT1FnjNEcpYJ2nIzcdu7VPt-l1rDwx3iuzf7N72mPV7pPWPo8BboVrxde8BWWUjpt44c84i_4ZuJQKYa3TkIv8pZ8=w160-h120-k-no",
+                                "width": 1448,
+                                "height": 1086,
+                                "duration_ms": null,
+                                "alt_text": null
+                            }
+                        ],
+                        "account": null,
+                        "metrics": {
+                            "post_count": null,
+                            "review_count": 4715,
+                            "image_count": 16021
+                        },
+                        "platform_specific": {
+                            "googlemaps": {
+                                "feature_id": "0x89c25947ea10b457:0x6548e99cd73a1e6b",
+                                "cid": "7298340055988969067",
+                                "kgmid": "/m/02qsq9d",
+                                "category_id": "gcid:french_restaurant",
+                                "street_address": "155 W 51st St",
+                                "neighborhood": "Manhattan",
+                                "plus_code": "87G8Q269+H7",
+                                "time_zone": "America/New_York",
+                                "price_text": null,
+                                "rating_distribution": {
+                                    "one_star_count": 156,
+                                    "two_star_count": 109,
+                                    "three_star_count": 219,
+                                    "four_star_count": 467,
+                                    "five_star_count": 3764
+                                },
+                                "review_topics": [
+                                    {
+                                        "name": "Chef Ripert",
+                                        "review_count": 105
+                                    },
+                                    {
+                                        "name": "tasting menu",
+                                        "review_count": 319
+                                    }
+                                ],
+                                "attributes": [
+                                    {
+                                        "id": "/geo/type/establishment_poi/has_wheelchair_accessible_entrance",
+                                        "section": "Accessibility",
+                                        "name": "Wheelchair accessible entrance",
+                                        "is_available": true
+                                    },
+                                    {
+                                        "id": "/geo/type/establishment_poi/has_wheelchair_accessible_restroom",
+                                        "section": "Accessibility",
+                                        "name": "Wheelchair accessible restroom",
+                                        "is_available": true
+                                    }
+                                ],
+                                "reservation_url": "https://party-request.tripleseat.com/venues/p48IOOFz/",
+                                "other_hours": []
+                            }
+                        },
+                        "approximate_fields": [
+                            "rating"
+                        ],
+                        "unknown_fields": []
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559c95a27d9b8bfc9f0e718a4f6f",
+                        "platform": "googlemaps",
+                        "source": "api",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 447,
+                        "fetched_at": "2026-12-08T12:24:14Z",
+                        "input": {
+                            "kind": "place",
+                            "id": "ChIJV7QQ6kdZwokRax4615zpSGU",
+                            "url": "https://www.google.com/maps?cid=7298340055988969067"
+                        },
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}

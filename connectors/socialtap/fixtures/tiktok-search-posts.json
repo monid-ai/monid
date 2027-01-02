@@ -1,0 +1,228 @@
+{
+    "name": "tiktok-search-posts",
+    "description": "Recorded live 2026-12-08 with deno task record (arrays capped at 2, strings at 500 characters), then minimized: meta.credits_remaining, the operating account's balance, replaced with 1000. GET /v1/tiktok/search_posts?query=cooking&limit=2: 200, source api; credits_charged 1; 2 items.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://socialtap.dev/v1/tiktok/search_posts?query=cooking&limit=2"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "data": [
+                        {
+                            "platform": "tiktok",
+                            "id": "7712807899239582998",
+                            "url": "https://www.tiktok.com/@cookrate.com/video/7712807899239582998",
+                            "type": "video",
+                            "platform_type": "video",
+                            "title": null,
+                            "text": "Salmon prepared in a completely unusual way! The result will surprise you! Ingredients yolks: 300 g (11 oz) salmon: 2 kg (4 lb) flour: 300 g (11 oz) vegetable oil: 100 ml (3.4 fl oz) onion: 1 pc mushrooms: 4 pc garlic: 1 pc red bell pepper: 1 pc spinach: 20 g (0.7 oz) salt: 2 g (0.1 oz) black pepper: 2 g (0.1 oz) cheese cream: 30 g (1.1 oz) cooking cream: 200 g (7.1 oz) lemon: 1 pc potatoes: 500 g (18 oz) water: 1 l (34 pt) salt: 2 g (0.1 oz) garlic powder: 2 g (0.1 oz) butter: 40 g (1.4 oz) coo",
+                            "link_url": null,
+                            "language": null,
+                            "published_at": "2026-11-28T10:05:00Z",
+                            "author": {
+                                "id": "7266867725028033568",
+                                "username": "cookrate.com",
+                                "display_name": "Cookrate",
+                                "url": "https://www.tiktok.com/@cookrate.com",
+                                "avatar_url": "https://p16-common-sign.tiktokcdn-us.com/tos-useast2a-avt-0068-euttp/3acdd9e59483481a48ddcf4c07cea144~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=f4f51c18&x-expires=1796904000&x-signature=cR%2FRvcQy%2FZl97qVwQ1MQh0J3Qho%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                                "is_verified": false
+                            },
+                            "coauthors": [],
+                            "duration_ms": 147000,
+                            "thumbnail_url": "https://p16-common-sign.tiktokcdn-us.com/tos-no1a-p-0037-no/oYeSVrA7CA6ECyhRFAQAa3Xfqnqg1FIDAlkCUW~tplv-tiktokx-origin.image?dr=9636&x-expires=1796904000&x-signature=MEafgtT8ej%2FXhDnYs2r0poo9z4U%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast8",
+                            "media": [
+                                {
+                                    "type": "video",
+                                    "url": null,
+                                    "expires_at": null,
+                                    "thumbnail_url": "https://p16-common-sign.tiktokcdn-us.com/tos-no1a-p-0037-no/oYeSVrA7CA6ECyhRFAQAa3Xfqnqg1FIDAlkCUW~tplv-tiktokx-origin.image?dr=9636&x-expires=1796904000&x-signature=MEafgtT8ej%2FXhDnYs2r0poo9z4U%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast8",
+                                    "width": 576,
+                                    "height": 1024,
+                                    "duration_ms": 147000,
+                                    "alt_text": null
+                                }
+                            ],
+                            "hashtags": [],
+                            "mentions": [],
+                            "sound": {
+                                "id": "7712807974885133078",
+                                "url": "https://www.tiktok.com/music/-7712807974885133078",
+                                "title": "original sound - Cookrate",
+                                "author_name": "Cookrate",
+                                "authors": [],
+                                "is_original": false,
+                                "duration_ms": 147000,
+                                "cover_url": "https://p16-common-sign.tiktokcdn-us.com/tos-useast2a-avt-0068-euttp/3acdd9e59483481a48ddcf4c07cea144~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=f4f51c18&x-expires=1796904000&x-signature=cR%2FRvcQy%2FZl97qVwQ1MQh0J3Qho%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                                "play_url": "https://v16m.tiktokcdn-us.com/95f4c8594154d36dbc81785b830120a6/6b184b63/video/tos/no1a/tos-no1a-v-2370-no/ogjKCh8y4MBLICJxcaGLMfQZRwi1kABI1IVEQi/?a=1233&bti=ODszNWYuMDE6&&bt=125&ft=GSDrKInz7ThatUUVXq8Zmo&mime_type=audio_mpeg&rc=NjM2ZmU6NWc7aTc3MzMzO0BpajtvZm85cnhwZjMzbzU8NUAyY2FeXy1hXi0xMC8zMS4tYSM1bF5mMmRjXzFhLS1kMTFzcw%3D%3D&vvpl=1&l=202612081222077C5DEF4779589E05915B&btag=e00090000",
+                                "metrics": {
+                                    "post_count": null
+                                }
+                            },
+                            "is_pinned": null,
+                            "is_sponsored": null,
+                            "is_nsfw": null,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": 1900000,
+                                "like_count": 41200,
+                                "comment_count": 631,
+                                "share_count": 9295,
+                                "repost_count": null,
+                                "quote_count": null,
+                                "save_count": 12165
+                            },
+                            "platform_specific": {
+                                "tiktok": {
+                                    "author_sec_uid": "MS4wLjABAAAArnbpj1uwaxy8EWMv4bUBVsVMB08wn2EAkFkr-oe-HET5RLVzJ-XSxPm9UzFDPdEM",
+                                    "country_code": null,
+                                    "is_ad": null,
+                                    "is_ai_generated": false,
+                                    "location": null,
+                                    "music": {
+                                        "id": "7712807974885133078",
+                                        "title": "original sound - Cookrate",
+                                        "author_name": "Cookrate",
+                                        "is_original": false,
+                                        "duration_ms": 147000,
+                                        "cover_url": "https://p16-common-sign.tiktokcdn-us.com/tos-useast2a-avt-0068-euttp/3acdd9e59483481a48ddcf4c07cea144~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=f4f51c18&x-expires=1796904000&x-signature=cR%2FRvcQy%2FZl97qVwQ1MQh0J3Qho%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                                        "play_url": "https://v16m.tiktokcdn-us.com/95f4c8594154d36dbc81785b830120a6/6b184b63/video/tos/no1a/tos-no1a-v-2370-no/ogjKCh8y4MBLICJxcaGLMfQZRwi1kABI1IVEQi/?a=1233&bti=ODszNWYuMDE6&&bt=125&ft=GSDrKInz7ThatUUVXq8Zmo&mime_type=audio_mpeg&rc=NjM2ZmU6NWc7aTc3MzMzO0BpajtvZm85cnhwZjMzbzU8NUAyY2FeXy1hXi0xMC8zMS4tYSM1bF5mMmRjXzFhLS1kMTFzcw%3D%3D&vvpl=1&l=202612081222077C5DEF4779589E05915B&btag=e00090000"
+                                    },
+                                    "author_follower_count": null,
+                                    "board": null,
+                                    "story_expires_at": null
+                                }
+                            },
+                            "approximate_fields": [
+                                "metrics.view_count",
+                                "metrics.like_count"
+                            ],
+                            "unknown_fields": [
+                                "sound.authors"
+                            ]
+                        },
+                        {
+                            "platform": "tiktok",
+                            "id": "7709210100644236574",
+                            "url": "https://www.tiktok.com/@cooking_recipescr/video/7709210100644236574",
+                            "type": "video",
+                            "platform_type": "video",
+                            "title": null,
+                            "text": "#recipes #easyrecipe #cooking #dinnerideas #yummyfood #dinnermadeeasy #homecooking #homecookingusa #cookathome #cookingtiktok #recipesoftiktok #tiktokfood #foodie #foodieusa #foodlover #foodloverusa #foodinspo #foodinspiration #dailycooking #kitchenlife #homechef #quickrecipes",
+                            "link_url": null,
+                            "language": null,
+                            "published_at": "2026-11-17T18:27:43Z",
+                            "author": {
+                                "id": "7352666564073833515",
+                                "username": "cooking_recipescr",
+                                "display_name": "cooking_recipescr",
+                                "url": "https://www.tiktok.com/@cooking_recipescr",
+                                "avatar_url": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/7352667004160966699~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=c6252960&x-expires=1796904000&x-signature=nBWvFhITBkbCYdCCR85IQVeU%2Fwo%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                                "is_verified": false
+                            },
+                            "coauthors": [],
+                            "duration_ms": 2102000,
+                            "thumbnail_url": "https://p19-common-sign.tiktokcdn-us.com/tos-useast8-p-85c255-tx2/osRHc3v8EABEBI0Cg7vManBpAiALRiQISVyo2~tplv-tiktokx-origin.image?dr=9636&x-expires=1796904000&x-signature=Tf%2BlHsiTzNW6KPE%2B9qdgRI4MuGc%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast8",
+                            "media": [
+                                {
+                                    "type": "video",
+                                    "url": null,
+                                    "expires_at": null,
+                                    "thumbnail_url": "https://p19-common-sign.tiktokcdn-us.com/tos-useast8-p-85c255-tx2/osRHc3v8EABEBI0Cg7vManBpAiALRiQISVyo2~tplv-tiktokx-origin.image?dr=9636&x-expires=1796904000&x-signature=Tf%2BlHsiTzNW6KPE%2B9qdgRI4MuGc%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast8",
+                                    "width": 720,
+                                    "height": 1280,
+                                    "duration_ms": 2102000,
+                                    "alt_text": null
+                                }
+                            ],
+                            "hashtags": [
+                                "recipes",
+                                "easyrecipe"
+                            ],
+                            "mentions": [],
+                            "sound": {
+                                "id": "7709210510683573023",
+                                "url": "https://www.tiktok.com/music/-7709210510683573023",
+                                "title": "original sound",
+                                "author_name": "cooking_recipescr",
+                                "authors": [],
+                                "is_original": false,
+                                "duration_ms": 2064000,
+                                "cover_url": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/7352667004160966699~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=c6252960&x-expires=1796904000&x-signature=nBWvFhITBkbCYdCCR85IQVeU%2Fwo%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                                "play_url": "https://v16m.tiktokcdn-us.com/d8ecb27b319c18e0b76a5948d9cf0997/6b1852e0/video/tos/useast8/tos-useast8-v-27dcd7-tx2/osmHaQ9uJeAIFADrITULIwieIF7efA052AGPQn/?a=1233&bti=ODszNWYuMDE6&&bt=125&ft=GSDrKInz7ThatUUVXq8Zmo&mime_type=audio_mpeg&rc=MzV3eXk5cjo8ZTMzaTU8NEBpMzV3eXk5cjo8ZTMzaTU8NEBmL2I2MmRrcHJhLS1kMTJzYSNmL2I2MmRrcHJhLS1kMTJzcw%3D%3D&vvpl=1&l=202612081222077C5DEF4779589E05915B&btag=e00068000",
+                                "metrics": {
+                                    "post_count": null
+                                }
+                            },
+                            "is_pinned": null,
+                            "is_sponsored": null,
+                            "is_nsfw": null,
+                            "rank": null,
+                            "metrics": {
+                                "view_count": 1100000,
+                                "like_count": 11100,
+                                "comment_count": 2099,
+                                "share_count": 1056,
+                                "repost_count": null,
+                                "quote_count": null,
+                                "save_count": 1900
+                            },
+                            "platform_specific": {
+                                "tiktok": {
+                                    "author_sec_uid": "MS4wLjABAAAA9RLA_aJw3o-9lGAAgNdwVqfTMqakk-crm46C_kbbWjvl_QJw-j5GzmOZ0hNY1nDt",
+                                    "country_code": null,
+                                    "is_ad": null,
+                                    "is_ai_generated": false,
+                                    "location": null,
+                                    "music": {
+                                        "id": "7709210510683573023",
+                                        "title": "original sound",
+                                        "author_name": "cooking_recipescr",
+                                        "is_original": false,
+                                        "duration_ms": 2064000,
+                                        "cover_url": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/7352667004160966699~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=c6252960&x-expires=1796904000&x-signature=nBWvFhITBkbCYdCCR85IQVeU%2Fwo%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8",
+                                        "play_url": "https://v16m.tiktokcdn-us.com/d8ecb27b319c18e0b76a5948d9cf0997/6b1852e0/video/tos/useast8/tos-useast8-v-27dcd7-tx2/osmHaQ9uJeAIFADrITULIwieIF7efA052AGPQn/?a=1233&bti=ODszNWYuMDE6&&bt=125&ft=GSDrKInz7ThatUUVXq8Zmo&mime_type=audio_mpeg&rc=MzV3eXk5cjo8ZTMzaTU8NEBpMzV3eXk5cjo8ZTMzaTU8NEBmL2I2MmRrcHJhLS1kMTJzYSNmL2I2MmRrcHJhLS1kMTJzcw%3D%3D&vvpl=1&l=202612081222077C5DEF4779589E05915B&btag=e00068000"
+                                    },
+                                    "author_follower_count": null,
+                                    "board": null,
+                                    "story_expires_at": null
+                                }
+                            },
+                            "approximate_fields": [
+                                "metrics.view_count",
+                                "metrics.like_count"
+                            ],
+                            "unknown_fields": [
+                                "sound.authors"
+                            ]
+                        }
+                    ],
+                    "page": {
+                        "has_more": true,
+                        "next_cursor": "c1.AOa5IY6EKQll5zXP4oJdmuZ87kPkXw5-Hk4FquCTH6smXKSo8XzNsPgMOK6lnTBO8gbc-uZu-vdo-gM55v5eBbZl3Pf1V-fQH-dnq2v_UGd6eqz-2gLmZmL_bW7uzoM14nkoiYJrePV2n8mBXaL29q83vJzxEW8",
+                        "next_cursor_expires_at": "2026-12-08T13:22:08Z",
+                        "end_reason": null
+                    },
+                    "meta": {
+                        "request_id": "req_01a2559aa41a70e1881f00d4bb28f180",
+                        "platform": "tiktok",
+                        "source": "api",
+                        "is_cached": false,
+                        "credits_charged": 1,
+                        "latency_ms": 1143,
+                        "fetched_at": "2026-12-08T12:22:08Z",
+                        "input": null,
+                        "credits_remaining": 1000,
+                        "client_request_id": null,
+                        "warnings": []
+                    }
+                }
+            }
+        }
+    ]
+}
