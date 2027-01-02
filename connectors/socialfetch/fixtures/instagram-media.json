@@ -1,0 +1,147 @@
+{
+    "name": "instagram-media",
+    "description": "Recorded from a live Social Fetch response for GET /v2/instagram/profiles/nasa/media?tab=reels. Long lists were cut to a few items. Account ids, request ids, pagination cursors and signed URL tokens were replaced with fake values; the rest is as returned.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.socialfetch.dev/v2/instagram/profiles/nasa/media?tab=reels"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "lookupStatus": "found",
+                        "media": [
+                            {
+                                "id": "9999999999999999021",
+                                "shortcode": "FAKE0000001",
+                                "url": "https://www.instagram.com/reel/FAKE0000001/",
+                                "kind": "reel",
+                                "mediaType": "video",
+                                "caption": "Example post text for a fake account.",
+                                "altText": null,
+                                "createdAt": "2000-01-01T00:00:00.000Z",
+                                "owner": {
+                                    "id": "9999999999999999016",
+                                    "handle": "example_astronaut",
+                                    "displayName": "Example Astronaut",
+                                    "avatarUrl": "https://example.com/avatar.jpg",
+                                    "verified": true,
+                                    "privateAccount": false
+                                },
+                                "metrics": {
+                                    "likeCount": 1000,
+                                    "commentCount": 100,
+                                    "playCount": 10000,
+                                    "shareCount": 100,
+                                    "saveCount": 10,
+                                    "likesHidden": false
+                                },
+                                "imageUrl": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.82787-15/999999999_99999999999999999_9999999999999999999_n.jpg",
+                                "thumbnailUrl": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.82787-15/999999999_99999999999999999_9999999999999999999_n.jpg",
+                                "videoUrl": "https://instagram.fsjc1-4.fna.fbcdn.net/o1/v/t2/f2/m86/FAKEVIDEO0000000000000000001.mp4",
+                                "durationSec": 49.466,
+                                "dimensions": {
+                                    "width": 720,
+                                    "height": 1280
+                                },
+                                "carousel": null,
+                                "audio": {
+                                    "id": "2240204299419925",
+                                    "title": "bad guy",
+                                    "artist": "Billie Eilish, Justin Bieber",
+                                    "isOriginal": false,
+                                    "artistHandle": "billieeilish"
+                                },
+                                "coauthors": [
+                                    {
+                                        "id": "9999999999999999011",
+                                        "handle": "nasa",
+                                        "displayName": "NASA",
+                                        "avatarUrl": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.2885-19/29090066_159271188110124_1152068159029641216_n.jpg",
+                                        "verified": true,
+                                        "privateAccount": false
+                                    }
+                                ],
+                                "taggedUsers": null,
+                                "location": null,
+                                "isPaidPartnership": false,
+                                "sponsors": [],
+                                "commentsDisabled": null,
+                                "isPinned": false,
+                                "story": null
+                            },
+                            {
+                                "id": "4044276041431549800",
+                                "shortcode": "DggJ6HXJodo",
+                                "url": "https://www.instagram.com/reel/DggJ6HXJodo/",
+                                "kind": "reel",
+                                "mediaType": "video",
+                                "caption": "An aurora from space\n\nAboard the International Space Station, our astronauts get to see 16 sunrises a day as the @ISS orbits around Earth. This sunrise featured a special guest — the glowing Northern Lights!\n\n#NASA #SpaceStation #NorthernLights",
+                                "altText": null,
+                                "createdAt": "2026-12-03T22:01:53.000Z",
+                                "owner": {
+                                    "id": "9999999999999999011",
+                                    "handle": "nasa",
+                                    "displayName": "NASA",
+                                    "avatarUrl": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.2885-19/29090066_159271188110124_1152068159029641216_n.jpg",
+                                    "verified": true,
+                                    "privateAccount": false
+                                },
+                                "metrics": {
+                                    "likeCount": 231900,
+                                    "commentCount": 1997,
+                                    "playCount": 5265636,
+                                    "shareCount": 19127,
+                                    "saveCount": 9029,
+                                    "likesHidden": false
+                                },
+                                "imageUrl": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.82787-15/943115872_18675350365049152_2265706445109356678_n.jpg",
+                                "thumbnailUrl": "https://instagram.fsjc1-4.fna.fbcdn.net/v/t51.82787-15/943115872_18675350365049152_2265706445109356678_n.jpg",
+                                "videoUrl": "https://instagram.fsjc1-4.fna.fbcdn.net/o1/v/t2/f2/m86/AQNmwRYlSKMZqxwrgUI4oxC6qY70_Y3VqF0T0OPkPMdCY2y_FnFHqX4m3JQYw3PaVQ57nDf0A5f7FIA8nxPu0FucyIokdTmJ5Xa9XqY.mp4",
+                                "durationSec": 13.722,
+                                "dimensions": {
+                                    "width": 720,
+                                    "height": 1280
+                                },
+                                "carousel": null,
+                                "audio": {
+                                    "id": "40481346534847216",
+                                    "title": "Original audio",
+                                    "artist": "NASA",
+                                    "isOriginal": true,
+                                    "artistHandle": "nasa"
+                                },
+                                "coauthors": [],
+                                "taggedUsers": [],
+                                "location": null,
+                                "isPaidPartnership": false,
+                                "sponsors": [],
+                                "commentsDisabled": null,
+                                "isPinned": false,
+                                "story": null
+                            }
+                        ],
+                        "page": {
+                            "kind": "cursor",
+                            "nextCursor": "fake_cursor_page_2",
+                            "hasMore": true,
+                            "start": null,
+                            "page": null,
+                            "count": null,
+                            "returnedCount": 12,
+                            "total": null,
+                            "totalPages": null
+                        }
+                    },
+                    "meta": {
+                        "requestId": "req_00000000-0000-7000-8000-000000000004",
+                        "creditsCharged": 1,
+                        "version": "v2"
+                    }
+                }
+            }
+        }
+    ]
+}

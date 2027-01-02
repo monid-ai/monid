@@ -1,0 +1,48 @@
+{
+    "name": "youtube-channel",
+    "description": "Recorded from a live Social Fetch response for GET /v1/youtube/channel?handle=%40NASA. Long lists were cut to a few items. Account ids, request ids, pagination cursors and signed URL tokens were replaced with fake values; the rest is as returned.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.socialfetch.dev/v1/youtube/channel?handle=%40NASA"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": {
+                        "lookupStatus": "found",
+                        "channel": {
+                            "platform": "youtube",
+                            "handle": "NASA",
+                            "displayName": "NASA",
+                            "bio": "NASA's mission is to pioneer the future in space exploration, scientific discovery, and aeronautics research.\r\n\r\nTo do that, we have worked around the world—and off it—for more than 60 years, searching for answers to fundamental questions about our place in the universe. We're exploring space and discovering Earth. Join us on this exciting and important journey.",
+                            "avatarUrl": "https://yt3.googleusercontent.com/eIf5fNPcIcj9ig-wZBeq4stFy1lgjWTW1nLT5dYlFkHZprZ03QBiMcbpwNMB6XSBjrSFGtAGQg=s68-c-k-c0x00ffffff-no-rj",
+                            "bannerUrl": "https://yt3.googleusercontent.com/0k05WKu3jHbEWOxuake2_cJmbCe1JQjxmT3IkXLKH3ytxQwfSSX3VIouhPKSZ-vV0YCnsj1j_nE=w2560-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+                            "verified": true,
+                            "profileUrl": "http://www.youtube.com/@NASA",
+                            "platformUserId": "UC9999999999999999999999",
+                            "joinedDateText": "Joined Jun 3, 2008",
+                            "email": null,
+                            "hasBusinessEmail": false,
+                            "externalLinks": [
+                                "https://facebook.com/NASA",
+                                "https://flickr.com/photos/nasahqphoto"
+                            ]
+                        },
+                        "metrics": {
+                            "subscribers": 15200000,
+                            "videos": 6213,
+                            "views": 1142935534
+                        }
+                    },
+                    "meta": {
+                        "requestId": "req_00000000-0000-7000-8000-000000000005",
+                        "creditsCharged": 1,
+                        "version": "v1"
+                    }
+                }
+            }
+        }
+    ]
+}

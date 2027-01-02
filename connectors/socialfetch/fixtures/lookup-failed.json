@@ -1,0 +1,22 @@
+{
+    "name": "lookup-failed",
+    "description": "Hand built from the Social Fetch error envelope and the 502 lookup_failed row of the errors guide. This error cannot be triggered on demand, so it was not recorded. A service failure: provider data, not charged.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.socialfetch.dev/v1/youtube/channels/videos?handle=%40NASA"
+            },
+            "res": {
+                "status": 502,
+                "body": {
+                    "error": {
+                        "code": "lookup_failed",
+                        "message": "Example message.",
+                        "requestId": "req_01example"
+                    }
+                }
+            }
+        }
+    ]
+}
