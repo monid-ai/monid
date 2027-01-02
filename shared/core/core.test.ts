@@ -11,6 +11,7 @@ import {
     CREDITS_EPSILON,
     creditsDisagree,
     creditsOf,
+    declaredPropertyNames,
     defaultFnUsage,
     defineEndpoint,
     defineProvider,
@@ -24,6 +25,7 @@ import {
     presets,
     pruneUndefined,
     pruneZeroCredits,
+    setPath,
     stableStringify,
     Unit,
     UsageModelKind,
@@ -160,6 +162,67 @@ Deno.test("getPath: dotted keys + numeric indexes; unsupported syntax → undefi
     assertEquals(getPath({ items: inheritedIndex }, "$.items[0]"), undefined);
     assertEquals(getPath(value, "$..recursive"), undefined); // not in the subset
     assertEquals(getPath(value, "$.results[*]"), undefined); // no wildcards
+});
+
+Deno.test("declaredPropertyNames: follows local $refs, survives cycles", () => {
+    const root: Json = {
+        type: "object",
+        properties: { plain: { type: "string" } },
+        $defs: {
+            FileBody: {
+                type: "object",
+                properties: { file: { type: "string" } },
+            },
+            Recursive: {
+                anyOf: [{ $ref: "#/$defs/Recursive" }, {
+                    type: "object",
+                    properties: { nested: { type: "string" } },
+                }],
+            },
+        },
+        anyOf: [{ $ref: "#/$defs/FileBody" }, { $ref: "#/$defs/Recursive" }],
+    };
+    const names = [...declaredPropertyNames(root)];
+    assert(names.includes("plain"), "inline properties are collected");
+    assert(names.includes("file"), "a local $ref target is followed");
+    assert(
+        names.includes("nested"),
+        "a cyclic $ref terminates and still collects",
+    );
+});
+
+Deno.test("setPath: copy-on-write, creates MISSING members only, never `__proto__`", () => {
+    const value = { a: { keep: 1 }, list: [1, 2] };
+    const written = setPath(value, "$.a.new", "x");
+    assertEquals(written, { a: { keep: 1, new: "x" }, list: [1, 2] });
+    // the caller's value is never mutated
+    assertEquals(value, { a: { keep: 1 }, list: [1, 2] });
+    // an array destination must already exist
+    assertEquals(setPath(value, "$.list[2]", 3), undefined);
+    assertEquals(setPath(value, "$.list[1]", 9), {
+        a: { keep: 1 },
+        list: [1, 9],
+    });
+    // a PRESENT non-object member is a value, not an empty slot: never replaced
+    assertEquals(setPath({ a: "text" }, "$.a.b", 1), undefined);
+    assertEquals(setPath({ a: null }, "$.a.b", 1), undefined);
+    // an inherited name is not a JSON member
+    assertEquals(setPath({}, "$.toString.b", 1), { toString: { b: 1 } });
+
+    // `__proto__` is DATA: an own enumerable key that survives JSON
+    const proto = setPath({}, "$.__proto__.polluted", true) as Record<
+        string,
+        unknown
+    >;
+    assertEquals(Object.hasOwn(proto, "__proto__"), true);
+    const roundTripped = JSON.parse(JSON.stringify(proto));
+    assertEquals(Object.keys(roundTripped), ["__proto__"]);
+    assertEquals(
+        Object.getOwnPropertyDescriptor(roundTripped, "__proto__")?.value,
+        { polluted: true },
+    );
+    // ...and nothing leaked into Object.prototype
+    assertEquals(({} as Record<string, unknown>).polluted, undefined);
 });
 
 Deno.test("zeroUsage: the forced settle-shape on provider errors", () => {
