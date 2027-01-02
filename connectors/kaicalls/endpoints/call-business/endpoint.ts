@@ -129,6 +129,7 @@ export default defineEndpoint({
             // whose answer was lost is safe to send again. When KaiCalls
             // cannot say whether a call went out, the run throws: settling it
             // as a free error would hide a call that may be live.
+            let unsure = false;
             for (let attempt = 1;; attempt++) {
                 let res;
                 try {
@@ -148,11 +149,24 @@ export default defineEndpoint({
                     });
                 } catch (error) {
                     if (attempt >= 3) throw error;
+                    unsure = true;
                     await utils.sleep(3_000);
                     continue;
                 }
                 const code = $.optionalGet(res.body, "$.error.code");
+                // A 5xx without a code is a gateway's, not KaiCalls' answer.
+                if (res.status >= 500 && typeof code !== "string") {
+                    if (attempt >= 3) {
+                        throw new Error(
+                            "KaiCalls did not say whether the call was placed",
+                        );
+                    }
+                    unsure = true;
+                    await utils.sleep(3_000);
+                    continue;
+                }
                 if (code === "in_progress" && attempt < 6) {
+                    unsure = true;
                     await utils.sleep(5_000);
                     continue;
                 }
@@ -165,6 +179,16 @@ export default defineEndpoint({
                     );
                 }
                 if (res.status < 200 || res.status >= 300) {
+                    // After an unanswered try, only an error about this very
+                    // request (it names the intent) rules the call out.
+                    if (
+                        unsure &&
+                        $.optionalGet(res.body, "$.intent_id") === undefined
+                    ) {
+                        throw new Error(
+                            "KaiCalls could not confirm whether the call was placed",
+                        );
+                    }
                     return {
                         kind: "COMPLETED",
                         httpStatus: res.status,
@@ -195,7 +219,9 @@ export default defineEndpoint({
                 // A lost read says nothing about the live call.
                 if (failures >= 11) throw error;
             }
-            if (res === undefined || res.status === 429 || res.status >= 500) {
+            // So does any refused read, a 404 included: the call was placed, and
+            // ending the run here would record it as free.
+            if (res === undefined || res.status < 200 || res.status >= 300) {
                 if (failures >= 11) {
                     throw new Error("KaiCalls call reads keep failing");
                 }
@@ -207,13 +233,6 @@ export default defineEndpoint({
                     },
                 };
             }
-            if (res.status < 200 || res.status >= 300) {
-                return {
-                    kind: "COMPLETED",
-                    httpStatus: res.status,
-                    output: res.body,
-                };
-            }
             // KaiCalls sends null for what it does not have yet; drop those so
             // an absent field reads as absent everywhere below.
             const call = Object.fromEntries(
@@ -221,6 +240,7 @@ export default defineEndpoint({
                     entry[1] !== null
                 ),
             );
+            // Every other status (ended, completed, failed, no-answer) is final.
             const live = [
                 "queued",
                 "ringing",
@@ -228,8 +248,10 @@ export default defineEndpoint({
                 "in_progress",
                 "started",
                 "forwarding",
-            ].includes($.optionalStr(call, "$.status") ?? "");
-            if (live) {
+            ];
+            if (
+                live.includes($.optionalStr(call, "$.status") ?? "")
+            ) {
                 return { kind: "RUNNING", state: { externalRunId: callId } };
             }
             // The duration and summary land a few seconds after the call ends.
@@ -263,6 +285,15 @@ export default defineEndpoint({
             const $ = utils.json;
             const callId = data.lifecycle.state.externalRunId;
             if (callId === undefined) return;
+            // The same live statuses as in poll; any other one is final.
+            const live = [
+                "queued",
+                "ringing",
+                "in-progress",
+                "in_progress",
+                "started",
+                "forwarding",
+            ];
             for (let attempt = 0; attempt < 6; attempt++) {
                 if (attempt > 0) await utils.sleep(15_000);
                 const res = await utils.http({
@@ -275,9 +306,10 @@ export default defineEndpoint({
                         entry[1] !== null
                     ),
                 );
+                const status = $.optionalStr(call, "$.status");
                 if (
                     res.status === 200 &&
-                    $.optionalStr(call, "$.status") === "ended" &&
+                    status !== undefined && !live.includes(status) &&
                     $.optionalNum(call, "$.duration") !== undefined
                 ) {
                     return {

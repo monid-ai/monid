@@ -18,6 +18,18 @@ place the call.
 - **WHEN** KaiCalls answers `outcome_unknown`, or never returns a call id
 - **THEN** the run throws rather than settling as a free error
 
+#### Scenario: a gateway answers instead of KaiCalls
+
+- **WHEN** placing the call returns a 5xx with no error code
+- **THEN** the same request is sent again under the same key
+- **AND** the run throws if no attempt says whether the call was placed
+
+#### Scenario: a placed call cannot be read
+
+- **WHEN** reading the call fails, including with a 401 or 404
+- **THEN** the run keeps polling, and throws after twelve failures in a row
+- **AND** it never settles as a free error
+
 ### Requirement: Calls that do not connect are free
 
 The connector SHALL count zero seconds for a call under five seconds, not
