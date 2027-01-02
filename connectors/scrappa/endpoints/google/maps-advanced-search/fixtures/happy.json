@@ -1,0 +1,172 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /maps/advanced-search?query=pizza&lat=40.758&lon=-73.9855&zoom=14&limit=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data. Then hand-minimized: business phone numbers replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/maps/advanced-search?query=pizza&lat=40.758&lon=-73.9855&zoom=14&limit=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "items": [
+                        {
+                            "name": "La Palma Pizza",
+                            "price_level": null,
+                            "price_level_text": null,
+                            "review_count": 127,
+                            "rating": 4.3,
+                            "website": "https://da-dk.facebook.com/LapalmaPizzeriaBallerup/",
+                            "domain": "da-dk.facebook.com",
+                            "latitude": 55.7189297,
+                            "longitude": 12.358073,
+                            "business_id": "0x46525a86585a9d7b:0xd0c4a8c2f91704ca",
+                            "subtypes": [
+                                "Pizza restaurant"
+                            ],
+                            "district": null,
+                            "full_address": "Hedeparken 9, 2750 Ballerup",
+                            "timezone": "Europe/Copenhagen",
+                            "short_description": null,
+                            "full_description": null,
+                            "owner_id": "105950733516843681079",
+                            "owner_name": "La Palma Pizza (Owner)",
+                            "owner_link": "https://maps.google.com/maps/contrib/105950733516843681079",
+                            "order_link": null,
+                            "google_mid": "/g/1tdwj39x",
+                            "type": null,
+                            "phone_numbers": [
+                                "000 0000000"
+                            ],
+                            "place_id": "ChIJe51aWIZaUkYRygQX-cKoxNA=",
+                            "photos_sample": [
+                                {
+                                    "photo_id": "photo-1",
+                                    "photo_url": "https://example.com/photo.jpg",
+                                    "photo_url_large": "https://example.com/photo.jpg",
+                                    "video_thumbnail_url": null,
+                                    "latitude": 55.718929719222366,
+                                    "longitude": 12.358073049036609,
+                                    "type": "photo"
+                                }
+                            ],
+                            "opening_hours": [
+                                {
+                                    "day": "Tuesday",
+                                    "hours": [
+                                        "11 am–9 pm"
+                                    ],
+                                    "date": "2026-12-08",
+                                    "special_hours": false,
+                                    "special_day": null
+                                },
+                                {
+                                    "day": "Wednesday",
+                                    "hours": [
+                                        "11 am–9 pm"
+                                    ],
+                                    "date": "2026-12-09",
+                                    "special_hours": false,
+                                    "special_day": null
+                                }
+                            ],
+                            "current_status": "Closed · Opens 11.00 am Wed",
+                            "neighborhood": null,
+                            "street_address_alt": "Hedeparken 9",
+                            "street_address_full": "Hedeparken 9",
+                            "city": "Ballerup",
+                            "zip_code": "2750",
+                            "state": null,
+                            "country_code": "DK",
+                            "attributes": {
+                                "accessibility": {
+                                    "Wheelchair-accessible entrance": true,
+                                    "Wheelchair-accessible seating": true
+                                }
+                            }
+                        },
+                        {
+                            "name": "Milan Pizzaria",
+                            "price_level": null,
+                            "price_level_text": null,
+                            "review_count": 205,
+                            "rating": 4,
+                            "website": "https://www.eatonline.dk/restaurant/711/milan-pizza-house",
+                            "domain": "eatonline.dk",
+                            "latitude": 55.726893499999996,
+                            "longitude": 12.3626545,
+                            "business_id": "0x46525a9b2f7ae5bb:0xd83bf50738eab393",
+                            "subtypes": [
+                                "Pizza restaurant",
+                                "Italian restaurant"
+                            ],
+                            "district": null,
+                            "full_address": "Rugvænget 31, 2750 Ballerup",
+                            "timezone": "Europe/Copenhagen",
+                            "short_description": null,
+                            "full_description": null,
+                            "owner_id": "100417147260327950092",
+                            "owner_name": "Milan Pizzaria (Owner)",
+                            "owner_link": "https://maps.google.com/maps/contrib/100417147260327950092",
+                            "order_link": null,
+                            "google_mid": "/g/1vh_6_96",
+                            "type": null,
+                            "phone_numbers": [
+                                "000 0000000"
+                            ],
+                            "place_id": "ChIJu-V6L5taUkYRk7PqOAf1O9g=",
+                            "photos_sample": [
+                                {
+                                    "photo_id": "photo-1",
+                                    "photo_url": "https://example.com/photo.jpg",
+                                    "photo_url_large": "https://example.com/photo.jpg",
+                                    "video_thumbnail_url": null,
+                                    "latitude": 55.7268934982391,
+                                    "longitude": 12.36265450783799,
+                                    "type": "photo"
+                                }
+                            ],
+                            "opening_hours": [
+                                {
+                                    "day": "Tuesday",
+                                    "hours": [
+                                        "11 am–10 pm"
+                                    ],
+                                    "date": "2026-12-08",
+                                    "special_hours": false,
+                                    "special_day": null
+                                },
+                                {
+                                    "day": "Wednesday",
+                                    "hours": [
+                                        "11 am–10 pm"
+                                    ],
+                                    "date": "2026-12-09",
+                                    "special_hours": false,
+                                    "special_day": null
+                                }
+                            ],
+                            "current_status": "Closed · Opens 11.00 am Wed",
+                            "neighborhood": null,
+                            "street_address_alt": "Rugvænget 31",
+                            "street_address_full": "Rugvænget 31",
+                            "city": "Ballerup",
+                            "zip_code": "2750",
+                            "state": null,
+                            "country_code": "DK",
+                            "attributes": {
+                                "accessibility": {
+                                    "Wheelchair-accessible toilet": false
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,78 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /google-trends/trending-now?geo=US&hours=4&only_active=1 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/google-trends/trending-now?geo=US&hours=4&only_active=1"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "search_parameters": {
+                        "geo": "US",
+                        "hl": "en",
+                        "hours": 4,
+                        "num_news": 0,
+                        "only_active": true,
+                        "sort": "relevance",
+                        "category_id": null
+                    },
+                    "trending_now": [
+                        {
+                            "query": "barcelona - manchester city",
+                            "geo": "US",
+                            "start_timestamp": 1796757000,
+                            "end_timestamp": null,
+                            "active": true,
+                            "search_volume": 200000,
+                            "search_volume_formatted": "200K+",
+                            "increase_percentage": 1000,
+                            "categories": [
+                                {
+                                    "id": 17,
+                                    "name": "Sports"
+                                }
+                            ],
+                            "trend_breakdown": [
+                                "barcelona - manchester city",
+                                "barcelona"
+                            ],
+                            "news_articles": [],
+                            "news_id": 4976665467,
+                            "explore_url": "https://trends.google.com/trends/explore?q=barcelona+-+manchester+city&geo=US&hl=en"
+                        },
+                        {
+                            "query": "aston villa vs psg",
+                            "geo": "US",
+                            "start_timestamp": 1796756400,
+                            "end_timestamp": null,
+                            "active": true,
+                            "search_volume": 50000,
+                            "search_volume_formatted": "50K+",
+                            "increase_percentage": 1000,
+                            "categories": [
+                                {
+                                    "id": 17,
+                                    "name": "Sports"
+                                }
+                            ],
+                            "trend_breakdown": [
+                                "aston villa vs psg",
+                                "aston villa - psg"
+                            ],
+                            "news_articles": [],
+                            "news_id": 4950794484,
+                            "explore_url": "https://trends.google.com/trends/explore?q=aston+villa+vs+psg&geo=US&hl=en"
+                        }
+                    ],
+                    "response_time_ms": 956
+                }
+            }
+        }
+    ]
+}

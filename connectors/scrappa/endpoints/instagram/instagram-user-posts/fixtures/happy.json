@@ -1,0 +1,200 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /instagram/user/posts?username=nasa (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/instagram/user/posts?username=nasa"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "found": true,
+                    "posts": [
+                        {
+                            "id": "4047129633062088525",
+                            "shortcode": "DgqSvVqn29N",
+                            "media_type": "carousel",
+                            "caption": "The Nancy Grace Roman Space Telescope’s first images are here! Scroll through to see these seven breathtaking images, starting with the Carina Nebula Complex, like never seen before.\n\nIn just nine hours, Roman was able to capture this billion-pixel image of the inside of our Milky Way galaxy.\n\nAlmost one million pixels from this image were adopted by you! You can now see which piece of Carina is yours. Go to go.nasa.gov/RomanPixels or check the link in @NASARoman’s Instagram story. If you haven’",
+                            "hashtags": [],
+                            "taken_at": "2026-12-07T20:31:10+00:00",
+                            "taken_at_timestamp": 1796675470,
+                            "like_count": 892379,
+                            "comment_count": 4075,
+                            "play_count": null,
+                            "view_count": null,
+                            "ig_play_count": null,
+                            "media": [
+                                {
+                                    "type": "image",
+                                    "images": [
+                                        {
+                                            "url": "https://example.com/media.jpg",
+                                            "width": 1074,
+                                            "height": 1350
+                                        },
+                                        {
+                                            "url": "https://example.com/media.jpg",
+                                            "width": 1074,
+                                            "height": 1074
+                                        }
+                                    ],
+                                    "thumbnail_url": "https://example.com/media.jpg"
+                                },
+                                {
+                                    "type": "image",
+                                    "images": [
+                                        {
+                                            "url": "https://example.com/media.jpg",
+                                            "width": 1074,
+                                            "height": 1350
+                                        },
+                                        {
+                                            "url": "https://example.com/media.jpg",
+                                            "width": 1074,
+                                            "height": 1074
+                                        }
+                                    ],
+                                    "thumbnail_url": "https://example.com/media.jpg"
+                                }
+                            ],
+                            "location": null,
+                            "author": {
+                                "id": "528817151",
+                                "username": "nasa",
+                                "full_name": "NASA",
+                                "profile_pic_url": "https://example.com/media.jpg",
+                                "is_verified": true
+                            },
+                            "collaborators": [
+                                {
+                                    "username": null,
+                                    "full_name": null,
+                                    "profile_pic_url": null
+                                },
+                                {
+                                    "username": null,
+                                    "full_name": null,
+                                    "profile_pic_url": null
+                                }
+                            ],
+                            "tagged_users": [
+                                {
+                                    "username": "nasagoddard",
+                                    "full_name": "NASA Goddard"
+                                },
+                                {
+                                    "username": "nasajpl",
+                                    "full_name": "NASA Jet Propulsion Laboratory"
+                                }
+                            ],
+                            "is_paid_partnership": false,
+                            "product_type": "carousel_container",
+                            "permalink": "https://www.instagram.com/nasa/p/DgqSvVqn29N/",
+                            "thumbnail_url": "https://example.com/media.jpg",
+                            "video_url": null,
+                            "image_urls": [
+                                "https://example.com/media.jpg",
+                                "https://example.com/media.jpg"
+                            ],
+                            "video_duration": null,
+                            "has_audio": null,
+                            "music": null,
+                            "is_edited": null,
+                            "comments_disabled": null
+                        },
+                        {
+                            "id": "4046296107519326523",
+                            "shortcode": "synthetic01",
+                            "media_type": "video",
+                            "caption": "Your view from space today: looking down at the Rocky Mountains from Dragon's window.",
+                            "hashtags": [],
+                            "taken_at": "2026-12-06T16:56:15+00:00",
+                            "taken_at_timestamp": 1796576175,
+                            "like_count": 177345,
+                            "comment_count": 1365,
+                            "play_count": null,
+                            "view_count": null,
+                            "ig_play_count": null,
+                            "media": [
+                                {
+                                    "type": "video",
+                                    "images": [
+                                        {
+                                            "url": "https://example.com/media.jpg",
+                                            "width": 1320,
+                                            "height": 2347
+                                        },
+                                        {
+                                            "url": "https://example.com/media.jpg",
+                                            "width": 1080,
+                                            "height": 1920
+                                        }
+                                    ],
+                                    "thumbnail_url": "https://example.com/media.jpg",
+                                    "video_url": "https://example.com/media.mp4",
+                                    "video_versions": [
+                                        {
+                                            "url": "https://example.com/media.mp4",
+                                            "width": 720,
+                                            "height": 1280,
+                                            "type": 101
+                                        },
+                                        {
+                                            "url": "https://example.com/media.mp4",
+                                            "width": 720,
+                                            "height": 1280,
+                                            "type": 102
+                                        }
+                                    ]
+                                }
+                            ],
+                            "location": null,
+                            "author": {
+                                "id": "01",
+                                "username": "user-1",
+                                "full_name": "User 1",
+                                "profile_pic_url": "https://example.com/avatar.png",
+                                "is_verified": true
+                            },
+                            "collaborators": [
+                                {
+                                    "username": null,
+                                    "full_name": null,
+                                    "profile_pic_url": null
+                                }
+                            ],
+                            "tagged_users": [
+                                {
+                                    "username": "nasa",
+                                    "full_name": "NASA"
+                                }
+                            ],
+                            "is_paid_partnership": false,
+                            "product_type": "clips",
+                            "permalink": "https://www.instagram.com/user-1/p/synthetic01/",
+                            "thumbnail_url": "https://example.com/media.jpg",
+                            "video_url": "https://example.com/media.mp4",
+                            "image_urls": [
+                                "https://example.com/media.jpg"
+                            ],
+                            "video_duration": null,
+                            "has_audio": true,
+                            "music": null,
+                            "is_edited": null,
+                            "comments_disabled": null
+                        }
+                    ],
+                    "posts_count": 12,
+                    "more_available": true,
+                    "next_max_id": "gql:528817151:AQHTpMrnwJm_o_hYo0laXQmBMyhktscyxYgNplEyi1Xb93Qc8xuAKnyW8l4I-pNxYYaR34CkQqYFxMRqzcXEe-ihfA"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,116 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /reddit/subreddit/posts?subreddit=programming&limit=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/reddit/subreddit/posts?subreddit=programming&limit=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "subreddit": "programming",
+                        "sort": "hot",
+                        "time": null,
+                        "posts": [
+                            {
+                                "id": "1yg0uf4",
+                                "fullname": "t3_1yg0uf4",
+                                "title": "Rewriting Shopify’s Storefront Renderer in Rust (2026)",
+                                "selftext": null,
+                                "author": "redditor-1",
+                                "author_fullname": "t2_placeholder",
+                                "subreddit": "programming",
+                                "subreddit_id": "t5_2fwo",
+                                "subreddit_subscribers": 6940327,
+                                "permalink": "https://www.reddit.com/r/programming/comments/1yg0uf4/rewriting_shopifys_storefront_renderer_in_rust/",
+                                "url": "https://shopify.engineering/rust",
+                                "domain": "shopify.engineering",
+                                "post_type": "link",
+                                "score": 183,
+                                "upvote_ratio": 0.8,
+                                "num_comments": 101,
+                                "num_crossposts": 1,
+                                "total_awards_received": 0,
+                                "awards": [],
+                                "flair": null,
+                                "author_flair": null,
+                                "created_at": "2026-12-08T16:02:28+00:00",
+                                "created_utc": 1796745748,
+                                "edited_at": null,
+                                "over_18": false,
+                                "spoiler": false,
+                                "stickied": false,
+                                "locked": false,
+                                "archived": false,
+                                "is_original_content": false,
+                                "distinguished": null,
+                                "removed_by_category": null,
+                                "thumbnail_url": null,
+                                "preview_url": null,
+                                "gallery": null,
+                                "video": null,
+                                "crosspost_parent": null
+                            },
+                            {
+                                "id": "1yg76oi",
+                                "fullname": "t3_1yg76oi",
+                                "title": "TypeScript, C# and Turbo Pascal with Anders Hejlsberg",
+                                "selftext": null,
+                                "author": "redditor-2",
+                                "author_fullname": "t2_placeholder",
+                                "subreddit": "programming",
+                                "subreddit_id": "t5_2fwo",
+                                "subreddit_subscribers": 6940327,
+                                "permalink": "https://www.reddit.com/r/programming/comments/1yg76oi/typescript_c_and_turbo_pascal_with_anders/",
+                                "url": "https://newsletter.pragmaticengineer.com/p/typescript-c-and-turbo-pascal-with",
+                                "domain": "newsletter.pragmaticengineer.com",
+                                "post_type": "link",
+                                "score": 38,
+                                "upvote_ratio": 0.86,
+                                "num_comments": 8,
+                                "num_crossposts": 1,
+                                "total_awards_received": 0,
+                                "awards": [],
+                                "flair": null,
+                                "author_flair": null,
+                                "created_at": "2026-12-08T20:16:27+00:00",
+                                "created_utc": 1796760987,
+                                "edited_at": null,
+                                "over_18": false,
+                                "spoiler": false,
+                                "stickied": false,
+                                "locked": false,
+                                "archived": false,
+                                "is_original_content": false,
+                                "distinguished": null,
+                                "removed_by_category": null,
+                                "thumbnail_url": null,
+                                "preview_url": null,
+                                "gallery": null,
+                                "video": null,
+                                "crosspost_parent": null
+                            }
+                        ],
+                        "pagination": {
+                            "limit": 5,
+                            "after": null,
+                            "next_after": "t3_1yg00ic",
+                            "has_more": true
+                        }
+                    },
+                    "meta": {
+                        "endpoint_family": "subreddit_posts",
+                        "billable": true
+                    }
+                }
+            }
+        }
+    ]
+}

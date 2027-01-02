@@ -1,0 +1,209 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-09 from GET /tiktok/challenges/posts?challenge_name=fyp&count=5 (one call; headers dropped except X-Credits-Charged); the recorder capped arrays and trimmed long strings and scrubbed contact data. Then hand-minimized: public brands and public figures as targets; handles, names, ids and avatars of every other account replaced with placeholders.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/tiktok/challenges/posts?challenge_name=fyp&count=5"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "code": 0,
+                    "msg": "success",
+                    "processed_time": 2.9865,
+                    "data": {
+                        "videos": [
+                            {
+                                "aweme_id": "synthetic-aweme-1",
+                                "video_id": "9999999999999999991",
+                                "region": null,
+                                "title": "Anak kedua pergi kenduri pakai baju Spiderman. 😂🕷️ #kenduri #spiderman #anakkedua #fyp",
+                                "content_desc": [],
+                                "cover": "https://example.com/media",
+                                "ai_dynamic_cover": "https://example.com/media",
+                                "origin_cover": "https://example.com/media",
+                                "duration": 40,
+                                "play": null,
+                                "wmplay": null,
+                                "hdplay": null,
+                                "size": 2539022,
+                                "wm_size": null,
+                                "hd_size": null,
+                                "music": "https://example.com/media",
+                                "music_info": {
+                                    "id": "8888888888888888881",
+                                    "title": "original sound - User 1",
+                                    "play": "https://example.com/media",
+                                    "cover": "https://example.com/media",
+                                    "author": "Original sound",
+                                    "original": true,
+                                    "duration": 40,
+                                    "album": "",
+                                    "create_time": null
+                                },
+                                "play_count": 17100,
+                                "digg_count": 583,
+                                "comment_count": 19,
+                                "share_count": 177,
+                                "download_count": null,
+                                "collect_count": 74,
+                                "create_time": 1796798263,
+                                "anchors": null,
+                                "anchors_extras": "",
+                                "is_ad": false,
+                                "commerce_info": {
+                                    "ad_source": null,
+                                    "adv_promotable": null,
+                                    "auction_ad_invited": null,
+                                    "bc_label_test_text": null,
+                                    "branded_content_type": null,
+                                    "is_diversion_ad": null,
+                                    "organic_log_extra": null,
+                                    "with_comment_filter_words": null
+                                },
+                                "commercial_video_info": "",
+                                "item_comment_settings": 0,
+                                "mentioned_users": "",
+                                "author": {
+                                    "id": "01",
+                                    "unique_id": "user-1",
+                                    "nickname": "User 1",
+                                    "avatar": "https://example.com/avatar.png",
+                                    "url": "https://example.com/user-1",
+                                    "verified": false,
+                                    "signature": null,
+                                    "sec_uid": "01",
+                                    "follower_count": 3684,
+                                    "region": null
+                                },
+                                "is_nff_or_nr": null,
+                                "url": "https://www.tiktok.com/@user-1/video/9999999999999999991",
+                                "language": "ms",
+                                "hashtags": [
+                                    "kenduri",
+                                    "spiderman"
+                                ],
+                                "mentions": [],
+                                "location_name": null,
+                                "repost_count": null,
+                                "width": 576,
+                                "height": 1024,
+                                "definition": "540p",
+                                "format": "mp4",
+                                "bitrate": 499070,
+                                "duet_enabled": true,
+                                "stitch_enabled": true,
+                                "share_enabled": true,
+                                "is_ai_generated": null,
+                                "is_ecommerce_video": null,
+                                "subtitle_languages": [
+                                    "msa-MY"
+                                ],
+                                "sticker_texts": [],
+                                "images": [],
+                                "is_top": 0
+                            },
+                            {
+                                "aweme_id": "synthetic-aweme-2",
+                                "video_id": "9999999999999999992",
+                                "region": null,
+                                "title": "#🤦‍♂️#takemeoff#skl",
+                                "content_desc": [],
+                                "cover": "https://example.com/media",
+                                "ai_dynamic_cover": "https://example.com/media",
+                                "origin_cover": "https://example.com/media",
+                                "duration": 15,
+                                "play": null,
+                                "wmplay": null,
+                                "hdplay": null,
+                                "size": 961570,
+                                "wm_size": null,
+                                "hd_size": null,
+                                "music": "https://example.com/media",
+                                "music_info": {
+                                    "id": "8888888888888888882",
+                                    "title": "original sound",
+                                    "play": "https://example.com/media",
+                                    "cover": "https://example.com/media",
+                                    "author": "Original sound",
+                                    "original": true,
+                                    "duration": 15,
+                                    "album": "",
+                                    "create_time": null
+                                },
+                                "play_count": 391,
+                                "digg_count": 70,
+                                "comment_count": 3,
+                                "share_count": 3,
+                                "download_count": null,
+                                "collect_count": 3,
+                                "create_time": 1796797314,
+                                "anchors": null,
+                                "anchors_extras": "",
+                                "is_ad": false,
+                                "commerce_info": {
+                                    "ad_source": null,
+                                    "adv_promotable": null,
+                                    "auction_ad_invited": null,
+                                    "bc_label_test_text": null,
+                                    "branded_content_type": null,
+                                    "is_diversion_ad": null,
+                                    "organic_log_extra": null,
+                                    "with_comment_filter_words": null
+                                },
+                                "commercial_video_info": "",
+                                "item_comment_settings": 0,
+                                "mentioned_users": "",
+                                "author": {
+                                    "id": "02",
+                                    "unique_id": "user-2",
+                                    "nickname": "User 2",
+                                    "avatar": "https://example.com/avatar.png",
+                                    "url": "https://example.com/user-2",
+                                    "verified": false,
+                                    "signature": null,
+                                    "sec_uid": "02",
+                                    "follower_count": 91,
+                                    "region": null
+                                },
+                                "is_nff_or_nr": null,
+                                "url": "https://www.tiktok.com/@user-2/video/9999999999999999992",
+                                "language": "un",
+                                "hashtags": [
+                                    "🤦‍♂️",
+                                    "takemeoff"
+                                ],
+                                "mentions": [],
+                                "location_name": null,
+                                "repost_count": null,
+                                "width": 576,
+                                "height": 768,
+                                "definition": "540p",
+                                "format": "mp4",
+                                "bitrate": 512837,
+                                "duet_enabled": true,
+                                "stitch_enabled": true,
+                                "share_enabled": true,
+                                "is_ai_generated": null,
+                                "is_ecommerce_video": null,
+                                "subtitle_languages": [],
+                                "sticker_texts": [
+                                    "Dance if ur fyp is full of fights now🤦‍♂️"
+                                ],
+                                "images": [],
+                                "is_top": 0
+                            }
+                        ],
+                        "cursor": 5,
+                        "hasMore": true
+                    }
+                }
+            }
+        }
+    ]
+}

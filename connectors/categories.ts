@@ -209,6 +209,12 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description: "Reddit data: posts, comments, and communities.",
     },
     {
+        id: "social-media",
+        displayName: "Social Media",
+        description:
+            "Public data from social networks: profiles, posts, comments, and search results on platforms without a dedicated category.",
+    },
+    {
         id: "snapchat",
         displayName: "Snapchat",
         description: "Snapchat data: profiles, stories, and spotlight videos.",
@@ -404,6 +410,20 @@ export const LEAF_CATEGORIES = defineLeafCategories([
         description:
             "Cloud browsers an agent opens and drives: sessions, page " +
             "navigation and actions, and captcha solving.",
+    },
+    {
+        id: "real-estate",
+        displayName: "Real Estate",
+        description:
+            "Tools to pull property listings, including sales and rentals, " +
+            "prices, locations, and more.",
+    },
+    {
+        id: "product-search",
+        displayName: "Product Search & Price Comparison",
+        description:
+            "Tools to search products and marketplace listings, including " +
+            "offers, prices, price history, and more.",
     },
     {
         id: "compensation",

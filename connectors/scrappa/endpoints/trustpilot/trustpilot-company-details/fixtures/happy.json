@@ -1,0 +1,72 @@
+{
+    "name": "happy",
+    "description": "Recorded live 2026-12-08 from GET /trustpilot/company-details?company_domain=zalando.de (one call; headers dropped except X-Credits-Charged); the recorder capped arrays at two items and scrubbed contact data.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://scrappa.co/api/trustpilot/company-details?company_domain=zalando.de"
+            },
+            "res": {
+                "status": 200,
+                "headers": {
+                    "x-credits-charged": "1"
+                },
+                "body": {
+                    "success": true,
+                    "data": {
+                        "basic_info": {
+                            "name": "Zalando GmbH",
+                            "domain": "www.zalando.de",
+                            "logo": null,
+                            "website": null,
+                            "description": "Join the 11,882 people who've already reviewed Zalando GmbH. Your experience can help others make better choices.",
+                            "claimed": true,
+                            "verified": false,
+                            "profileUrl": "https://www.trustpilot.com/review/zalando.de"
+                        },
+                        "ratings": {
+                            "trustscore": 1.4,
+                            "stars": 1.5,
+                            "average": null,
+                            "count": 11882
+                        },
+                        "location": {
+                            "country": null,
+                            "city": null,
+                            "address": null
+                        },
+                        "categories": [
+                            {
+                                "id": "shoe_store",
+                                "name": "Shoe Store",
+                                "rank": "undefined",
+                                "cardinality": "undefined",
+                                "isPrimary": true
+                            }
+                        ],
+                        "contact": {
+                            "email": null,
+                            "phone": null
+                        },
+                        "social_media": [],
+                        "metadata": {
+                            "title": "Zalando GmbH Reviews | Read Customer Service Reviews of www.zalando.de",
+                            "og_title": "Zalando GmbH is rated \"Bad\" with 1.4 / 5 on Trustpilot",
+                            "og_description": "Do you agree with Zalando GmbH's TrustScore? Voice your opinion today and hear what 11,882 customers have already said.",
+                            "og_image": "https://share.trustpilot.com/images/company-rating?locale=en-US&amp;businessUnitId=49b922710000640005042610&amp;preset=consumersite",
+                            "canonical_url": "https://www.trustpilot.com/review/www.zalando.de"
+                        }
+                    },
+                    "message": "Company details retrieved successfully",
+                    "meta": {
+                        "url": "https://www.trustpilot.com/review/zalando.de",
+                        "duration_ms": 1459.25,
+                        "scraped_at": "2026-12-08T22:11:40.752227Z",
+                        "source": "aws_waf_replay_primary"
+                    }
+                }
+            }
+        }
+    ]
+}
