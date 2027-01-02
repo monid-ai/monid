@@ -1,0 +1,49 @@
+{
+    "name": "youtube-transcript-ok",
+    "description": "Stophy youtube/transcript, recorded 2026-12-29. Lists cut to 2 items; authors, cursors and request id are placeholders. Costs $0.001.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "tool": {
+                        "provider": "youtube",
+                        "capability": "transcript",
+                        "options": {
+                            "video": "dQw4w9WgXcQ"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "available": [
+                            "en",
+                            "de-DE"
+                        ],
+                        "duration_seconds": 213,
+                        "generated": false,
+                        "id": "dQw4w9WgXcQ",
+                        "language": "en",
+                        "segments": [
+                            {
+                                "end": 3.04,
+                                "start": 1.36,
+                                "text": "[♪♪♪]"
+                            }
+                        ],
+                        "text": "[♪♪♪]",
+                        "track_name": "English",
+                        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+                    },
+                    "cost_usd": 0.001,
+                    "request_id": "req_placeholder"
+                }
+            }
+        }
+    ]
+}

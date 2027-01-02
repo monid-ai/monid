@@ -1,0 +1,91 @@
+{
+    "name": "reddit-post-ok",
+    "description": "Stophy reddit/post, recorded 2026-12-29. Lists cut to 2 items; authors, texts, links, cursors and request id are placeholders. Costs $0.001.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "tool": {
+                        "provider": "reddit",
+                        "capability": "post",
+                        "options": {
+                            "post": "https://www.reddit.com/r/JamesHoffmann/comments/1w58kht/best_espresso_machine_to_buy_right_now_in_2026/"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "items": [
+                            {
+                                "author": {
+                                    "name": "Example Person"
+                                },
+                                "by_post_author": false,
+                                "depth": 0,
+                                "id": "id0",
+                                "media": [],
+                                "more_replies": 5,
+                                "published_at": "2026-09-02T12:15:00Z",
+                                "replies": 8,
+                                "replies_cursor": "cursor-placeholder",
+                                "score": 23,
+                                "stickied": false,
+                                "text": "Text placeholder.",
+                                "url": "https://www.reddit.com/r/espresso/comments/id0/"
+                            },
+                            {
+                                "author": {
+                                    "name": "Example Person"
+                                },
+                                "by_post_author": true,
+                                "depth": 1,
+                                "id": "id1",
+                                "media": [],
+                                "more_replies": 2,
+                                "parent_id": "id0",
+                                "published_at": "2026-09-02T12:53:58Z",
+                                "replies": 2,
+                                "replies_cursor": "cursor-placeholder",
+                                "score": 4,
+                                "stickied": false,
+                                "text": "Text placeholder.",
+                                "url": "https://www.reddit.com/r/espresso/comments/id1/"
+                            }
+                        ],
+                        "next_cursor": "cursor-placeholder",
+                        "post": {
+                            "archived": false,
+                            "author": {
+                                "name": "Example Person"
+                            },
+                            "comments": 67,
+                            "id": "id2",
+                            "images": [],
+                            "language": "en",
+                            "locked": false,
+                            "nsfw": false,
+                            "published_at": "2026-09-02T12:12:09Z",
+                            "score": 0,
+                            "spoiler": false,
+                            "stickied": false,
+                            "subreddit": "JamesHoffmann",
+                            "text": "Text placeholder.",
+                            "title": "Title placeholder",
+                            "upvote_ratio": 0.45161290322580644,
+                            "url": "https://www.reddit.com/r/espresso/comments/id2/"
+                        },
+                        "total": 67
+                    },
+                    "cost_usd": 0.001,
+                    "request_id": "req_placeholder"
+                }
+            }
+        }
+    ]
+}

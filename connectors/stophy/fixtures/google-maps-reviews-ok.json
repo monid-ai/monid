@@ -1,0 +1,59 @@
+{
+    "name": "google-maps-reviews-ok",
+    "description": "Stophy google-maps/reviews, recorded 2026-12-29. Lists cut to 2 items; authors, cursors and request id are placeholders. Costs $0.001.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "tool": {
+                        "provider": "google_maps",
+                        "capability": "reviews",
+                        "options": {
+                            "place": "ChIJN1t_tDeuEmsRUsoyG83frY4"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "items": [
+                            {
+                                "author": {
+                                    "name": "Example Person"
+                                },
+                                "details": [],
+                                "id": "review-0",
+                                "language": "en",
+                                "published_at": "2026-06-25T01:03:15Z",
+                                "rating": 5,
+                                "text": "Review text placeholder.",
+                                "url": "https://www.google.com/maps/reviews/placeholder"
+                            },
+                            {
+                                "author": {
+                                    "name": "Example Person"
+                                },
+                                "details": [],
+                                "id": "review-1",
+                                "language": "en",
+                                "published_at": "2026-12-07T01:28:47Z",
+                                "rating": 5,
+                                "text": "Review text placeholder.",
+                                "url": "https://www.google.com/maps/reviews/placeholder"
+                            }
+                        ],
+                        "next_cursor": "cursor-placeholder",
+                        "total": 1254
+                    },
+                    "cost_usd": 0.001,
+                    "request_id": "req_placeholder"
+                }
+            }
+        }
+    ]
+}

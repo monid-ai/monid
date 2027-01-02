@@ -1,0 +1,129 @@
+{
+    "name": "amazon-product-ok",
+    "description": "Stophy amazon/product, recorded 2026-12-29. Lists cut to 2 items; authors, cursors and request id are placeholders. Costs $0.001.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "tool": {
+                        "provider": "amazon",
+                        "capability": "product",
+                        "options": {
+                            "product": "B088NRLMPV"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "asin": "B088NRLMPV",
+                        "authors": [],
+                        "availability": "In Stock",
+                        "badges": [
+                            "#1 Best Seller in USB Cables"
+                        ],
+                        "best_seller_ranks": [
+                            {
+                                "category": "USB Cables",
+                                "rank": 1
+                            }
+                        ],
+                        "bought_past_month": 10000,
+                        "brand": "Anker",
+                        "categories": [
+                            "Electronics",
+                            "Computers & Accessories"
+                        ],
+                        "features": [
+                            "Durable Design: Reinforced nylon exterior and a robust core ensure this cable withstands up to 5,000 bends, outlasting other brands",
+                            "Fast Charging: Supports Power Delivery for up to 60W high-speed charging when paired with a USB-C charger"
+                        ],
+                        "images": [
+                            "https://m.media-amazon.com/images/I/71k0d1eTetL._AC_SL1500_.jpg",
+                            "https://m.media-amazon.com/images/I/71uYJy6BgzL._AC_SL1500_.jpg"
+                        ],
+                        "in_stock": true,
+                        "parent_asin": "B0DRYBKGR2",
+                        "price": {
+                            "amount": 9.99,
+                            "currency": "USD"
+                        },
+                        "rating": 4.7,
+                        "rating_count": 94188,
+                        "seller": {
+                            "name": "AnkerDirect",
+                            "url": "https://www.amazon.com/gp/help/seller/at-a-glance.html/ref=dp_merchant_link?ie=UTF8&seller=A294P4X9EWVXLJ&asin=B088NRLMPV&ref_=dp_merchant_link&isAmazonFulfilled=1"
+                        },
+                        "ships_from": "Amazon",
+                        "specs": {
+                            "ASIN": "B088NRLMPV",
+                            "Brand": "Anker",
+                            "Brand Name": "Anker",
+                            "Cable Type": "USB C to USB C Cable",
+                            "Color": "Black",
+                            "Compatible Amazon Tablet Models": "Amazon Fire 7 12th Generation, Amazon Fire 7 Kids Pro 11th Generation, Amazon Fire HD 10 13th Generation, Amazon Fire HD 10 Kids 13th Generation, Amazon Fire HD 10 Kids Pro 11th Generation, Amazon Fire HD 10 Kids Pro 13th Generation, Amazon Fire HD 8 Kids 12th Generation, Amazon Fire HD 8 Kids Pro 12th Generation, Amazon Fire HD 8 Plus 12th Generation, Amazon Fire Max 11 13th Generation",
+                            "Compatible Devices": "iPhone 18 Pro/18 Pro Max/ iPhone 17/17 Pro/17 Plus/17 Pro Max/iPhone 16/16 Pro/16 Plus/16 Pro Max/iPhone 15/15 Pro/15 Plus/15 Pro Max;MacBook Air (M2, 2022);14\"MacBook Pro (2021), MacBook Pro (M1, 2020), 15.4\" MacBook Pro (2019/2018/2017/2016),13.3\" MacBook Pro (2020/2019/2018/2017/2016);MacBook Air 2020/2019/2018;Lenovo Yoga 14s;Lenovo ThinkPad X1 Series;HP Spectre Series;12.9\" iPad Pro(5th/4th/3rd generation);iPad Air(4th generation), iPad mini(6th generation);Samsung Galaxy Note10+/10/9/8;Samsung Galaxy S24 Ultra/S24+/S24/S23+/S22+/S23 Ultra/S22 Ultra/S23/S22/S21/S21+/S20;Google Pixel 5 / 6 / 7 / 8, Pixel 3XL / 4XL / 5XL, Pixel 6 Pro / 7 Pro / 8 Pro See more",
+                            "Compatible Phone Models": "Samsung Galaxy S21+, S21, S20, Note 10, Note 10+, Google Pixel 3, 3XL, 4, 4XL, Nexus",
+                            "Connectivity Technology": "USB",
+                            "Connector Gender": "Male-to-Female",
+                            "Connector Type": "USB Type C",
+                            "Data Transfer Rate": "480 megabits_per_second",
+                            "Ethernet Cable Category": "Cat 5e",
+                            "External Testing Certification": "/",
+                            "Frequency": "480 MHz",
+                            "Indoor Outdoor Usage": "Indoor, Outdoor",
+                            "Item Length": "72 inches",
+                            "Item Shape": "Round",
+                            "Item Weight": "3.52 ounces",
+                            "Manufacturer": "Anker",
+                            "Maximum Current": "3 A",
+                            "Maximum Voltage": "20 volts",
+                            "Model": "A8753",
+                            "Model Name": "A8753",
+                            "Number of Items": "2",
+                            "Number of Pins": "24",
+                            "Other Special Features of the Product": "Fast Charging、Braided",
+                            "Outer Material": "Nylon",
+                            "Part Number": "B8753011",
+                            "Recommended Uses For Product": "Tablet,Laptop",
+                            "Special Feature": "Fast Charging、Braided",
+                            "Specification Met": "Anker Advantage",
+                            "UPC": "194644034061",
+                            "Unit Count": "2 Count",
+                            "Wattage": "60 watts"
+                        },
+                        "title": "Anker USB C to USB C Cable, 60W Fast Charging Cable (2-Pack, 6 ft, Black)",
+                        "url": "https://www.amazon.com/dp/B088NRLMPV",
+                        "variants": [
+                            {
+                                "asin": "B088N7KPZN",
+                                "options": {
+                                    "Color": "Silver",
+                                    "Size": "6 ft (2-Pack)",
+                                    "Total product quantity": "2 Count"
+                                },
+                                "url": "https://www.amazon.com/dp/B088N7KPZN"
+                            },
+                            {
+                                "asin": "B088NLK5P5",
+                                "options": {
+                                    "Color": "Red",
+                                    "Size": "6 ft (2-Pack)",
+                                    "Total product quantity": "2 Count"
+                                },
+                                "url": "https://www.amazon.com/dp/B088NLK5P5"
+                            }
+                        ]
+                    },
+                    "cost_usd": 0.001,
+                    "request_id": "req_placeholder"
+                }
+            }
+        }
+    ]
+}

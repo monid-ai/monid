@@ -1,0 +1,42 @@
+{
+    "name": "search-ok",
+    "description": "Stophy search, recorded 2026-12-29. Lists cut to 2 items; authors, cursors and request id are placeholders. Costs $0.001.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "query": "anthropic claude",
+                    "limit": 5
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "web": [
+                            {
+                                "url": "https://claude.com/",
+                                "title": "Claude by Anthropic | The AI for problem solvers",
+                                "description": "Claude is an AI assistant built by Anthropic and designed to be helpful, honest, and harmless, so you can do your best work.",
+                                "date": "2026-12-29",
+                                "position": 1
+                            },
+                            {
+                                "url": "https://apps.apple.com/us/app/claude-by-anthropic/id6473753684",
+                                "title": "Claude by Anthropic - App Store - Apple",
+                                "description": "Claude helps you: ▶ Develop and refine content with AI writing ▶ Work through meeting notes to surface key insights ▶ Build reports and…",
+                                "date": "2026-12-15",
+                                "position": 2
+                            }
+                        ]
+                    },
+                    "cost_usd": 0.001,
+                    "request_id": "req_placeholder"
+                }
+            }
+        }
+    ]
+}

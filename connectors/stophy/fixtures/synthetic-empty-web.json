@@ -1,0 +1,26 @@
+{
+    "name": "synthetic-empty-web",
+    "description": "Stophy search with no results. Hand-built: a real search answers a nonsense query with loose matches.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "query": "zqxjvkwpfhgtr9981qqzz"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "web": []
+                    },
+                    "cost_usd": 0,
+                    "request_id": "req_placeholder"
+                }
+            }
+        }
+    ]
+}

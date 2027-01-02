@@ -1,0 +1,33 @@
+{
+    "name": "not-found",
+    "description": "Stophy 404 envelope, recorded 2026-12-29 from youtube/transcript on a video that does not exist. Free.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "tool": {
+                        "provider": "youtube",
+                        "capability": "transcript",
+                        "options": {
+                            "video": "zzzzzzzzzzz"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 404,
+                "body": {
+                    "success": false,
+                    "error": {
+                        "code": "not_found",
+                        "message": "Nothing public here. It may be private, deleted or misspelled."
+                    },
+                    "cost_usd": 0,
+                    "request_id": "req_placeholder"
+                }
+            }
+        }
+    ]
+}

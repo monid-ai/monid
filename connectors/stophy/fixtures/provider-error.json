@@ -1,0 +1,27 @@
+{
+    "name": "provider-error",
+    "description": "Stophy 401 envelope, recorded 2026-12-29 with an invalid key. Free.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "query": "test"
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "success": false,
+                    "error": {
+                        "code": "unauthorized",
+                        "message": "Missing or invalid API key."
+                    },
+                    "cost_usd": 0,
+                    "request_id": "req_placeholder"
+                }
+            }
+        }
+    ]
+}

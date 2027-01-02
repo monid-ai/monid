@@ -1,0 +1,129 @@
+{
+    "name": "google-maps-search-ok",
+    "description": "Stophy google-maps/search, recorded 2026-12-29. Lists cut to 2 items; authors, cursors and request id are placeholders. Costs $0.001.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "tool": {
+                        "provider": "google_maps",
+                        "capability": "search",
+                        "options": {
+                            "query": "coffee in Austin, TX"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "items": [
+                            {
+                                "address": "440 E St Elmo Rd A2, Austin, TX 78745",
+                                "categories": [
+                                    "Coffee shop",
+                                    "Bar"
+                                ],
+                                "category": "Coffee shop",
+                                "cid": "9482579683771776034",
+                                "city": "Austin",
+                                "country_code": "US",
+                                "description": "Roast house with artsy vibe serving craft coffee, wine, draft beer & food.",
+                                "features": [
+                                    "Wheelchair accessible entrance",
+                                    "Wheelchair accessible parking lot"
+                                ],
+                                "hours": {
+                                    "friday": "9 AM–9 PM",
+                                    "monday": "7 AM–9 PM",
+                                    "saturday": "8 AM–7 PM",
+                                    "sunday": "8 AM–7 PM",
+                                    "thursday": "7 AM–2 PM",
+                                    "tuesday": "7 AM–9 PM",
+                                    "wednesday": "7 AM–9 PM"
+                                },
+                                "id": "0x8644b4986946608b:0x8398e3fb458d7c22",
+                                "latitude": 30.2155763,
+                                "longitude": -97.7624548,
+                                "missing_features": [],
+                                "name": "Spokesman Coffee",
+                                "neighborhood": "South Austin",
+                                "open_now": true,
+                                "permanently_closed": false,
+                                "phone": "+1 512-586-9657",
+                                "photos": [
+                                    "https://lh3.googleusercontent.com/grass-cs/AL4_8Whn5IcLiaUplHEGgcvBdesGcpgjFCIp-z3aCfGSzwbRnJLiGLPVq_oWJPtAH_OqpxEO4BQn6Z6XKYuD8oFzWLyjl4b4u3y5q7NpTMzTCKJhpIGYaCIJHH1FdLDd2N0GCmbceLqI_Q=w80-h106-k-no"
+                                ],
+                                "place_id": "ChIJi2BGaZi0RIYRInyNRfvjmIM",
+                                "postal_code": "78745",
+                                "rating": 4.7,
+                                "region": "Texas",
+                                "review_count": 1113,
+                                "status": "Open · Closes 9 PM",
+                                "street": "440 E St Elmo Rd A2",
+                                "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AL4_8Whn5IcLiaUplHEGgcvBdesGcpgjFCIp-z3aCfGSzwbRnJLiGLPVq_oWJPtAH_OqpxEO4BQn6Z6XKYuD8oFzWLyjl4b4u3y5q7NpTMzTCKJhpIGYaCIJHH1FdLDd2N0GCmbceLqI_Q=w86-h114-k-no",
+                                "timezone": "America/Chicago",
+                                "url": "https://www.google.com/maps?cid=9482579683771776034",
+                                "website": "http://www.spokesmancoffee.com/"
+                            },
+                            {
+                                "address": "221 W N Loop Blvd, Austin, TX 78751",
+                                "categories": [
+                                    "Coffee shop"
+                                ],
+                                "category": "Coffee shop",
+                                "cid": "140078896924485689",
+                                "city": "Austin",
+                                "country_code": "US",
+                                "description": "Cool, vibrant small-chain cafe featuring nibbles, tea & carefully brewed espresso drinks.",
+                                "features": [
+                                    "Wheelchair accessible entrance",
+                                    "Wheelchair accessible parking lot"
+                                ],
+                                "hours": {
+                                    "friday": "8 AM–12 AM",
+                                    "monday": "6 AM–12 AM",
+                                    "saturday": "6 AM–12 AM",
+                                    "sunday": "6 AM–12 AM",
+                                    "thursday": "6 AM–10 PM",
+                                    "tuesday": "6 AM–12 AM",
+                                    "wednesday": "6 AM–12 AM"
+                                },
+                                "id": "0x8644ca6bc309e81b:0x1f1a903bbb66839",
+                                "latitude": 30.318603699999997,
+                                "longitude": -97.72454019999999,
+                                "missing_features": [],
+                                "name": "Epoch Coffee",
+                                "neighborhood": "North Loop",
+                                "open_now": true,
+                                "permanently_closed": false,
+                                "phone": "+1 512-454-3762",
+                                "photos": [
+                                    "https://lh3.googleusercontent.com/grass-cs/AL4_8WhFUg9P-4DpznflyGikdJD4MjzTNyHIjRIWbus_1ggU2fe5Q8C6cJc4ee4ES_O659XXSDygVve1pS6OMkUiFRPYPyp79PcdIWbfOAHPRPNBnO6ZOwD45fUEF5xMbh_mgxeAm-sy=w122-h92-k-no"
+                                ],
+                                "place_id": "ChIJG-gJw2vKRIYROWi2uwOp8QE",
+                                "postal_code": "78751",
+                                "rating": 4.5,
+                                "region": "Texas",
+                                "review_count": 2558,
+                                "status": "Open · Closes 12 AM",
+                                "street": "221 W N Loop Blvd",
+                                "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AL4_8WhFUg9P-4DpznflyGikdJD4MjzTNyHIjRIWbus_1ggU2fe5Q8C6cJc4ee4ES_O659XXSDygVve1pS6OMkUiFRPYPyp79PcdIWbfOAHPRPNBnO6ZOwD45fUEF5xMbh_mgxeAm-sy=w114-h86-k-no",
+                                "timezone": "America/Chicago",
+                                "url": "https://www.google.com/maps?cid=140078896924485689",
+                                "website": "http://www.epochcoffee.com/"
+                            }
+                        ],
+                        "next_cursor": "cursor-placeholder"
+                    },
+                    "cost_usd": 0.001,
+                    "request_id": "req_placeholder"
+                }
+            }
+        }
+    ]
+}

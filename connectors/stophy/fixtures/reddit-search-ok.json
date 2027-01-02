@@ -1,0 +1,81 @@
+{
+    "name": "reddit-search-ok",
+    "description": "Stophy reddit/search, recorded 2026-12-29. Lists cut to 2 items; authors, texts, links, cursors and request id are placeholders. Costs $0.001.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "tool": {
+                        "provider": "reddit",
+                        "capability": "search",
+                        "options": {
+                            "query": "best espresso machine"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "items": [
+                            {
+                                "archived": false,
+                                "author": {
+                                    "name": "Example Person"
+                                },
+                                "comments": 67,
+                                "id": "id0",
+                                "images": [],
+                                "language": "en",
+                                "locked": false,
+                                "nsfw": false,
+                                "published_at": "2026-09-02T12:12:09Z",
+                                "score": 0,
+                                "spoiler": false,
+                                "stickied": false,
+                                "subreddit": "JamesHoffmann",
+                                "text": "Text placeholder.",
+                                "title": "Title placeholder",
+                                "type": "post",
+                                "upvote_ratio": 0.45161290322580644,
+                                "url": "https://www.reddit.com/r/espresso/comments/id0/"
+                            },
+                            {
+                                "archived": false,
+                                "author": {
+                                    "name": "Example Person"
+                                },
+                                "comments": 245,
+                                "edited_at": "2025-05-23T08:52:10Z",
+                                "flair": "[Request]",
+                                "id": "id1",
+                                "images": [],
+                                "language": "en",
+                                "locked": false,
+                                "nsfw": false,
+                                "published_at": "2025-05-17T04:34:48Z",
+                                "score": 174,
+                                "spoiler": false,
+                                "stickied": false,
+                                "subreddit": "BuyItForLife",
+                                "text": "Text placeholder.",
+                                "thumbnail": "https://external-preview.redd.it/qseya77_zC-ppaB8-1dQLGOtpmATlG_6XqPG4fwwz0s.jpg?width=108&auto=webp&s=19d2ddd904ffb5b83f4431bf5d46228e5b16949d",
+                                "title": "Title placeholder",
+                                "type": "post",
+                                "upvote_ratio": 0.868421052631579,
+                                "url": "https://www.reddit.com/r/espresso/comments/id1/"
+                            }
+                        ],
+                        "next_cursor": "cursor-placeholder"
+                    },
+                    "cost_usd": 0.001,
+                    "request_id": "req_placeholder"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,32 @@
+{
+    "name": "empty",
+    "description": "Stophy list tool that found nothing, recorded 2026-12-29 from google_maps/search: 200, no items, $0.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "tool": {
+                        "provider": "google_maps",
+                        "capability": "search",
+                        "options": {
+                            "query": "zqxjvkwpfhgtr9981qqzz"
+                        }
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "success": true,
+                    "data": {
+                        "items": []
+                    },
+                    "cost_usd": 0,
+                    "request_id": "req_placeholder"
+                }
+            }
+        }
+    ]
+}
