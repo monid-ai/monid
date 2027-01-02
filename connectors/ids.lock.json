@@ -878,6 +878,8 @@
         "tilion#solve",
         "tinyfish#fetch",
         "tinyfish#search",
+        "unassuming#chat-completions",
+        "unassuming#qwen3-8-27b",
         "unlimitedscrapers#tiktok/comment-replies",
         "unlimitedscrapers#tiktok/comments",
         "unlimitedscrapers#tiktok/followers",
