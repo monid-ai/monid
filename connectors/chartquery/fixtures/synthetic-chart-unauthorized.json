@@ -1,0 +1,18 @@
+{
+    "name": "synthetic-chart-unauthorized",
+    "description": "SYNTHETIC 401 for chartquery#v1/chart: ChartQuery's error envelope for an invalid key sent upstream.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://api.chartquery.com/v1/chart?query=%7B%22type%22%3A%22bar%22%2C%22data%22%3A%7B%22labels%22%3A%5B%22Q1%22%2C%22Q2%22%5D%2C%22datasets%22%3A%5B%7B%22data%22%3A%5B3%2C5%5D%7D%5D%7D%7D&share=true"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "Invalid API key"
+                }
+            }
+        }
+    ]
+}
