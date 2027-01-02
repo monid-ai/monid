@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-rate-limit",
+    "description": "Synthetic. Rate-limited request with no settlement.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=solar+panels&gl=us&hl=en"
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "ok": false,
+                    "request_id": "req_fixture_limit",
+                    "error": {
+                        "code": "RATE_LIMITED",
+                        "message": "Too many requests."
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -422,6 +422,7 @@
         "dataforseo#tripadvisor/search",
         "dataforseo#trustpilot/reviews",
         "dataforseo#trustpilot/search",
+        "dataroute#v1/search/suggest",
         "exa#contents",
         "exa#search",
         "fiber#company/live-profile",

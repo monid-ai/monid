@@ -1,0 +1,44 @@
+{
+    "name": "synthetic-localized",
+    "description": "Synthetic. Japanese input with no matches and a simulated price change for receipt reconciliation.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=%E5%A4%AA%E9%99%BD%E5%85%89&gl=jp&hl=ja"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "ok": true,
+                    "request_id": "req_fixture_localized",
+                    "route": "GET /v1/search/suggest",
+                    "data": {
+                        "query": "太陽光",
+                        "gl": "jp",
+                        "hl": "ja",
+                        "suggestions": [],
+                        "captured_at": "2026-12-29T00:00:00.000Z"
+                    },
+                    "provenance": {
+                        "domain": "search",
+                        "failover_attempts": 0,
+                        "latency_ms": 150,
+                        "fetched_at": "2026-12-29T00:00:00.000Z",
+                        "served_at": "2026-12-29T00:00:00.000Z"
+                    },
+                    "billing": {
+                        "billable": true,
+                        "http_status": 200,
+                        "schema_valid": true,
+                        "currency": "USD",
+                        "charge_micro_usd": 400,
+                        "charge_usd": "0.000400",
+                        "balance_after_micro_usd": 1234000,
+                        "balance_after_usd": "1.234000"
+                    }
+                }
+            }
+        }
+    ]
+}
