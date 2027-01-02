@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-provider-error",
+    "description": "SYNTHETIC — not recorded, so that no real company data is published: the shape follows the OpenAPI document (2026-12-31); the company, its ids and every address are fictional. A rejected key: zero usage.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://customers.omakasebiz.jp/api/data/v1/companies/search?prefecture=13&industry=E&limit=2"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "invalid_key",
+                        "message": "A valid Data API bearer key is required."
+                    }
+                }
+            }
+        }
+    ]
+}

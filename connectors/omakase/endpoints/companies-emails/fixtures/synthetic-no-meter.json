@@ -1,0 +1,31 @@
+{
+    "name": "synthetic-no-meter",
+    "description": "SYNTHETIC — not recorded, so that no real company data is published: the shape follows the OpenAPI document (2026-12-31); the company, its ids and every address are fictional. Off contract: two addresses with no credits_used. No charge was stated, so none is counted.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "https://customers.omakasebiz.jp/api/data/v1/companies/emails?id=0000000000000001&limit=5"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "emails": [
+                        {
+                            "address": "info@example.co.jp",
+                            "type": "general",
+                            "last_checked_at": "2026-12-01T00:00:00Z",
+                            "source_url": "https://example.co.jp/contact"
+                        },
+                        {
+                            "address": "sales@example.co.jp",
+                            "type": "department",
+                            "last_checked_at": "2026-12-01T00:00:00Z",
+                            "source_url": "https://example.co.jp/sales"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
