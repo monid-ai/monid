@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-insufficient-balance",
+    "description": "SYNTHETIC body (not recorded - the operator balance was funded): the 402 every data-balance endpoint answers when the balance cannot cover the call, `{error: insufficient_balance, message, balance_usd, price_usd}` - the OpenAPI example shape, which the repriced email finder (scrapely-final 62a1c89b) now shares. Zero usage; fromError reads `message`, keeps `error: insufficient_balance` as the code, and drops balance_usd (our balance) from raw.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "error": "insufficient_balance",
+                    "message": "Each person returned costs $0.001. Top up your data balance (POST /api/v1/data-wallet/topup or Settings > Integrations).",
+                    "balance_usd": 0,
+                    "price_usd": 0.001
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,21 @@
+{
+    "name": "synthetic-email-insufficient-balance",
+    "description": "SYNTHETIC (no live email calls after the 2026-12-15 reprice): the email finder's 402 as scrapely-final 62a1c89b writes it before the lookup when the data balance is under one email's price - `{error: insufficient_balance, message, balance_usd, price_usd}`, values placeholders. Zero usage; balance_usd (our balance) is dropped from raw.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "error": "insufficient_balance",
+                    "message": "Your data balance ($0.01) can't cover one email ($0.05). Top up with POST /api/v1/data-wallet/topup.",
+                    "balance_usd": 0.01,
+                    "price_usd": 0.05
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,44 @@
+{
+    "name": "enrich-website-ok",
+    "description": "Recorded 2026-12-14: POST /enrich/website for two handles - one resolves (stevejobs -> example.com via the company account in the bio, charged 0.01), one does not exist (handle_not_found, charged 0). Top-level charged_usd 0.01 is the vendor claim; 1 domain found x $0.01 agrees. balance_usd replaced with a placeholder (4.95) and stripped by the consolidate; the per-result charged_usd stays as provenance. People in this fixture are placeholders (the repo owner or famous deceased figures, per the connector-testing convention); everything else is as recorded.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "handles": [
+                        "stevejobs",
+                        "zzqxnohandle99"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "results": [
+                        {
+                            "handle": "stevejobs",
+                            "name": "Steve Jobs",
+                            "domain": "example.com",
+                            "source": "company_profile",
+                            "company_name": "Example Co",
+                            "company_handle": "example",
+                            "first_name": "Steve",
+                            "last_name": "Jobs",
+                            "charged_usd": 0.01
+                        },
+                        {
+                            "handle": "zzqxnohandle99",
+                            "domain": null,
+                            "error": "handle_not_found",
+                            "charged_usd": 0
+                        }
+                    ],
+                    "charged_usd": 0.01,
+                    "balance_usd": 4.95
+                }
+            }
+        }
+    ]
+}

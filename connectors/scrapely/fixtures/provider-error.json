@@ -1,0 +1,19 @@
+{
+    "name": "provider-error",
+    "description": "Recorded 2026-12-14 with a deliberately invalid key: Scrapely's 401 `{error, message}` envelope. Vendor non-2xx is DATA - the engine zero-bills it and the provider fromError digests it to {message, error, raw}. Serves every POST endpoint.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": "Unauthorized",
+                    "message": "Invalid API key"
+                }
+            }
+        }
+    ]
+}
