@@ -1,7 +1,19 @@
 {
     "name": "synthetic-already-there",
-    "description": "Another run has Smitline in this meeting: 409 naming that run's call.",
+    "description": "Another run has Smitline in this meeting: 409 naming that run's call. First comes the look for a call an earlier try placed: none.",
     "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/calls?task=monid-test-run-1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "calls": []
+                }
+            }
+        },
         {
             "req": {
                 "method": "POST",

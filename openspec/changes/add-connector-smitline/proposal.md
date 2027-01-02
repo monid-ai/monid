@@ -25,12 +25,13 @@ most work is decided.
   meeting ends, so a finished call whose charge is pending waits up to 24 more
   reads (2 minutes); after that the seconds in the meeting bill.
 - **One pooled account, many workspaces.** The key names one Smitline account.
-  - No endpoint lists calls, contacts or the profile: a run reads only the call
-    its own start returned.
-  - Each brief carries `task.id` `monid-<run id>`. Smitline answers a repeated
-    identical brief with the call already under way, so a retried start joins
-    nothing twice, and the run id keeps two workspaces' briefs from ever being
-    identical.
+  - No endpoint lists calls, contacts or the profile: a run reads only its own
+    call.
+  - Each brief carries a `task.id` made from the run id, so two workspaces'
+    briefs are never identical: Smitline answers a repeated identical brief with
+    the call already under way.
+  - `start` first looks for a call with that `task.id` and takes it up, so a
+    retried start never joins a meeting twice, even once the first visit is over.
   - The output is an allowlist: how the meeting ended and the report. The
     account's balance, its charge, dashboard links and call ids are not in it.
 - **Refusals in three kinds.** What the caller can fix (422, a platform Smitline

@@ -1,7 +1,19 @@
 {
     "name": "synthetic-never-let-in",
-    "description": "Nobody admits Smitline from the lobby: the call fails, not charged.",
+    "description": "Nobody admits Smitline from the lobby: the call fails, not charged. First comes the look for a call an earlier try placed: none.",
     "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/calls?task=monid-test-run-1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "calls": []
+                }
+            }
+        },
         {
             "req": {
                 "method": "POST",

@@ -111,25 +111,61 @@ export default defineEndpoint({
          */
         start: async ({ data, utils, logger }) => {
             const $ = utils.json;
-            const res = await utils.http({
+            // The run's own mark. An id Smitline takes as it is (a UUID) is
+            // kept; any other is hashed to 128 bits rather than lowercased or
+            // cut short, which could give two runs the same mark.
+            const runId = data.run.runId;
+            let mark = "monid-" + runId;
+            if (!/^[a-z0-9-]{1,58}$/.test(runId)) {
+                mark = "monid-h-";
+                for (const seed of [1, 2, 3, 4]) {
+                    let hash = Math.imul(seed, 0x9e3779b1);
+                    for (let i = 0; i < runId.length; i++) {
+                        hash = Math.imul(
+                            hash ^ runId.charCodeAt(i),
+                            0x5bd1e995,
+                        );
+                        hash ^= hash >>> 13;
+                    }
+                    mark += (hash >>> 0).toString(16).padStart(8, "0");
+                }
+            }
+            // A start that is retried finds the call its first try placed,
+            // also when that meeting is already over.
+            const placed = await utils.http({
+                method: "GET",
+                path: "/v1/calls",
+                queryParams: { task: mark },
+            });
+            const calls = placed.status === 200
+                ? $.optionalGet(placed.body, "$.calls")
+                : undefined;
+            const own = (Array.isArray(calls) ? calls : []).find((call) =>
+                $.optionalStr(call, "$.brief.task.id") === mark
+            );
+            const ownId = own === undefined
+                ? undefined
+                : $.optionalStr(own, "$.id");
+            if (ownId !== undefined) {
+                return { kind: "RUNNING", state: { externalRunId: ownId } };
+            }
+            // Without that answer nothing is started: it could be a second
+            // visit to the same meeting.
+            const res = placed.status !== 200 ? placed : await utils.http({
                 method: "POST",
                 path: "/v1/calls",
                 body: {
                     ...data.input.body,
                     channel: "meeting",
-                    // the run's own mark: a retried start gets its call back,
-                    // and no other run's brief can equal this one
-                    task: {
-                        id: "monid-" +
-                            data.run.runId.toLowerCase()
-                                .replace(/[^a-z0-9-]/g, "-").slice(0, 58),
-                    },
+                    task: { id: mark },
                 },
             });
-            if (res.status < 200 || res.status >= 300) {
+            if (
+                placed.status !== 200 || res.status < 200 || res.status >= 300
+            ) {
                 const code = $.optionalStr(res.body, "$.error.code") ?? "";
                 if (
-                    res.status === 422 ||
+                    (placed.status === 200 && res.status === 422) ||
                     code === "meeting_platform_unavailable"
                 ) {
                     return {

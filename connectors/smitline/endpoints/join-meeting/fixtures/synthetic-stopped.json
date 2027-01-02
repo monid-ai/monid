@@ -1,7 +1,19 @@
 {
     "name": "synthetic-stopped",
-    "description": "The run is stopped mid-meeting: Smitline leaves, writes its report and charges.",
+    "description": "The run is stopped mid-meeting: Smitline leaves, writes its report and charges. First comes the look for a call an earlier try placed: none.",
     "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/calls?task=monid-test-run-1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "calls": []
+                }
+            }
+        },
         {
             "req": {
                 "method": "POST",

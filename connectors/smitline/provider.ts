@@ -7,12 +7,12 @@ import { defineProvider, presets } from "@shared/core";
  * Bearer-key REST on `https://app.smitline.com/v1`. The key names ONE
  * Smitline account, pooled for every Monid workspace (saperly's posture), so
  * this connector keeps workspaces apart:
- *   - only the run's own call is ever read, by the id its start returned. No
+ *   - only the run's own call is ever read or ended. No
  *     endpoint exposes the account's call list, contacts or profile;
- *   - each brief carries a `task.id` made from the run id. Smitline answers a
- *     repeated identical brief with the call already under way, which is what
- *     a retried start needs; the run id keeps two workspaces' briefs from ever
- *     being identical;
+ *   - each brief carries a `task.id` made from the run id, so two workspaces'
+ *     briefs are never identical (Smitline answers a repeated identical brief
+ *     with the call already under way), and a retried start finds its own call
+ *     by it;
  *   - outputs are an ALLOWLIST (`fromResponse`): the account's balance, its
  *     charge, dashboard links and call ids stay inside.
  *

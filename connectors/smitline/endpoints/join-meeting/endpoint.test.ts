@@ -1,6 +1,7 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import { type Json, type RunInput, RunKind, StopKind } from "@shared/core";
+import { directTransport, Engine } from "@monid/connector-engine";
 import {
     estimateEndpoint,
     liveSkip,
@@ -27,19 +28,27 @@ const RUN = { runId: "test-run-1" };
 
 type Fixture = Awaited<ReturnType<typeof fixture>>;
 
+/** Every start first looks for a call an earlier try of the run placed. */
+const LOOK: Fixture["calls"][number] = {
+    req: {
+        method: "GET",
+        url: "{{request.origin}}/v1/calls?task=monid-test-run-1",
+    },
+    res: { status: 200, body: { calls: [] } },
+};
+
 /** Drives start and polls with a known run id, as a host does. */
-const drive = async (chain: Fixture, runId = RUN.runId) => {
+const drive = async (chain: Fixture) => {
     const endpoint = await loadEndpoint({
         unit: await testSealedUnit(ID),
         input: INPUT,
         mode: "replay",
         fixture: chain,
     });
-    const run = { runId };
-    let outcome = await endpoint.start(INPUT, run);
+    let outcome = await endpoint.start(INPUT, RUN);
     let polls = 0;
     while (outcome.kind === RunKind.RUNNING) {
-        outcome = await endpoint.poll(INPUT, outcome.state, run);
+        outcome = await endpoint.poll(INPUT, outcome.state, RUN);
         polls++;
     }
     return { result: outcome, polls };
@@ -106,10 +115,10 @@ Deno.test(`${ID}: a meeting nobody let it into is free, with the reason`, async 
 
 Deno.test(`${ID}: a charge that never settles bills the seconds in the meeting, after 24 more reads`, async () => {
     const chain = await fixture("synthetic-meeting-charged");
-    const unsettled = chain.calls[2];
+    const unsettled = chain.calls[3];
     const { result, polls } = await drive({
         ...chain,
-        calls: [chain.calls[0], ...Array(25).fill(unsettled)],
+        calls: [LOOK, chain.calls[1], ...Array(25).fill(unsettled)],
     });
     assertEquals(polls, 25);
     assertEquals(result.usage, {
@@ -118,18 +127,114 @@ Deno.test(`${ID}: a charge that never settles bills the seconds in the meeting, 
     });
 });
 
-Deno.test(`${ID}: each run marks its brief with its own id, whatever the id looks like`, async () => {
+/** What start sends for a run, against a Smitline that has `calls` already. */
+const startOf = async (runId: string, calls: Json[] = []) => {
+    const sent: { method: string; url: URL; body?: Record<string, Json> }[] =
+        [];
+    const engine = new Engine({
+        transport: directTransport({
+            params: () => Promise.resolve({ apiKey: "TEST_KEY" }),
+            fetch: (target, init) => {
+                assertEquals(
+                    new Headers(init?.headers).get("authorization"),
+                    "Bearer TEST_KEY",
+                );
+                const look = init?.method === "GET";
+                sent.push({
+                    method: init?.method ?? "GET",
+                    url: new URL(
+                        target instanceof Request ? target.url : target,
+                    ),
+                    ...(look ? {} : { body: JSON.parse(String(init?.body)) }),
+                });
+                return Promise.resolve(
+                    Response.json(look ? { calls } : { id: "call-new" }, {
+                        status: look ? 200 : 201,
+                    }),
+                );
+            },
+        }),
+    });
+    const endpoint = await engine.load(await testSealedUnit(ID));
+    const outcome = await endpoint.start(INPUT, { runId });
+    assert(outcome.kind === RunKind.RUNNING);
+    return {
+        sent,
+        mark: sent[0].url.searchParams.get("task")!,
+        callId: outcome.state.externalRunId,
+    };
+};
+
+Deno.test(`${ID}: start sends the caller's brief, marked with the run`, async () => {
+    const { sent, mark, callId } = await startOf("test-run-1");
+    assertEquals(mark, "monid-test-run-1");
+    assertEquals(sent.map(({ method, url }) => [method, url.pathname]), [
+        ["GET", "/v1/calls"],
+        ["POST", "/v1/calls"],
+    ]);
+    assertEquals(sent[1].body, {
+        ...BODY,
+        channel: "meeting",
+        task: { id: mark },
+    });
+    assertEquals(callId, "call-new");
+});
+
+Deno.test(`${ID}: no two run ids share a mark, and every mark is one Smitline takes`, async () => {
+    const ids = [
+        crypto.randomUUID(),
+        "run-1",
+        "run_1",
+        "RUN-1",
+        "Run-1",
+        "run 1",
+        "z".repeat(58),
+        "z".repeat(59),
+        "z".repeat(59) + "a",
+        "z".repeat(59) + "b",
+        "\u4f1a\u8bae",
+    ];
+    const marks = [];
+    for (const id of ids) {
+        const { sent, mark } = await startOf(id);
+        assert(/^[a-z0-9][a-z0-9-]{0,63}$/.test(mark), mark);
+        assertEquals((sent[1].body!.task as { id: string }).id, mark);
+        // the same run always gets the same mark
+        assertEquals((await startOf(id)).mark, mark);
+        marks.push(mark);
+    }
+    assertEquals(new Set(marks).size, ids.length);
+});
+
+Deno.test(`${ID}: a retried start takes up the call its first try placed, even one that is over, and no other`, async () => {
+    const call = (id: string, task: string) => ({
+        id,
+        status: "completed",
+        brief: { task: { id: task } },
+    });
+    const again = await startOf("test-run-1", [
+        call("call-other", "monid-test-run-2"),
+        call("call-first", "monid-test-run-1"),
+    ]);
+    assertEquals(again.callId, "call-first");
+    assertEquals(again.sent.length, 1, "nothing was placed");
+    const fresh = await startOf("test-run-1", [
+        call("call-other", "monid-test-run-2"),
+    ]);
+    assertEquals(fresh.callId, "call-new");
+});
+
+Deno.test(`${ID}: when it cannot tell whether a call was placed, it places none`, async () => {
     const chain = await fixture("synthetic-meeting-charged");
-    const runId = "RUN_01J:" + "Z".repeat(80);
-    const start = structuredClone(chain.calls[0]);
-    const task = "monid-run-01j-" + "z".repeat(50);
-    assertEquals(task.length, 64);
-    (start.req.body as Record<string, Json>).task = { id: task };
-    const { result } = await drive(
-        { ...chain, calls: [start, ...chain.calls.slice(1)] },
-        runId,
-    );
-    assertEquals(result.httpStatus, 200);
+    for (const status of [401, 422, 500]) {
+        const { result } = await drive({
+            ...chain,
+            calls: [{ ...LOOK, res: { status, body: {} } }],
+        });
+        assertEquals(result.httpStatus, 503);
+        assertEquals(result.providerHttpStatus, status);
+        assertEquals(result.usage, { credits: {}, evidence: {} });
+    }
 });
 
 Deno.test(`${ID}: what is about the pooled account answers 503, without its details`, async () => {
@@ -144,10 +249,10 @@ Deno.test(`${ID}: what is about the pooled account answers 503, without its deta
             [503, "deploying"],
         ] as const
     ) {
-        const call = structuredClone(chain.calls[0]);
+        const call = structuredClone(chain.calls[1]);
         call.res.status = status;
         (call.res.body as { error: { code: string } }).error.code = code;
-        const { result } = await drive({ ...chain, calls: [call] });
+        const { result } = await drive({ ...chain, calls: [LOOK, call] });
         assertEquals(result.httpStatus, 503, code);
         // theirs is stated only when it is not ours
         assertEquals(
@@ -186,30 +291,33 @@ Deno.test(`${ID}: a brief Smitline refuses comes back in its words`, async () =>
 
 Deno.test(`${ID}: an answer without a call id is 502; an error without words still reads`, async () => {
     const chain = await fixture("synthetic-meeting-charged");
-    const noId = structuredClone(chain.calls[0]);
+    const noId = structuredClone(chain.calls[1]);
     noId.res.body = {};
-    const { result } = await drive({ ...chain, calls: [noId] });
+    const { result } = await drive({ ...chain, calls: [LOOK, noId] });
     assertEquals(result.httpStatus, 502);
-    const wordless = structuredClone(chain.calls[0]);
+    const wordless = structuredClone(chain.calls[1]);
     wordless.res = { ...wordless.res, status: 422, body: {} };
-    const refused = await drive({ ...chain, calls: [wordless] });
+    const refused = await drive({ ...chain, calls: [LOOK, wordless] });
     assertEquals(refused.result.output, { message: "Smitline API error" });
 });
 
 Deno.test(`${ID}: a read that fails is no end of the meeting; a record that is gone is`, async () => {
     const chain = await fixture("synthetic-meeting-charged");
     for (const status of [401, 429, 502]) {
-        const bad = structuredClone(chain.calls[1]);
+        const bad = structuredClone(chain.calls[2]);
         bad.res = { ...bad.res, status, body: {} };
         await assertRejects(
-            () => drive({ ...chain, calls: [chain.calls[0], bad] }),
+            () => drive({ ...chain, calls: [LOOK, chain.calls[1], bad] }),
             Error,
             "HTTP " + status,
         );
     }
-    const gone = structuredClone(chain.calls[1]);
+    const gone = structuredClone(chain.calls[2]);
     gone.res = { ...gone.res, status: 404, body: {} };
-    const { result } = await drive({ ...chain, calls: [chain.calls[0], gone] });
+    const { result } = await drive({
+        ...chain,
+        calls: [LOOK, chain.calls[1], gone],
+    });
     assertEquals(result.httpStatus, 404);
     assertEquals(result.usage.credits, {});
 });
@@ -238,19 +346,20 @@ Deno.test(`${ID}: stopping makes it leave, and returns the report and the charge
 
 Deno.test(`${ID}: a stop that cannot leave, or sees no charge in time, is unresolved`, async () => {
     const chain = await fixture("synthetic-stopped");
-    const refused = structuredClone(chain.calls[1]);
+    const refused = structuredClone(chain.calls[2]);
     refused.res = { ...refused.res, status: 503, body: {} };
     const failed = await stopped({
         ...chain,
-        calls: [chain.calls[0], refused],
+        calls: [LOOK, chain.calls[1], refused],
     });
     assertEquals(failed.kind, StopKind.UNRESOLVED);
     const slow = await stopped({
         ...chain,
         calls: [
-            chain.calls[0],
+            LOOK,
             chain.calls[1],
-            ...Array(18).fill(chain.calls[2]),
+            chain.calls[2],
+            ...Array(18).fill(chain.calls[3]),
         ],
     });
     assertEquals(slow.kind, StopKind.UNRESOLVED);

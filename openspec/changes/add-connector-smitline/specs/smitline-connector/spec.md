@@ -62,14 +62,27 @@ admission, then the elapsed seconds, never above `maxMinutes`.
 
 ### Requirement: Workspaces stay apart on the pooled account
 
-Every brief SHALL carry `task.id` `monid-` + the run id (lowercased, other
-characters as dashes, 64 characters at most). Outputs SHALL hold only allowlisted
+Every brief SHALL carry a `task.id` of its run's own: `monid-` + the run id when
+that is 1 to 58 lowercase letters, digits and dashes, and otherwise `monid-h-` +
+a 128-bit hash of it. Outputs SHALL hold only allowlisted
 fields, and errors only `message` and `error_code`.
 
 #### Scenario: Another run is in the meeting
 
 - **WHEN** Smitline answers 409 `call_in_progress` naming the other run's call
 - **THEN** the run is a 409 `call_in_progress` without that call's id
+
+### Requirement: A retried start never joins twice
+
+`start` SHALL first read `GET /calls?task=<task.id>`. A call there whose
+`brief.task.id` is the run's own SHALL become the run's call, whatever its
+status, and nothing is placed. An answer other than 200 SHALL place nothing and
+answer 503 `provider_unavailable`.
+
+#### Scenario: The first try's answer was lost
+
+- **WHEN** a run's start is retried after its first call has already ended
+- **THEN** the run takes up that call, with its report and its charge
 
 ### Requirement: The account's refusals read neutrally
 

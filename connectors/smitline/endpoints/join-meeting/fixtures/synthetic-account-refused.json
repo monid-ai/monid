@@ -1,7 +1,19 @@
 {
     "name": "synthetic-account-refused",
-    "description": "The pooled account has no credit: Smitline answers 402 with the account's balance and wallet link.",
+    "description": "The pooled account has no credit: Smitline answers 402 with the account's balance and wallet link. First comes the look for a call an earlier try placed: none.",
     "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/calls?task=monid-test-run-1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "calls": []
+                }
+            }
+        },
         {
             "req": {
                 "method": "POST",

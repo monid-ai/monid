@@ -1,7 +1,19 @@
 {
     "name": "synthetic-meeting-charged",
-    "description": "The RUN is the meeting, end to end: POST /v1/calls carries the brief with the run's own task id, one read while in the meeting, one read of the ended meeting whose charge is still pending, then the settled record (630 s, $1.575).",
+    "description": "The RUN is the meeting, end to end: POST /v1/calls carries the brief with the run's own task id, one read while in the meeting, one read of the ended meeting whose charge is still pending, then the settled record (630 s, $1.575). First comes the look for a call an earlier try placed: none.",
     "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/calls?task=monid-test-run-1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "calls": []
+                }
+            }
+        },
         {
             "req": {
                 "method": "POST",
