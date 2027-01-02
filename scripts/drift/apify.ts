@@ -498,11 +498,43 @@ function checkSchema(
     return findings;
 }
 
+function isObjectRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Extract declared item property names from an array output schema, supporting
+ *  both direct `items.properties` and passthrough unions (`items.anyOf` /
+ *  `items.oneOf`, which `apify-scaffold` emits via `.or(z.record(...))`). */
+function compiledItemProperties(schema: unknown): Set<string> | undefined {
+    if (!isObjectRecord(schema) || !isObjectRecord(schema.items)) {
+        return undefined;
+    }
+    const items = schema.items;
+    if (isObjectRecord(items.properties)) {
+        return new Set(Object.keys(items.properties));
+    }
+    const branches = Array.isArray(items.anyOf)
+        ? items.anyOf
+        : Array.isArray(items.oneOf)
+        ? items.oneOf
+        : undefined;
+    if (!branches) return undefined;
+    let found = false;
+    const keys = new Set<string>();
+    for (const branch of branches) {
+        if (isObjectRecord(branch) && isObjectRecord(branch.properties)) {
+            found = true;
+            for (const key of Object.keys(branch.properties)) keys.add(key);
+        }
+    }
+    return found ? keys : undefined;
+}
+
 /** OUTPUT schema comparison (D29, REPORT-ONLY): output schemas are
  *  passthrough documentation (non-strict, no required — never
  *  run-failing), so live field additions/removals are logged for the
  *  next scaffold refresh, not raised as findings. */
-function reportOutputDrift(
+export function reportOutputDrift(
     doc: EndpointDoc,
     buildBody: unknown,
     log: (line: string) => void,
@@ -520,14 +552,11 @@ function reportOutputDrift(
     };
     const live = body.data?.actorDefinition?.storages?.dataset?.fields
         ?.properties;
-    const compiledItems = (doc.output.schema as
-        | { items?: { properties?: Record<string, unknown> } }
-        | undefined)?.items?.properties;
-    if (!live || !compiledItems) return;
-    const added = Object.keys(live)
-        .filter((key) => !(key in compiledItems));
-    const removed = Object.keys(compiledItems)
-        .filter((key) => !(key in live));
+    const compiledKeys = compiledItemProperties(doc.output.schema);
+    if (!isObjectRecord(live) || !compiledKeys) return;
+    const liveKeys = new Set(Object.keys(live));
+    const added = [...liveKeys].filter((key) => !compiledKeys.has(key));
+    const removed = [...compiledKeys].filter((key) => !liveKeys.has(key));
     if (added.length > 0 || removed.length > 0) {
         log(
             `  output-schema note ${doc.id}: live fields ` +

@@ -1,9 +1,11 @@
 import { assert, assertEquals } from "@std/assert";
 import type { EndpointDoc } from "@shared/core";
+import { z } from "zod";
 import {
     checkPricing,
     normalizeEventName,
     type Repin,
+    reportOutputDrift,
     selectPricing,
 } from "./apify.ts";
 
@@ -373,4 +375,83 @@ Deno.test("checkPricing: scheduled totals use all events from the same pricing c
             amount === 0.07 ? "2026-10-01" : undefined,
         );
     }
+});
+
+// ---------------------------------------------------------------------------
+// reportOutputDrift (D29): passthrough union items (items.anyOf / oneOf)
+// ---------------------------------------------------------------------------
+
+const buildBodyWithFields = (properties: Record<string, unknown>) => ({
+    data: {
+        actorDefinition: { storages: { dataset: { fields: { properties } } } },
+    },
+});
+
+Deno.test("reportOutputDrift: detects added and removed fields on scaffolded union output schemas", () => {
+    const schema = z.toJSONSchema(
+        z.array(
+            z.object({
+                title: z.string().optional(),
+                legacyField: z.string().optional(),
+            }).or(z.record(z.string(), z.unknown())),
+        ),
+        { target: "draft-2020-12", io: "input" },
+    );
+    const doc = {
+        id: "apify#test/union-output",
+        output: { schema },
+    } as unknown as EndpointDoc;
+    const notes: string[] = [];
+    reportOutputDrift(
+        doc,
+        buildBodyWithFields({
+            title: { type: "string" },
+            rating: { type: "number" },
+        }),
+        (line) => notes.push(line),
+    );
+    assertEquals(notes.length, 1);
+    assert(notes[0].includes("+[rating]"), notes[0]);
+    assert(notes[0].includes("-[legacyField]"), notes[0]);
+});
+
+Deno.test("reportOutputDrift: handles direct items.properties and prototype property names", () => {
+    const doc = {
+        id: "apify#test/direct-output",
+        output: {
+            schema: {
+                type: "array",
+                items: {
+                    type: "object",
+                    properties: {
+                        id: { type: "string" },
+                        toString: { type: "string" },
+                    },
+                },
+            },
+        },
+    } as unknown as EndpointDoc;
+    const matchedNotes: string[] = [];
+    reportOutputDrift(
+        doc,
+        buildBodyWithFields({
+            id: { type: "string" },
+            toString: { type: "string" },
+        }),
+        (line) => matchedNotes.push(line),
+    );
+    assertEquals(matchedNotes, []);
+
+    const driftedNotes: string[] = [];
+    reportOutputDrift(
+        doc,
+        buildBodyWithFields({
+            id: { type: "string" },
+            constructor: { type: "string" },
+        }),
+        (line) => driftedNotes.push(line),
+    );
+    assertEquals(driftedNotes.length, 1);
+    assert(driftedNotes[0].includes("+[constructor]"), driftedNotes[0]);
+    assert(driftedNotes[0].includes("-[toString]"), driftedNotes[0]);
 });
