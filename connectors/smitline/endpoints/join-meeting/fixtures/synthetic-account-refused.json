@@ -1,0 +1,45 @@
+{
+    "name": "synthetic-account-refused",
+    "description": "The pooled account has no credit: Smitline answers 402 with the account's balance and wallet link. First comes the look for a call an earlier try placed: none.",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/v1/calls?task=monid-test-run-1"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "calls": []
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.origin}}/v1/calls",
+                "body": {
+                    "to": "https://zoom.us/j/1234567890?pwd=abc",
+                    "onBehalfOf": "Sam Lee",
+                    "objective": "Join the launch review for Sam and note the new launch date.",
+                    "maxMinutes": 30,
+                    "channel": "meeting",
+                    "task": {
+                        "id": "monid-test-run-1"
+                    }
+                }
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "error": {
+                        "code": "insufficient_credit",
+                        "message": "Your Smitline balance is $0.40. Add credit at https://app.smitline.com/app/wallet.",
+                        "balance": "0.40",
+                        "topUpUrl": "https://app.smitline.com/app/wallet"
+                    }
+                }
+            }
+        }
+    ]
+}
