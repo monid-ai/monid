@@ -1,0 +1,37 @@
+{
+    "name": "recorded-check-fast",
+    "description": "Real MailDignity /check response in fast mode (captured live on 2026-12-24): FAIL verdict with flagged rules and scores only, no snippets, rewrites or repaired_body.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "email_text": "Hi Dana,\n\nLoved what you are doing with your brand! We help SaaS teams book more demos.\n\nHere is my Calendly, grab 15 min this Thursday.",
+                    "mode": "fast"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "mode": "fast",
+                    "verdict": "FAIL",
+                    "flagged": [
+                        {
+                            "rule": "asymmetric_ask",
+                            "score": 0.81
+                        },
+                        {
+                            "rule": "unsolicited_diagnosis",
+                            "score": 0.47
+                        },
+                        {
+                            "rule": "generic_flattery",
+                            "score": 0.92
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
