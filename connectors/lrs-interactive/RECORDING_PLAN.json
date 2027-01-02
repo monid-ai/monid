@@ -1,0 +1,202 @@
+[
+    {
+        "endpoint": "lrs-interactive#v1/url/verify",
+        "path": "/v1/url/verify",
+        "micro_usd": 2000,
+        "input": {
+            "url": "https://example.com/"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/url/metadata",
+        "path": "/v1/url/metadata",
+        "micro_usd": 2000,
+        "input": {
+            "url": "https://example.com/"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/url/batch",
+        "path": "/v1/url/batch",
+        "micro_usd": 5000,
+        "input": {
+            "urls": [
+                "https://example.com/"
+            ]
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/web/extract",
+        "path": "/v1/web/extract",
+        "micro_usd": 2000,
+        "input": {
+            "url": "https://example.com/"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/web/structured",
+        "path": "/v1/web/structured",
+        "micro_usd": 3000,
+        "input": {
+            "url": "https://www.gov.uk/"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/web/links",
+        "path": "/v1/web/links",
+        "micro_usd": 1000,
+        "input": {
+            "url": "https://api.lrsinteractive.co/docs"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/web/batch",
+        "path": "/v1/web/batch",
+        "micro_usd": 5000,
+        "input": {
+            "urls": [
+                "https://example.com/"
+            ]
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/crypto/price",
+        "path": "/v1/crypto/price",
+        "micro_usd": 3000,
+        "input": {
+            "token_address": "0x4200000000000000000000000000000000000006"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/crypto/risk",
+        "path": "/v1/crypto/risk",
+        "micro_usd": 10000,
+        "input": {
+            "token_address": "0x4200000000000000000000000000000000000006"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/crypto/portfolio",
+        "path": "/v1/crypto/portfolio",
+        "micro_usd": 5000,
+        "input": {
+            "wallet_address": "0x20fe51a9229eef2cf8ad9e89d91cab9312cf3b7a"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/crypto/holders",
+        "path": "/v1/crypto/holders",
+        "micro_usd": 5000,
+        "input": {
+            "token_address": "0x4200000000000000000000000000000000000006"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/crypto/liquidity",
+        "path": "/v1/crypto/liquidity",
+        "micro_usd": 5000,
+        "input": {
+            "token_address": "0x4200000000000000000000000000000000000006"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/crypto/report",
+        "path": "/v1/crypto/report",
+        "micro_usd": 10000,
+        "input": {
+            "token_address": "0x4200000000000000000000000000000000000006"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/document/text",
+        "path": "/v1/document/text",
+        "micro_usd": 5000,
+        "input": {
+            "url": "https://www.irs.gov/pub/irs-pdf/fw9.pdf"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/document/tables",
+        "path": "/v1/document/tables",
+        "micro_usd": 8000,
+        "input": {
+            "url": "https://camelot-py.readthedocs.io/en/stable/_static/pdf/foo.pdf"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/document/markdown",
+        "path": "/v1/document/markdown",
+        "micro_usd": 3000,
+        "input": {
+            "url": "https://camelot-py.readthedocs.io/en/stable/_static/pdf/foo.pdf"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/search/web",
+        "path": "/v1/search/web",
+        "micro_usd": 10000,
+        "input": {
+            "query": "Base documentation",
+            "country": "US",
+            "language": "en",
+            "limit": 10
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/domain/dns",
+        "path": "/v1/domain/dns",
+        "micro_usd": 3000,
+        "input": {
+            "domain": "example.com"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/domain/rdap",
+        "path": "/v1/domain/rdap",
+        "micro_usd": 4000,
+        "input": {
+            "domain": "example.com"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/domain/technology",
+        "path": "/v1/domain/technology",
+        "micro_usd": 4000,
+        "input": {
+            "domain": "example.com"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/domain/company-site",
+        "path": "/v1/domain/company-site",
+        "micro_usd": 5000,
+        "input": {
+            "domain": "example.com"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/domain/report",
+        "path": "/v1/domain/report",
+        "micro_usd": 9000,
+        "input": {
+            "domain": "example.com"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/domain/site-change",
+        "path": "/v1/domain/site-change",
+        "micro_usd": 3000,
+        "input": {
+            "domain": "example.com"
+        }
+    },
+    {
+        "endpoint": "lrs-interactive#v1/company/filings",
+        "path": "/v1/company/filings",
+        "micro_usd": 6000,
+        "input": {
+            "cik": "320193",
+            "limit": 1
+        }
+    }
+]
