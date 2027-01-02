@@ -1,0 +1,24 @@
+{
+    "name": "provider-error",
+    "description": "SerpWiz rejects a request with an invalid X-API-Key: recorded 401 {error: {status, code, message, request_id, docs}}. Failed requests are free at the vendor and zero-billed by the engine; the raw body passes through. Serves both endpoints (both take q).",
+    "calls": [
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.url}}?q=anything"
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "status": 401,
+                        "code": "unauthorized",
+                        "message": "Missing or malformed API key. Send it in the X-API-Key header. Get a key at https://serpwiz.com/dashboard/keys",
+                        "request_id": "f07c85fb595894b5",
+                        "docs": "https://serpwiz.com/docs/errors"
+                    }
+                }
+            }
+        }
+    ]
+}
