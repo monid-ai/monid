@@ -1,0 +1,39 @@
+{
+    "name": "synthetic-replayed",
+    "description": "An idempotent replay: the submit answers 200 with the finished enrichment and its receipt, so no read is needed. Synthetic, per the Idempotency-Key contract in the API guide.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": 5010,
+                    "type": "verify_email",
+                    "status": "completed",
+                    "input": {
+                        "email": "info@example.com"
+                    },
+                    "output": {
+                        "email": "info@example.com",
+                        "code": 6,
+                        "status": "Invalid",
+                        "reason": "Dns error",
+                        "is_deliverable": false,
+                        "is_disposable": false,
+                        "is_role": true,
+                        "is_free_provider": false,
+                        "is_catch_all": false,
+                        "verified_at": "2026-12-26T01:06:59+00:00"
+                    },
+                    "error_message": null,
+                    "credits_cost": 3,
+                    "created_at": "2026-12-26T01:06:26.000000Z",
+                    "completed_at": "2026-12-26T01:06:26.000000Z"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,70 @@
+{
+    "name": "synthetic-search-empty",
+    "description": "A search page without companies: completed with a ZERO receipt — Skael charges nothing for an empty page. Synthetic, shaped on a live drill (2026-12-26).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "id": 5002,
+                    "type": "search_company",
+                    "status": "queued",
+                    "input": {
+                        "query": "Nichtvorhanden",
+                        "page": 1
+                    },
+                    "callback_url": null,
+                    "queued_at": "2026-12-26T01:06:26.000000Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/enrichments/5002?wait=true&wait_time=10"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": 5002,
+                    "type": "search_company",
+                    "status": "completed",
+                    "input": {
+                        "query": "Nichtvorhanden",
+                        "page": 1
+                    },
+                    "output": {
+                        "results": [],
+                        "pagination": {
+                            "page": 1,
+                            "per_page": 25,
+                            "total_pages": 0,
+                            "total_results": 0,
+                            "reachable_results": 0,
+                            "next_cursor": null,
+                            "notice": null
+                        },
+                        "_registry_meta": {
+                            "search_scope": "mirror",
+                            "source": "skael_register",
+                            "register_source": "mirror",
+                            "fallback_reason": null,
+                            "live_fallback": null
+                        }
+                    },
+                    "error_message": null,
+                    "credits_cost": 0,
+                    "created_at": "2026-12-26T01:06:26.000000Z",
+                    "queued_at": "2026-12-26T01:06:26.000000Z",
+                    "started_at": "2026-12-26T01:06:26.000000Z",
+                    "completed_at": "2026-12-26T01:06:26.000000Z",
+                    "updated_at": "2026-12-26T01:06:26.000000Z"
+                }
+            }
+        }
+    ]
+}

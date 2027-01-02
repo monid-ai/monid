@@ -1,0 +1,93 @@
+{
+    "name": "synthetic-company-found",
+    "description": "A register profile from the mirror: completed, receipt 10 credits. Synthetic data, shape from a live drill (2026-12-26).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "id": 5004,
+                    "type": "get_company",
+                    "status": "queued",
+                    "input": {
+                        "company_id": "DE-HRB-D2601-100001",
+                        "register_type": "HRB",
+                        "court_code": "D2601",
+                        "register_number": "100001"
+                    },
+                    "callback_url": null,
+                    "queued_at": "2026-12-26T01:06:26.000000Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/enrichments/5004?wait=true&wait_time=10"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": 5004,
+                    "type": "get_company",
+                    "status": "completed",
+                    "input": {
+                        "company_id": "DE-HRB-D2601-100001",
+                        "register_type": "HRB",
+                        "court_code": "D2601",
+                        "register_number": "100001"
+                    },
+                    "output": {
+                        "company_id": "DE-HRB-D2601-100001",
+                        "legal_name": "Musterfirma Beispiel GmbH",
+                        "legal_form": "gmbh",
+                        "register": {
+                            "register_type": "HRB",
+                            "court_code": "D2601",
+                            "register_number": "100001"
+                        },
+                        "address": {
+                            "street": "Beispielstraße 1",
+                            "postal_code": "80331",
+                            "city": "München"
+                        },
+                        "capital": {
+                            "amount": 25000,
+                            "currency": "EUR"
+                        },
+                        "people": [
+                            {
+                                "name": "Erika Mustermann",
+                                "role": "DIRECTOR",
+                                "role_code": "086"
+                            }
+                        ],
+                        "status": "active",
+                        "purpose": "Softwareentwicklung und Beratung.",
+                        "former_names": [],
+                        "insolvency": null,
+                        "registered_on": "2020-01-15",
+                        "deleted_on": null,
+                        "_registry_meta": {
+                            "source": "skael_register",
+                            "cache_hit": false,
+                            "register_source": "mirror",
+                            "fallback_reason": null
+                        }
+                    },
+                    "error_message": null,
+                    "credits_cost": 10,
+                    "created_at": "2026-12-26T01:06:26.000000Z",
+                    "queued_at": "2026-12-26T01:06:26.000000Z",
+                    "started_at": "2026-12-26T01:06:26.000000Z",
+                    "completed_at": "2026-12-26T01:06:26.000000Z",
+                    "updated_at": "2026-12-26T01:06:26.000000Z"
+                }
+            }
+        }
+    ]
+}

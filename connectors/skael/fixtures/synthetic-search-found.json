@@ -1,0 +1,127 @@
+{
+    "name": "synthetic-search-found",
+    "description": "A search page with one company: 202 queued on the submit, one read still processing, then completed with Skael's receipt at 10 credits. Synthetic, shaped on a live drill (2026-12-26).",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "id": 5001,
+                    "type": "search_company",
+                    "status": "queued",
+                    "input": {
+                        "query": "Musterfirma",
+                        "per_page": 1,
+                        "filters": {
+                            "legal_form": "gmbh",
+                            "city": "München"
+                        },
+                        "page": 1
+                    },
+                    "callback_url": null,
+                    "queued_at": "2026-12-26T01:06:26.000000Z"
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/enrichments/5001?wait=true&wait_time=10"
+            },
+            "res": {
+                "status": 202,
+                "body": {
+                    "id": 5001,
+                    "type": "search_company",
+                    "status": "processing",
+                    "input": {
+                        "query": "Musterfirma",
+                        "per_page": 1,
+                        "filters": {
+                            "legal_form": "gmbh",
+                            "city": "München"
+                        },
+                        "page": 1
+                    }
+                }
+            }
+        },
+        {
+            "req": {
+                "method": "GET",
+                "url": "{{request.origin}}/api/enrichments/5001?wait=true&wait_time=10"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "id": 5001,
+                    "type": "search_company",
+                    "status": "completed",
+                    "input": {
+                        "query": "Musterfirma",
+                        "per_page": 1,
+                        "filters": {
+                            "legal_form": "gmbh",
+                            "city": "München"
+                        },
+                        "page": 1
+                    },
+                    "output": {
+                        "results": [
+                            {
+                                "company_id": "DE-HRB-D2601-100001",
+                                "legal_name": "Musterfirma Beispiel GmbH",
+                                "legal_form": "gmbh",
+                                "legal_form_family": "gmbh",
+                                "register": {
+                                    "register_type": "HRB",
+                                    "court_code": "D2601",
+                                    "court_name": "Amtsgericht München",
+                                    "register_number": "100001"
+                                },
+                                "status": "active",
+                                "insolvency_stage": null,
+                                "state": null,
+                                "city": "München",
+                                "postal_code": "80331",
+                                "address": {
+                                    "postal_code": "80331",
+                                    "city": "München"
+                                },
+                                "mirror_id": "00000000-0000-7000-8000-000000000001",
+                                "has_financials": false
+                            }
+                        ],
+                        "pagination": {
+                            "page": 1,
+                            "per_page": 1,
+                            "total_pages": 1,
+                            "total_results": 1,
+                            "reachable_results": 1,
+                            "next_cursor": null,
+                            "notice": null
+                        },
+                        "_registry_meta": {
+                            "search_scope": "mirror",
+                            "source": "skael_register",
+                            "register_source": "mirror",
+                            "fallback_reason": null,
+                            "live_fallback": null
+                        }
+                    },
+                    "error_message": null,
+                    "credits_cost": 10,
+                    "created_at": "2026-12-26T01:06:26.000000Z",
+                    "queued_at": "2026-12-26T01:06:26.000000Z",
+                    "started_at": "2026-12-26T01:06:26.000000Z",
+                    "completed_at": "2026-12-26T01:06:26.000000Z",
+                    "updated_at": "2026-12-26T01:06:26.000000Z"
+                }
+            }
+        }
+    ]
+}
