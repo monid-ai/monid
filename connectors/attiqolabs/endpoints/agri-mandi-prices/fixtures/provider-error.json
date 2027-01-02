@@ -1,0 +1,32 @@
+{
+    "name": "provider-error",
+    "description": "recorded 401 unauthorized envelope shape from AttiqoLabs gateway for attiqolabs#agri-mandi-prices (no secret headers)",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://agent-store-vqtm.onrender.com/v1/run/in.agri.mandi_prices",
+                "body": {
+                    "version": 1,
+                    "max_price_paise": 25,
+                    "payload": {
+                        "state": "Maharashtra",
+                        "commodity": "Onion",
+                        "limit": 2
+                    }
+                }
+            },
+            "res": {
+                "status": 401,
+                "body": {
+                    "error": {
+                        "code": "invalid_credential",
+                        "message": "A valid bearer key is required.",
+                        "retryable": false
+                    },
+                    "request_id": "359385a4-4b26-4cee-a5c8-2c3937aa7c40"
+                }
+            }
+        }
+    ]
+}

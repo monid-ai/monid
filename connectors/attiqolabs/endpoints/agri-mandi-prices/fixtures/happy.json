@@ -1,0 +1,77 @@
+{
+    "name": "happy",
+    "description": "recorded live REST response for attiqolabs#agri-mandi-prices (Maharashtra Onion, limit 2)",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://agent-store-vqtm.onrender.com/v1/run/in.agri.mandi_prices",
+                "body": {
+                    "version": 1,
+                    "max_price_paise": 25,
+                    "payload": {
+                        "state": "Maharashtra",
+                        "commodity": "Onion",
+                        "limit": 2
+                    }
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "run_id": "88388d99-de08-4da4-afba-d2754571d17b",
+                    "tool_id": "in.agri.mandi_prices",
+                    "version": 1,
+                    "state": "succeeded",
+                    "outcome": "accepted",
+                    "hold_paise": 25,
+                    "reserved_paise": 0,
+                    "charged_paise": 25,
+                    "released_paise": 0,
+                    "billed_units": 1,
+                    "result": {
+                        "fetched_at": "2027-01-01T03:31:00.813Z",
+                        "stale": false,
+                        "source": "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070",
+                        "verification_level": "structural",
+                        "data": {
+                            "state": "Maharashtra",
+                            "matched": 44,
+                            "returned": 2,
+                            "latest_arrival_date": "2027-01-01",
+                            "unit": "INR per quintal (100 kg), as reported by each market",
+                            "max_age_hours": 36,
+                            "records": [
+                                {
+                                    "state": "Maharashtra",
+                                    "district": "Chandrapur",
+                                    "market": "Chandrapur(Ganjwad)",
+                                    "commodity": "Onion",
+                                    "variety": "Other",
+                                    "grade": "Local",
+                                    "arrival_date": "2026-12-31",
+                                    "min_price": 2000,
+                                    "max_price": 2500,
+                                    "modal_price": 2200
+                                },
+                                {
+                                    "state": "Maharashtra",
+                                    "district": "Jalgaon",
+                                    "market": "APMC  Yawal",
+                                    "commodity": "Onion",
+                                    "variety": "Red",
+                                    "grade": "Local",
+                                    "arrival_date": "2026-12-31",
+                                    "min_price": 1300,
+                                    "max_price": 1750,
+                                    "modal_price": 1650
+                                }
+                            ]
+                        }
+                    },
+                    "result_expires_at": "2027-01-02T06:49:40.475Z"
+                }
+            }
+        }
+    ]
+}
