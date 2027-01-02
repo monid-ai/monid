@@ -1,0 +1,29 @@
+{
+    "name": "synthetic-people-search-ok",
+    "description": "SYNTHETIC. Shape taken from the live contract (GET /contract, apiVersion 2.2.0, contract_hash 65232424dd21c9ab). IDs and records are invented placeholders and this stays deliberately synthetic: the people records are real individuals and this repository is public, so the jobs and companies fixtures were recorded live while the people ones were not. Natural-language search returning two profile IDs. Settles the flat AI-search base plus one block of IDs. The route returns `profile_ids` alone, with no `total` and no cursor, as called live on 2026-12-30.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "text": "python backend engineer with 5 years experience in shanghai",
+                    "size": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "ok",
+                    "data": {
+                        "profile_ids": [
+                            "SyNtHeTiCpRoFiLe0000C3",
+                            "SyNtHeTiCpRoFiLe0000D4"
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

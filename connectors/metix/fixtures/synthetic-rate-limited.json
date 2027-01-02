@@ -1,0 +1,26 @@
+{
+    "name": "synthetic-rate-limited",
+    "description": "SYNTHETIC. Shape from the published contract (GET /contract, rateLimit.refusal): a 429 carries data.retry_after_seconds and data.limit_subject, and the subject names a limit of the ACCOUNT, so only the delay may reach a caller. The url binds, so one chain serves every endpoint.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 429,
+                "body": {
+                    "code": 429,
+                    "msg": "Rate limit reached for this account.",
+                    "data": {
+                        "retry_after_seconds": 7,
+                        "limit_subject": "account"
+                    },
+                    "error_code": "rate_limited",
+                    "docs_url": "https://platform.metix.ai/docs/reference/errors#codes",
+                    "trace_id": "mira-api-00000000000000000000000000000000"
+                }
+            }
+        }
+    ]
+}

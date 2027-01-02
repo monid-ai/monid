@@ -1,0 +1,36 @@
+{
+    "name": "recorded-paper-condition-too-broad",
+    "description": "RECORDED against production 2026-12-30 with `deno task record`, then hand-minimized per fixture strategy v2. Headers are never captured, so no credential can be in here. A has_paper condition (every Computer Science paper) too broad to answer exactly. Refused before anything is charged, and the message says how to narrow it. Trace id zeroed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "where": {
+                        "has_paper": {
+                            "all": [
+                                {
+                                    "field": "field",
+                                    "eq": "Computer Science"
+                                }
+                            ]
+                        }
+                    },
+                    "size": 1
+                }
+            },
+            "res": {
+                "status": 400,
+                "body": {
+                    "code": 400,
+                    "msg": "The paper conditions in has_paper match papers by more than 65,536 researchers, which is more than an exact search can hold. Narrow them with a year, field, venue or a more specific phrase, or send \"paper_match\": \"top\" to use the 5,000 papers that match best.",
+                    "data": null,
+                    "error_code": "paper_condition_too_broad",
+                    "docs_url": "https://platform.metix.ai/docs/api/researchers#fields",
+                    "trace_id": "mira-api-00000000000000000000000000000000"
+                }
+            }
+        }
+    ]
+}

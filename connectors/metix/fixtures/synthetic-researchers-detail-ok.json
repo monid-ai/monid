@@ -1,0 +1,108 @@
+{
+    "name": "synthetic-researchers-detail-ok",
+    "description": "SYNTHETIC. Shape taken from the live contract (GET /contract, apiVersion 2.2.0, contract_hash 65232424dd21c9ab) and real calls on 2026-12-30. IDs and records are invented placeholders: a researcher record is a real individual and this repository is public, so it stays synthetic like the people ones. Two IDs requested, both found; `found` is an INTEGER count.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "researcher_ids": [
+                        "SyNtHeTiCrEsEaRcH0000A",
+                        "SyNtHeTiCrEsEaRcH0000B"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "ok",
+                    "data": {
+                        "total": 2,
+                        "found": 2,
+                        "not_found": [],
+                        "results": [
+                            {
+                                "id": "SyNtHeTiCrEsEaRcH0000A",
+                                "name": "Placeholder Researcher",
+                                "headline": null,
+                                "interests": [],
+                                "fields": [
+                                    "Computer Science"
+                                ],
+                                "topics": [
+                                    "Caching and Content Distribution"
+                                ],
+                                "latest_affiliation": {
+                                    "institution": {
+                                        "id": "SyNtHeTiCiNsTiTuTe000A",
+                                        "name": "Example University"
+                                    },
+                                    "country": "United States"
+                                },
+                                "affiliations": [
+                                    {
+                                        "institution": {
+                                            "id": "SyNtHeTiCiNsTiTuTe000A",
+                                            "name": "Example University"
+                                        },
+                                        "country": "United States",
+                                        "first_year": 2015,
+                                        "last_year": 2026,
+                                        "paper_count": 41
+                                    }
+                                ],
+                                "paper_count": 58,
+                                "last_paper_year": 2026,
+                                "metrics_source": "openalex",
+                                "citations": 10542,
+                                "h_index": 31,
+                                "i10_index": 44,
+                                "orcid": null
+                            },
+                            {
+                                "id": "SyNtHeTiCrEsEaRcH0000B",
+                                "name": "Second Researcher",
+                                "headline": null,
+                                "interests": [],
+                                "fields": [
+                                    "Computer Science"
+                                ],
+                                "topics": [
+                                    "Caching and Content Distribution"
+                                ],
+                                "latest_affiliation": {
+                                    "institution": {
+                                        "id": "SyNtHeTiCiNsTiTuTe000A",
+                                        "name": "Example University"
+                                    },
+                                    "country": "United States"
+                                },
+                                "affiliations": [
+                                    {
+                                        "institution": {
+                                            "id": "SyNtHeTiCiNsTiTuTe000A",
+                                            "name": "Example University"
+                                        },
+                                        "country": "United States",
+                                        "first_year": 2015,
+                                        "last_year": 2026,
+                                        "paper_count": 41
+                                    }
+                                ],
+                                "paper_count": 58,
+                                "last_paper_year": 2026,
+                                "metrics_source": "openalex",
+                                "citations": 10542,
+                                "h_index": 31,
+                                "i10_index": 44,
+                                "orcid": null
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

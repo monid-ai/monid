@@ -1,0 +1,46 @@
+{
+    "name": "recorded-institutions-detail-ok",
+    "description": "RECORDED against production 2026-12-30 with `deno task record`, then hand-minimized per fixture strategy v2. Headers are never captured, so no credential can be in here. The record behind that ID.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "institution_ids": [
+                        "0Wmub9eGn1j9_thgm3fulA"
+                    ]
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "ok",
+                    "data": {
+                        "total": 1,
+                        "found": 1,
+                        "not_found": [],
+                        "results": [
+                            {
+                                "id": "0Wmub9eGn1j9_thgm3fulA",
+                                "name": "Massachusetts Institute of Technology",
+                                "aliases": [
+                                    "Instituto Tecnológico de Massachusetts"
+                                ],
+                                "acronyms": [
+                                    "MIT"
+                                ],
+                                "country": "United States",
+                                "city": "Cambridge",
+                                "type": "education",
+                                "ror": "https://ror.org/042nb2s44",
+                                "openalex_id": "63966007"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,23 @@
+{
+    "name": "synthetic-out-of-credits",
+    "description": "SYNTHETIC, in the wording Metix's server uses for an exhausted account. The message states the ACCOUNT's balance and where to top it up, neither of which may reach a caller. The url binds, so one chain serves every endpoint.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 402,
+                "body": {
+                    "code": 402,
+                    "msg": "Insufficient quota: user quota need 40, have 12. Add API Credits or upgrade your plan at https://platform.metix.ai/billing.",
+                    "data": null,
+                    "error_code": "insufficient_quota",
+                    "docs_url": "https://platform.metix.ai/docs/credits#usage",
+                    "trace_id": "mira-api-00000000000000000000000000000000"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,40 @@
+{
+    "name": "recorded-institutions-query-ok",
+    "description": "RECORDED against production 2026-12-30 with `deno task record`, then hand-minimized per fixture strategy v2. Headers are never captured, so no credential can be in here. The one United States institution with the acronym MIT: an exact total and no `next` key.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}",
+                "body": {
+                    "where": {
+                        "all": [
+                            {
+                                "field": "acronyms",
+                                "eq": "MIT"
+                            },
+                            {
+                                "field": "country",
+                                "eq": "United States"
+                            }
+                        ]
+                    },
+                    "size": 2
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "code": 200,
+                    "msg": "ok",
+                    "data": {
+                        "institution_ids": [
+                            "0Wmub9eGn1j9_thgm3fulA"
+                        ],
+                        "total": 1
+                    }
+                }
+            }
+        }
+    ]
+}
